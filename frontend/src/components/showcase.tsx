@@ -169,7 +169,7 @@ function ServiceCard({ index }: { index: number }) {
       <div
         ref={ref}
         id={"jump-" + service.id}
-        className="h-px scroll-mt-[200px] md:scroll-mt-[164px]"
+        className="h-px scroll-mt-[112px] md:scroll-mt-[76px]"
         aria-hidden="true"
       />
       <article
@@ -265,10 +265,7 @@ export function Occasions() {
     };
   }, []);
   return (
-    <section
-      id="services"
-      className={wrap + " scroll-mt-22 pt-14 pb-20 md:pt-20"}
-    >
+    <section id="services" className={wrap + " pt-14 pb-20 md:pt-20"}>
       <div className="flex flex-wrap items-center justify-between gap-5">
         <h2 className="text-4xl font-extrabold tracking-[-.05em] md:text-6xl">
           Staffing by event type

@@ -8,6 +8,8 @@
 
 **Design revision after 1.8** — Home and About expanded, site photography replaced, FAQ and sample testimonials added to Home. Replace sample quotes with approved client feedback before launch. All 12 browser tests passed, including width checks at 375px and 1440px.
 
+**Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
+
 **Next up 1.9 - Frontend quality assurance**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.

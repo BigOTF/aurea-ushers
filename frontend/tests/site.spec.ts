@@ -43,10 +43,12 @@ test("service preselection", async ({ page }) => {
     page.getByRole("button", { name: "VIP hospitality" }),
   ).toHaveAttribute("aria-pressed", "true");
 });
-test("filter, empty state and gallery", async ({ page }) => {
+test("filter, VIP plan and gallery", async ({ page }) => {
   await page.goto("/portfolio");
   await page.getByRole("button", { name: "VIP hospitality" }).click();
-  await page.getByText("Show all events").click();
+  await expect(page.getByText("Artists’ preview night")).toBeVisible();
+  await expect(page.getByText("Dinner at dusk")).toHaveCount(0);
+  await page.getByRole("button", { name: "All events" }).click();
   await page.getByText("Dinner at dusk").click();
   await expect(page).toHaveURL(/portfolio\/dinner/);
   const btn = page

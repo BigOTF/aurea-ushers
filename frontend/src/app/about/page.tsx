@@ -1,80 +1,122 @@
-import { Intro } from "@/components/intro";
-import { Story, Closing, Photo, sectionTitle } from "@/components/editorial";
-import { wrap, label } from "@/components/brand";
+import { wrap, label, title } from "@/components/brand";
+import { Action, Photo, sectionTitle } from "@/components/editorial";
+import { Arrival } from "@/components/showcase";
+import { Crew } from "./crew";
 import Link from "next/link";
+export const metadata = { title: "About the agency | Auréa Ushers" };
+const process = [
+  [
+    "Before doors open",
+    "We walk the venue with your team. Where do buses drop off delegates? Which entrance has step-free access? Where should a speaker go if the main hall is already live? The answers become our station plan.",
+  ],
+  [
+    "During arrivals",
+    "A floor lead watches the queue and stays in touch with the producer. If two buses arrive together, an usher can open another check-in lane while the info desk handles changes to the guest list.",
+  ],
+  [
+    "After the programme",
+    "As the audience leaves, ushers move from the aisles to exits and pickup points. We return guest lists to the organiser and share a short account of any unresolved enquiries or changes worth keeping for next time.",
+  ],
+];
 export default function About() {
   return (
     <>
-      <Intro eyebrow="About Auréa" heading="Hospitality starts at the door.">
-        A Lagos ushering agency for hosts who want to spend the occasion with
-        their guests.
-      </Intro>
-      <Story about />
-      <section className="bg-black py-20 text-white">
+      <div className={wrap + " pt-14 lg:pt-20"}>
+        <p className={label}>About Auréa Ushers</p>
+        <div className="mt-6 mb-12 grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
+          <h1 className={title}>
+            The team behind
+            <br />
+            the guest desk.
+          </h1>
+          <p className="max-w-xl text-lg leading-8 text-neutral-700">
+            Auréa is a Lagos event staffing agency. We work with producers,
+            brand teams and independent planners to run registration, manage
+            seating and look after guests on site.
+          </p>
+        </div>
+        <Photo
+          priority
+          id="staff/crowd"
+          alt="A group of attendees at a Nigerian tech gathering"
+          className="aspect-[4/3] md:aspect-[2.65]"
+        />
+        <Arrival>
+          <section className="grid gap-7 py-16 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-24">
+            <h2 className={sectionTitle}>Why we focus on the front of house</h2>
+            <div className="space-y-5 leading-8 text-neutral-700">
+              <p>
+                A guest arrives at a conference in Victoria Island with a ticket
+                on their phone. The name on the list belongs to the colleague
+                who booked it. Behind them, a busload of delegates has just
+                arrived. Who can approve the change, and who keeps the line
+                moving?
+              </p>
+              <p>
+                Those are the decisions we plan for. We agree on a clear process
+                for exceptions, place an usher where guests first need
+                directions and give the desk team a direct line to the person
+                who can make a call.
+              </p>
+              <p>
+                Our job is to give guests a clear next step and give organisers
+                time to run the programme. That means understanding the venue,
+                the audience and the moments when each entrance will be busiest.
+              </p>
+            </div>
+          </section>
+        </Arrival>
+      </div>
+      <section className="bg-black bg-[url(/grain.png)] py-20 text-white">
         <div className={wrap}>
-          <p className={label + " text-white"}>Our standards</p>
-          <h2 className="mt-4 mb-12 font-bold text-5xl">What we practise</h2>
-          <div className="grid gap-10 md:grid-cols-3">
-            {[
-              [
-                "Discretion",
-                "Guest lists stay at the desk. When a name is missing, we take the conversation aside and check with your planner.",
-              ],
-              [
-                "Inclusion",
-                "We check the step-free route, locate quieter seating and find space for families with pushchairs.",
-              ],
-              [
-                "Preparation",
-                "We walk every route before doors open, agree on hand signals and keep a second seating plan close by.",
-              ],
-            ].map(([h, p]) => (
-              <article key={h} className="border-t border-white/40 pt-5">
-                <h3 className="mb-4 font-bold text-4xl italic text-white">
-                  {h}
-                </h3>
-                <p className="leading-7">{p}</p>
-              </article>
+          <p className={label}>Our approach</p>
+          <h2 className={sectionTitle + " mt-5"}>A shift with Auréa</h2>
+          <div className="mt-12 grid gap-10 md:grid-cols-3">
+            {process.map(([h, p], i) => (
+              <Arrival key={h}>
+                <article className="border-t border-white/40 pt-6">
+                  <span className="text-sm text-neutral-300">0{i + 1}</span>
+                  <h3 className="mt-6 mb-4 text-2xl font-bold tracking-tight">
+                    {h}
+                  </h3>
+                  <p className="leading-7 text-neutral-300">{p}</p>
+                </article>
+              </Arrival>
             ))}
           </div>
         </div>
       </section>
-      <section
-        className={wrap + " grid items-center gap-14 py-24 lg:grid-cols-2"}
-      >
-        <div>
-          <p className={label}>The team</p>
-          <h2 className={sectionTitle}>Who’s on the floor?</h2>
-          {[
-            [
-              "Floor lead",
-              "Your point of contact for timing changes, seating issues and coordination with vendors.",
-            ],
-            [
-              "Reception ushers",
-              "The first faces at the entrance, ready with guest lists, badges and directions.",
-            ],
-            [
-              "Guest escorts",
-              "The team inside the room, guiding arrivals to their seats and assisting guests between sessions.",
-            ],
-          ].map(([h, p]) => (
-            <div key={h} className="my-6 border-t border-black/20 pt-4">
-              <h3 className="font-bold text-3xl">{h}</h3>
-              <p className="mt-2 leading-7">{p}</p>
-            </div>
-          ))}
-          <Link className="border-b pb-1 font-semibold text-black" href="/join">
-            Join our team ↗
-          </Link>
-        </div>
-        <Photo
-          id="planning"
-          className="aspect-[4/5]"
-          alt="An event planning discussion around a table"
-        />
+      <section className={wrap + " py-20 lg:py-28"}>
+        <h2 className={sectionTitle}>Who does what on site?</h2>
+        <Crew />
       </section>
-      <Closing />
+      <div className="bg-neutral-100">
+        <section
+          className={wrap + " grid items-center gap-10 py-16 md:grid-cols-2"}
+        >
+          <div>
+            <h2 className="text-4xl font-extrabold tracking-tight">
+              Work with the agency
+            </h2>
+            <p className="my-5 max-w-md leading-7">
+              Tell us when guests will arrive, what’s happening on stage and
+              where you need support. We’ll help you decide which roles to
+              cover.
+            </p>
+            <Action href="/services">Explore services</Action>
+          </div>
+          <div className="md:border-l md:border-neutral-300 md:pl-12">
+            <h3 className="text-2xl font-bold">Interested in event work?</h3>
+            <p className="my-4 max-w-md leading-7">
+              We look for people who can listen carefully, explain directions
+              clearly and stay calm when the schedule changes.
+            </p>
+            <Link href="/join" className="border-b pb-1 font-bold">
+              Join our team ↗
+            </Link>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

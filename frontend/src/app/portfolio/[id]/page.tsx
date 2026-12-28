@@ -1,14 +1,15 @@
 import { events } from "@/lib/events";
-import { Intro } from "@/components/intro";
-import { wrap } from "@/components/brand";
-import { Button } from "@/components/ui/button";
+import { serviceById } from "@/lib/services";
+import { wrap, label, title } from "@/components/brand";
+import { Action, Photo } from "@/components/editorial";
+import { Arrival } from "@/components/showcase";
 import { Modal } from "@/components/ui/modal";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Expand } from "lucide-react";
+import { Expand, ArrowLeft } from "lucide-react";
 export const generateStaticParams = () => events.map(({ id }) => ({ id }));
-export default async function EventPage({
+export default async function EventPlan({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -16,60 +17,100 @@ export default async function EventPage({
   const { id } = await params;
   const event = events.find((e) => e.id === id);
   if (!event) notFound();
-  const photo = (
-    <Image
-      width={1536}
-      height={1024}
-      src={"/" + id + ".webp"}
-      alt={event.alt}
-      className="max-h-[72svh] w-full object-contain grayscale"
-    />
-  );
+  const next = events[(events.indexOf(event) + 1) % events.length];
   return (
-    <>
-      <Intro eyebrow="Portfolio · Sample event" heading={event.name}>
-        {event.brief}
-      </Intro>
-      <div className={wrap + " mb-24"}>
-        <div className="grid items-center gap-10 lg:grid-cols-[3fr_2fr]">
-          <Modal
-            wide
-            title={event.name}
-            trigger={
-              <button className="relative" aria-label="Enlarge photograph">
-                {photo}
-                <Expand
-                  className="absolute bottom-4 right-4 bg-white p-2"
-                  size={40}
-                />
-              </button>
-            }
-          >
-            {photo}
-          </Modal>
-          <div>
-            <h2 className="font-bold text-4xl">The floor plan</h2>
-            <p className="my-6 leading-8">{event.plan}</p>
-            <Button asChild>
-              <Link href={"/book?service=" + id}>Plan a similar event</Link>
-            </Button>
-          </div>
-        </div>
-        <h2 className="mb-5 mt-16 font-bold text-4xl">More studies</h2>
-        <div className="flex flex-wrap gap-8">
-          {events
-            .filter((e) => e !== event)
-            .map((e) => (
-              <Link
-                className="underline underline-offset-4"
-                key={e.id}
-                href={"/portfolio/" + e.id}
+    <div className={wrap + " pt-10 pb-20"}>
+      <Link
+        href="/portfolio"
+        className="inline-flex items-center gap-2 text-sm font-bold"
+      >
+        <ArrowLeft size={16} />
+        All event plans
+      </Link>
+      <p className={label + " mt-12 text-neutral-600"}>
+        Sample brief · {event.area}
+      </p>
+      <h1 className={title + " my-5"}>{event.name}</h1>
+      <p className="mb-10 max-w-2xl text-xl leading-8">{event.brief}</p>
+      <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+        <Modal
+          wide
+          title={event.name}
+          trigger={
+            <button
+              className="relative min-h-64 overflow-hidden rounded-xl md:min-h-96"
+              aria-label="Enlarge photograph"
+            >
+              <Image
+                fill
+                preload
+                sizes="(min-width:1024px) 60vw,100vw"
+                src={"/" + event.image + ".webp"}
+                alt={event.alt}
+                className="object-cover grayscale"
+              />
+              <Expand
+                className="absolute right-4 bottom-4 rounded-md bg-white p-3"
+                size={44}
+              />
+            </button>
+          }
+        >
+          <Image
+            width={1600}
+            height={1100}
+            src={"/" + event.image + ".webp"}
+            alt={event.alt}
+            className="max-h-[70svh] w-full object-contain grayscale"
+          />
+        </Modal>
+        <aside className="rounded-xl bg-neutral-100 p-7 md:p-10">
+          <p className={label}>{serviceById(event.service)?.name}</p>
+          <h2 className="mt-6 text-3xl font-bold">Staff stations</h2>
+          <ul className="my-7">
+            {event.stations.map((s, i) => (
+              <li
+                className="flex gap-5 border-t border-black/15 py-3 font-semibold"
+                key={s}
               >
-                {e.name}
-              </Link>
+                <span className="text-neutral-500">0{i + 1}</span>
+                {s}
+              </li>
             ))}
-        </div>
+          </ul>
+          <Action href={"/book?service=" + event.service}>
+            Plan a similar event
+          </Action>
+        </aside>
       </div>
-    </>
+      <section className="my-20">
+        <h2 className="mb-10 text-4xl font-extrabold tracking-tight">
+          How the shift runs
+        </h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {event.plan.map((p, i) => (
+            <Arrival key={p}>
+              <h3 className="mb-3 border-t border-black pt-6 text-xl font-bold">
+                {["Before opening", "During the event", "At close"][i]}
+              </h3>
+              <p className="leading-7 text-neutral-700">{p}</p>
+            </Arrival>
+          ))}
+        </div>
+      </section>
+      <Link
+        href={"/portfolio/" + next.id}
+        className="flex items-center gap-6 border-t border-neutral-300 pt-8"
+      >
+        <Photo
+          id={next.image}
+          className="aspect-square w-20 shrink-0 rounded-lg md:aspect-video md:w-40"
+        />
+        <div>
+          <span className={label}>Next plan</span>
+          <p className="mt-2 text-xl font-bold md:text-3xl">{next.name} ↗</p>
+        </div>
+      </Link>
+    </div>
   );
 }

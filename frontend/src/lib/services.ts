@@ -19,5 +19,10 @@ export const services = [
     name: "VIP hospitality",
     copy: "A dedicated host meets each named guest at the agreed entrance and coordinates their escort, seating and departure.",
   },
+  {
+    id: "live",
+    name: "Live shows",
+    copy: "From the first ticket scan to the final encore, ushers guide groups to the correct entrance, coordinate access with security and help people find their way out.",
+  },
 ];
 export const serviceById = (id?: string) => services.find((s) => s.id === id);

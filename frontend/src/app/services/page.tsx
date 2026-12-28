@@ -1,44 +1,141 @@
-import { Photo, Process, Closing } from "@/components/editorial";
-import { Intro } from "@/components/intro";
-import { wrap } from "@/components/brand";
+import { wrap, title, label } from "@/components/brand";
+import { Photo, sectionTitle } from "@/components/editorial";
+import { Arrival } from "@/components/showcase";
 import { services } from "@/lib/services";
+import { events } from "@/lib/events";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+export const metadata = { title: "Event staffing services | Auréa Ushers" };
+const briefs: Record<string, string> = {
+  conference:
+    "Share the registration window, session schedule and how you’ll issue badges.",
+  live: "Send the venue map, ticket categories, door times and production contacts.",
+  vip: "Tell us about arrival windows, guest access levels and the handover to your team.",
+  dinner: "Share the table plan, programme cues and any surprise arrivals.",
+  wedding:
+    "Include both families’ seating preferences, the running order and transport arrangements.",
+};
+const directory = ["conference", "live", "vip", "dinner", "wedding"].map(
+  (id) => ({
+    service: services.find((s) => s.id === id)!,
+    example: events.find((e) => e.service === id)!,
+  }),
+);
 export default function Services() {
   return (
     <>
-      <Intro eyebrow="Services" heading="How we host your guests">
-        Choose a starting point for your event. You can add special requests
-        when you plan your booking.
-      </Intro>
-      <div className={wrap + " mb-24"}>
-        {services.map((s, i) => (
+      <header className="bg-black bg-[url(/grain.png)] text-white">
+        <div
+          className={
+            wrap + " grid gap-10 py-16 lg:grid-cols-[1.4fr_1fr] lg:py-24"
+          }
+        >
+          <div>
+            <p className={label}>Agency services</p>
+            <h1 className={title + " mt-6"}>
+              Event staffing
+              <br />
+              in Lagos
+            </h1>
+            <p className="mt-7 max-w-lg text-lg leading-8 text-neutral-300">
+              Choose the closest match to your programme. Each brief shows where
+              we put staff, what to prepare and how the team works on the day.
+            </p>
+          </div>
+          <nav aria-label="Service directory">
+            {directory.map(({ service: s }, i) => (
+              <Link
+                key={s.id}
+                href={"#" + s.id}
+                className="group flex items-center gap-5 border-b border-white/30 py-4 text-lg font-bold"
+              >
+                <span className="text-xs text-neutral-400">0{i + 1}</span>
+                {s.name}
+                <ArrowUpRight
+                  className="ml-auto motion-safe:transition-transform group-hover:rotate-90"
+                  size={19}
+                />
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <div className={wrap}>
+        {directory.map(({ service: s, example: e }, i) => (
           <article
             id={s.id}
             key={s.id}
-            className="grid items-center gap-5 border-t border-black/25 py-10 lg:grid-cols-[2fr_3fr] lg:gap-16"
+            className="grid items-center gap-8 border-b border-neutral-300 py-14 last:border-0 lg:grid-cols-2 lg:gap-16 lg:py-20"
           >
-            <Photo
-              id={["wedding", "conference", "dinner", "venue"][i]}
-              className={"aspect-[3/2] " + (i % 2 ? "lg:order-last" : "")}
-            />
-            <div className="space-y-5">
-              <span className="text-sm text-black">0{i + 1}</span>
-              <h2 className="font-bold text-4xl">{s.name}</h2>
-              <p className="leading-7">{s.copy}</p>
-              <Link
-                aria-label={"Book " + s.name}
-                className="flex items-center gap-2 font-semibold text-black lg:justify-self-end"
-                href={"/book?service=" + s.id}
+            <div className={i % 2 ? "lg:order-last" : ""}>
+              <Arrival>
+                <Photo
+                  id={e.image}
+                  className="aspect-[5/4] rounded-xl"
+                  alt={e.alt}
+                />
+              </Arrival>
+            </div>
+            <div>
+              <p className={label + " text-neutral-500"}>Service 0{i + 1}</p>
+              <h2
+                className={
+                  sectionTitle + " mt-4 lg:text-[clamp(2.5rem,3.8vw,3.6rem)]"
+                }
               >
-                Book service <ArrowUpRight size={18} />
-              </Link>
+                {s.name}
+              </h2>
+              <p className="my-5 leading-7 text-neutral-700">{s.copy}</p>
+              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                {e.stations.map((station) => (
+                  <li key={station} className="flex items-center gap-1">
+                    <Check size={16} />
+                    {station}
+                  </li>
+                ))}
+              </ul>
+              <p className="my-7 border-l-2 border-black pl-4 leading-7">
+                <strong className="block">For your brief</strong>
+                {briefs[s.id]}
+              </p>
+              <div className="flex flex-wrap items-center gap-6">
+                <Link
+                  aria-label={"Book " + s.name}
+                  className="inline-flex items-center gap-4 rounded-md bg-black px-5 py-4 text-sm font-bold text-white hover:bg-neutral-700"
+                  href={"/book?service=" + s.id}
+                >
+                  Book service <ArrowUpRight size={17} />
+                </Link>
+                <Link
+                  className="border-b text-sm font-bold"
+                  href={"/portfolio/" + e.id}
+                >
+                  See sample plan
+                </Link>
+              </div>
             </div>
           </article>
         ))}
       </div>
-      <Process />
-      <Closing />
+      <div className="bg-neutral-100">
+        <section
+          className={wrap + " grid items-center gap-8 py-16 md:grid-cols-2"}
+        >
+          <h2 className="text-4xl font-extrabold tracking-tight">
+            Need a mix of roles?
+          </h2>
+          <div>
+            <p className="mb-5 leading-7">
+              For a conference followed by an awards dinner, start with the
+              conference and add the evening shift under special requests.
+              Include the changeover time and any second venue.
+            </p>
+            <Link className="border-b font-bold" href="/contact">
+              Discuss your staffing needs ↗
+            </Link>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

@@ -41,7 +41,8 @@ for (const width of [375, 1440])
         await page.evaluate(() => document.documentElement.scrollWidth),
         route,
       ).toBe(width);
-      if (["", "about"].includes(route)) {
+      await expect(page.locator("html")).toHaveCSS("scrollbar-width", "none");
+      if (["", "about", "services", "portfolio"].includes(route)) {
         await page.evaluate(async () => {
           for (const img of document.images) img.loading = "eager";
           await Promise.all([...document.images].map((img) => img.decode()));
