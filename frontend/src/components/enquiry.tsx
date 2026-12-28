@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { wrap } from "./brand";
 import { contactFields, fieldStyle, errorStyle } from "@/lib/forms";
+import { Photo } from "./editorial";
 import Link from "next/link";
 export function Enquiry({ hiring = false }: { hiring?: boolean }) {
   const schema = z.object({
@@ -46,7 +47,8 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
     <div
       className={wrap + " mb-24 grid items-start gap-12 lg:grid-cols-[1fr_2fr]"}
     >
-      <aside className="border-t border-wine/30 pt-6">
+      <aside>
+        <Photo id={hiring ? "circle" : "roses"} className="mb-6 aspect-[3/2]" />
         <h2 className="mb-4 font-serif text-3xl">
           {hiring ? "What we look for" : "Planning an event?"}
         </h2>
@@ -65,7 +67,11 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
           saved to a database.
         </p>
       </aside>
-      <form noValidate onSubmit={handleSubmit(() => set(true))}>
+      <form
+        className="border border-wine/15 bg-white/60 p-5 md:p-10"
+        noValidate
+        onSubmit={handleSubmit(() => set(true))}
+      >
         <motion.div
           key={String(preview)}
           initial={{ opacity: 0, y: 6 }}

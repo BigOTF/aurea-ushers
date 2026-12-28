@@ -11,6 +11,7 @@ const links = [
   ["/about", "About"],
   ["/services", "Services"],
   ["/portfolio", "Portfolio"],
+  ["/faq", "FAQ"],
   ["/contact", "Contact"],
 ];
 function Links({ mobile = false }) {
@@ -46,7 +47,7 @@ function Links({ mobile = false }) {
 }
 export function Header() {
   return (
-    <header>
+    <header className="border-b border-wine/15">
       <a href="#content" className="sr-only focus:not-sr-only">
         Skip to content
       </a>
@@ -77,8 +78,39 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="bg-ink py-14 text-ivory">
+      <div className={wrap + " mb-12 grid gap-10 md:grid-cols-3"}>
+        <div>
+          <p className="mb-4 font-serif text-4xl text-gold italic">
+            Grace in Every Detail.
+          </p>
+          <p className="text-sm leading-7">
+            Event staffing and guest hospitality
+            <br />
+            Lagos, Nigeria
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-3 text-sm">
+          <p className="uppercase tracking-widest text-gold">Explore</p>
+          {links.slice(1, 4).map(([url, name]) => (
+            <Link key={url} href={url}>
+              {name}
+            </Link>
+          ))}
+        </div>
+        <div>
+          <p className="mb-4 text-xs uppercase tracking-widest text-gold">
+            Hosting an event?
+          </p>
+          <Link className="border-b pb-1 font-serif text-3xl" href="/book">
+            Start planning ↗
+          </Link>
+        </div>
+      </div>
       <div
-        className={wrap + " flex flex-wrap items-center justify-between gap-10"}
+        className={
+          wrap +
+          " flex flex-wrap items-center justify-between gap-10 border-t border-white/20 pt-8"
+        }
       >
         <Link href="/">
           <Wordmark />

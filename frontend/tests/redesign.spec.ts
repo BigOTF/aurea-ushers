@@ -1,0 +1,45 @@
+import { test, expect } from "@playwright/test";
+test("home stories and questions", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Next photograph").click();
+  await expect(
+    page.getByText("The leadership forum", { exact: true }).first(),
+  ).toBeVisible();
+  await page.getByLabel("Next testimonial").click();
+  await expect(page.getByText(/queue of speakers/)).toBeVisible();
+  await page.getByRole("button", { name: /specific dress code/ }).click();
+  await expect(page.getByText(/colour palette/)).toBeVisible();
+});
+for (const width of [375, 1440])
+  test("responsive site " + width, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width, height: 875 });
+    for (const route of [
+      "",
+      "about",
+      "services",
+      "portfolio",
+      "book",
+      "join",
+      "faq",
+      "contact",
+      "portfolio/wedding",
+    ]) {
+      await page.goto("/" + route);
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        route,
+      ).toBe(width);
+      if (["", "about"].includes(route)) {
+        await page.evaluate(async () => {
+          for (const img of document.images) img.loading = "eager";
+          await Promise.all([...document.images].map((img) => img.decode()));
+        });
+        await page.screenshot({
+          path: ".next/" + (route || "home") + width + ".jpg",
+          fullPage: true,
+        });
+      }
+    }
+  });

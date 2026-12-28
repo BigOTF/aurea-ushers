@@ -4,15 +4,17 @@
 
 **Completed 1.8 - FAQ, contact and recruitment**
 
+**Design revision after 1.8** — Home and About expanded, site photography replaced, FAQ and sample testimonials added to Home. Replace sample quotes with approved client feedback before launch. All 12 browser tests passed, including width checks at 375px and 1440px.
+
 **Next up 1.9 - Frontend quality assurance**
 
-Steps 1.2 through 1.2 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
+Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
 Run commands from frontend with Node 24 and npm. Use npm ci for a clean install and npm run dev for local development. Run npm run lint, npm run typecheck and npm run build before committing.
 
 ## Design and interaction rules
 
-The wedding, conference and dinner WebP images are AI-generated illustrations for this demo. All event stories are fictional. Replace them with approved photographs and client copy before commercial use. Use Cormorant Garamond for headings and Manrope for text. Use the shared page width and 24 / 40 / 64 px gutters.
+See [photography sources](PHOTOGRAPHY.md) for the independent photographs used in this demo. All event stories are fictional. Replace them with approved photographs and client copy before commercial use. Use Cormorant Garamond for headings and Manrope for text. Use the shared page width and 24 / 40 / 64 px gutters.
 
 Use Next.js, TypeScript, Tailwind utilities and shadcn/ui. Keep CSS limited to framework imports and generated theme configuration. No handwritten selectors, CSS modules or inline style overrides.
 

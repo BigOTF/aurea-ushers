@@ -1,0 +1,14 @@
+# Photography
+
+The event plans are fictional. People pictured are not identified as agency employees or clients. Images are locally hosted WebP conversions of photographs listed under the [Unsplash License](https://unsplash.com/license).
+
+- [wedding.webp](https://unsplash.com/photos/women-in-matching-outfits-for-celebration-HW7ezeU5eo4)
+- [conference.webp](https://unsplash.com/photos/audience-members-seated-in-a-conference-hall-watching-a-presentation-3ZAtXAQ81IU)
+- [dinner.webp](https://unsplash.com/photos/elegantly-set-table-with-floral-arrangements-and-candles-SEkwrT09QVM)
+- [roses.webp](https://unsplash.com/photos/dark-red-flowers-and-tall-candles-on-a-table-w9hsioE2Zc4)
+- [bridal.webp](https://unsplash.com/photos/bridesmaids-helping-the-bride-with-her-wedding-dress-QOoFVp6xvak)
+- [planning.webp](https://unsplash.com/photos/a-group-of-people-sitting-around-a-white-table-YsJUxCIW14U)
+- [table.webp](https://unsplash.com/photos/elegant-table-setting-with-floral-arrangements-and-candles-a_MpPGjbDw0)
+- [venue.webp](https://unsplash.com/photos/elegant-wedding-reception-table-with-floral-centerpiece-and-chairs-QvprbCoOkLY)
+- [circle.webp](https://unsplash.com/photos/bride-and-bridesmaids-holding-hands-in-a-celebratory-room-ImS2AXigiQA)
+- [dance.webp](https://unsplash.com/photos/people-dancing-at-a-formal-event-with-a-love-sign-Uyo4YEskn4E)

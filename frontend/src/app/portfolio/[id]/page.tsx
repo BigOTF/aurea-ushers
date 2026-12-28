@@ -27,10 +27,7 @@ export default async function EventPage({
   );
   return (
     <>
-      <Intro
-        eyebrow="Sample event · AI-generated photograph"
-        heading={event.name}
-      >
+      <Intro eyebrow="Portfolio · Sample event" heading={event.name}>
         {event.brief}
       </Intro>
       <div className={wrap + " mb-24"}>

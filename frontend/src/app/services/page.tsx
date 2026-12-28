@@ -1,3 +1,4 @@
+import { Photo, Process, Closing } from "@/components/editorial";
 import { Intro } from "@/components/intro";
 import { wrap } from "@/components/brand";
 import { services } from "@/lib/services";
@@ -13,22 +14,31 @@ export default function Services() {
       <div className={wrap + " mb-24"}>
         {services.map((s, i) => (
           <article
+            id={s.id}
             key={s.id}
-            className="grid items-center gap-5 border-t border-wine/25 py-10 lg:grid-cols-[1fr_5fr_5fr_3fr]"
+            className="grid items-center gap-5 border-t border-wine/25 py-10 lg:grid-cols-[2fr_3fr] lg:gap-16"
           >
-            <span className="text-sm text-wine">0{i + 1}</span>
-            <h2 className="font-serif text-4xl">{s.name}</h2>
-            <p className="leading-7">{s.copy}</p>
-            <Link
-              aria-label={"Book " + s.name}
-              className="flex items-center gap-2 font-semibold text-wine lg:justify-self-end"
-              href={"/book?service=" + s.id}
-            >
-              Book service <ArrowUpRight size={18} />
-            </Link>
+            <Photo
+              id={["wedding", "conference", "dinner", "venue"][i]}
+              className={"aspect-[3/2] " + (i % 2 ? "lg:order-last" : "")}
+            />
+            <div className="space-y-5">
+              <span className="text-sm text-wine">0{i + 1}</span>
+              <h2 className="font-serif text-4xl">{s.name}</h2>
+              <p className="leading-7">{s.copy}</p>
+              <Link
+                aria-label={"Book " + s.name}
+                className="flex items-center gap-2 font-semibold text-wine lg:justify-self-end"
+                href={"/book?service=" + s.id}
+              >
+                Book service <ArrowUpRight size={18} />
+              </Link>
+            </div>
           </article>
         ))}
       </div>
+      <Process />
+      <Closing />
     </>
   );
 }

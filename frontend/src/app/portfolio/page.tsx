@@ -13,8 +13,7 @@ export default function Portfolio() {
   return (
     <>
       <Intro eyebrow="Portfolio" heading="Behind the welcome">
-        Explore sample event plans. These fictional studies use AI-generated
-        photographs.
+        Browse illustrative event plans paired with independent photography.
       </Intro>
       <div className={wrap + " mb-24"}>
         <div
@@ -46,11 +45,12 @@ export default function Portfolio() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="grid gap-10 sm:grid-cols-2"
+            className="grid gap-10 lg:grid-cols-3"
           >
             {results.map((e) => (
               <Link href={"/portfolio/" + e.id} key={e.id}>
                 <Image
+                  className="aspect-[4/5] w-full object-cover"
                   width={1536}
                   height={1024}
                   sizes="(min-width:640px) 45vw,100vw"
@@ -58,6 +58,10 @@ export default function Portfolio() {
                   alt={e.alt}
                 />
                 <h2 className="mt-4 font-serif text-4xl">{e.name}</h2>
+                <p className="mt-3 leading-7">{e.brief}</p>
+                <span className="mt-4 inline-block border-b text-sm font-semibold text-wine">
+                  View event plan ↗
+                </span>
               </Link>
             ))}
             {!results.length && (

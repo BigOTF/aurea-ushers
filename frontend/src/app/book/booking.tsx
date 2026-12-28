@@ -107,12 +107,12 @@ export function Booking({ initial }: { initial: string }) {
   }
   return (
     <div className={wrap + " mb-24 grid gap-8 lg:grid-cols-[1fr_2fr]"}>
-      <ol className="flex flex-wrap gap-4 lg:flex-col">
+      <ol className="flex flex-wrap gap-4 self-start bg-wine p-6 lg:flex-col lg:gap-8 lg:p-9">
         {headings.map((h, i) => (
           <li
             key={h}
             aria-current={i === step ? "step" : undefined}
-            className="text-sm text-ink/60 aria-[current=step]:font-bold aria-[current=step]:text-wine"
+            className="text-sm text-ivory/75 aria-[current=step]:font-bold aria-[current=step]:text-gold"
           >
             0{i + 1} / {h}
           </li>
