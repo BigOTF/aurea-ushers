@@ -1,4 +1,34 @@
 import { settings } from "./config.js";
 import { createApp } from "./app.js";
-const { PORT } = settings();
-createApp().listen(PORT, () => console.log("API listening on " + PORT));
+import { connect, migrate } from "./db.js";
+import { intake } from "./intake.js";
+import { dispatch, mailer } from "./notifications.js";
+const config = settings();
+const { db, close } = await connect(config);
+if (!config.DATABASE_URL) await migrate(db);
+const server = createApp(intake(db, config)).listen(
+  config.PORT,
+  config.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1",
+  () => console.log("API listening on " + config.PORT),
+);
+let running = false;
+const timer = config.RESEND_API_KEY
+  ? setInterval(async () => {
+      if (running) return;
+      running = true;
+      try {
+        await dispatch(db, mailer(config));
+      } catch {
+        console.error("Notification queue unavailable");
+      } finally {
+        running = false;
+      }
+    }, 2000)
+  : undefined;
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.once(signal, () => {
+    clearInterval(timer);
+    server.close(() => {
+      void close();
+    });
+  });

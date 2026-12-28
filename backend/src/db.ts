@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { sql } from "drizzle-orm";
@@ -52,6 +54,18 @@ export async function connect(
     if (!existsSync(resolve(databaseDir, "PG_VERSION")))
       await cluster.initialise();
     await cluster.start();
+    // Use PostgreSQL's fast shutdown on Windows so worker processes exit cleanly.
+    if (process.platform === "win32") {
+      let shutdown: Promise<void> | undefined;
+      cluster.stop = () =>
+        (shutdown ??= promisify(execFile)(
+          resolve(
+            "node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe",
+          ),
+          ["stop", "-D", databaseDir, "-m", "fast", "-w"],
+          { windowsHide: true },
+        ).then(() => {}));
+    }
     stop = () => cluster.stop();
     opts = {
       host: "127.0.0.1",
