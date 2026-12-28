@@ -43,3 +43,20 @@ test("service preselection", async ({ page }) => {
     page.getByText("VIP hospitality", { exact: true }).first(),
   ).toBeVisible();
 });
+test("filter, empty state and gallery", async ({ page }) => {
+  await page.goto("/portfolio");
+  await page.getByRole("button", { name: "VIP hospitality" }).click();
+  await page.getByText("Show all events").click();
+  await page.getByText("Dinner at dusk").click();
+  await expect(page).toHaveURL(/portfolio\/dinner/);
+  const btn = page
+    .getByText("Enlarge photograph")
+    .or(page.getByRole("button", { name: "Enlarge photograph" }));
+  await btn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(btn).toBeFocused();
+  await page.goto("/portfolio/unknown");
+  await expect(page.getByText("Page not found")).toBeVisible();
+});
