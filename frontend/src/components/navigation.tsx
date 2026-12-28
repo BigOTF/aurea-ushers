@@ -52,7 +52,10 @@ function Links({ mobile = false }) {
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white text-black">
-      <a href="#content" className="sr-only focus:not-sr-only">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-black focus:p-4 focus:text-white"
+      >
         Skip to content
       </a>
       <div className={wrap + " flex h-22 items-center justify-between"}>

@@ -1,8 +1,8 @@
 # Auréa Ushers - Development tracker
 
-**Current phase - 1 - Public website and booking prototype**
+**Current phase - 2 - Booking API and database**
 
-**Completed 1.8 - FAQ, contact and recruitment**
+**Completed 1.9 - complete frontend quality assurance**
 
 **Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, scroll-stacked service cards, animated FAQ switches and three sample reviews with illustrative portraits. All 17 browser tests passed, including forward and reverse stack scrolling at 1332×588 and 375×812. [Desktop stack](previews/stack.jpg) · [Mobile stack](previews/stack-mobile.jpg). Other pages await design review.
 
@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 1.9 - Frontend quality assurance**
+**Next up 2.1 - Booking policies and API contract**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -29,7 +29,7 @@ Every modal closes on an outside click, Escape or its close button. Restore focu
 
 ## Delivery rule
 
-Finish one numbered step at a time. Run relevant checks, record the outcome, check the item, review the staged diff and commit before starting the next step. If checks fail, fix them within that step. Keep credentials, personal data and generated output out of Git. Pause after Phase 1 to review the experience and refine Phase 2 with the owner. Later phases are provisional.
+Finish one numbered step at a time. Run relevant checks, record the outcome, check the item, review the staged diff and commit before starting the next step. If checks fail, fix them within that step. Keep credentials, personal data and generated output out of Git. Pause after Phase 2 for the Phase 3 discussion. Later phases are provisional.
 
 
 ## Phase 1 · Public website and booking prototype
@@ -43,7 +43,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 - [x] 1.6 Build filterable portfolio and individual event pages. Check deep links, empty results, gallery keyboard controls and unknown events.
 - [x] 1.7 Build booking steps, date validation, edit and review. Test back navigation, invalid dates, overnight events and duplicate clicks. Clearly label preview mode. Never claim a real submission or available date.
 - [x] 1.8 Build FAQ, Contact and Join Our Team. Validate fields locally and identify inactive submission controls. Use verified contact details only.
-- [ ] 1.9 Check all routes, mobile layouts, keyboard access, contrast, reduced motion, metadata, performance and production build. Record remaining integration gaps and review before Phase 2.
+- [x] 1.9 Check all routes, mobile layouts, keyboard access, contrast, reduced motion, metadata, performance and production build. Record remaining integration gaps and review before Phase 2.
 
 ## Phase 2 · Booking API and database
 
@@ -73,3 +73,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 - [ ] 5.2 Test full lifecycle including duplicate events, expired holds and payment failures.
 - [ ] 5.3 Verify accessibility, privacy, backups, monitoring and deployment rollback.
 - [ ] 5.4 Deploy a demo with synthetic data and publish a portfolio case study after release approval.
+
+### 1.9 verification
+
+19 Edge tests passed including axe checks, unique titles, keyboard skip links, reduced motion, responsive layouts and an initial resource budget across 14 routes. Lint, types and build passed. Set SITE_URL before deployment. Forms await API integration.

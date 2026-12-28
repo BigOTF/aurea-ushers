@@ -8,6 +8,18 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Expand, ArrowLeft } from "lucide-react";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const event = events.find((e) => e.id === id);
+  return {
+    title: (event?.name ?? "Event plan") + " | Auréa Ushers",
+    description: event?.brief,
+  };
+}
 export const generateStaticParams = () => events.map(({ id }) => ({ id }));
 export default async function EventPlan({
   params,
@@ -73,7 +85,7 @@ export default async function EventPlan({
                 className="flex gap-5 border-t border-black/15 py-3 font-semibold"
                 key={s}
               >
-                <span className="text-neutral-500">0{i + 1}</span>
+                <span className="text-neutral-600">0{i + 1}</span>
                 {s}
               </li>
             ))}

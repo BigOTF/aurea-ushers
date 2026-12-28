@@ -77,7 +77,7 @@ export default function Services() {
               </Arrival>
             </div>
             <div>
-              <p className={label + " text-neutral-500"}>Service 0{i + 1}</p>
+              <p className={label + " text-neutral-600"}>Service 0{i + 1}</p>
               <h2
                 className={
                   sectionTitle + " mt-4 lg:text-[clamp(2.5rem,3.8vw,3.6rem)]"
@@ -104,7 +104,7 @@ export default function Services() {
                   className="inline-flex items-center gap-4 rounded-md bg-black px-5 py-4 text-sm font-bold text-white hover:bg-neutral-700"
                   href={"/book?service=" + s.id}
                 >
-                  Book service <ArrowUpRight size={17} />
+                  Book {s.name} <ArrowUpRight size={17} />
                 </Link>
                 <Link
                   className="border-b text-sm font-bold"

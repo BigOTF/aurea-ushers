@@ -224,7 +224,7 @@ function ServiceCard({ index }: { index: number }) {
                 (dark ? "bg-white text-black" : "bg-black text-white")
               }
             >
-              Book this service <ArrowUpRight size={16} />
+              Book {service.name} <ArrowUpRight size={16} />
             </Link>
           </div>
         </motion.div>

@@ -6,8 +6,8 @@ See the [development tracker](frontend/README.md) for the current step and [syst
 
 ## Project phases
 
-- Phase 1 · Public website and booking prototype **(in progress)**
-- Phase 2 · Booking API and database
+- Phase 1 · Public website and booking prototype **(complete)**
+- Phase 2 · Booking API and database **(in progress)**
 - Phase 3 · Staff operations
 - Phase 4 · AI concierge
 - Phase 5 · Payments and release

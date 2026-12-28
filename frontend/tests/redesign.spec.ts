@@ -5,14 +5,22 @@ test("home stories and questions", async ({ page }) => {
   await expect(page.locator("blockquote")).toHaveCount(3);
   await expect(page.locator("figcaption img")).toHaveCount(3);
   await page.getByRole("link", { name: "Our services", exact: true }).click();
-  for (const name of [
-    "VIP hospitality",
-    "Wedding ushering",
-    "Corporate events",
+  for (const [name, id] of [
+    ["VIP hospitality", "vip"],
+    ["Wedding ushering", "wedding"],
+    ["Corporate events", "conference"],
   ]) {
     const button = page.getByRole("button", { name });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
+    // Wait for the native smooth scroll to finish before the next click.
+    await expect
+      .poll(() =>
+        page
+          .locator("#jump-" + id)
+          .evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+      )
+      .toBe(164);
   }
   await expect(
     page.getByRole("link", { name: "Book Corporate events" }),

@@ -8,7 +8,15 @@ function Day(props: DayButtonProps) {
       whileTap={{ scale: 0.87 }}
       animate={{ scale: props.modifiers.selected ? 1.08 : 1 }}
     >
-      <DayButton {...props} />
+      <DayButton
+        {...props}
+        aria-label={props.day.date.toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          weekday: "long",
+        })}
+      />
     </motion.div>
   );
 }
