@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import { Header, Footer } from "@/components/navigation";
+import type { Metadata } from "next";
 import { MotionProvider } from "@/components/motion-provider";
 import "./globals.css";
 
@@ -15,7 +16,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-ivory text-ink antialiased">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <Header />
+          <main id="content" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

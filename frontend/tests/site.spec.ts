@@ -9,3 +9,15 @@ test("responsive brand", async ({ page }) => {
     ).toBe(width);
   }
 });
+test("menu closes and restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.mouse.click(8, 150);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
