@@ -3,10 +3,14 @@ test("home stories and questions", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Next photograph").click();
   await expect(
-    page.getByText("The leadership forum", { exact: true }).first(),
+    page.getByAltText("Conference guests listening to a speaker"),
   ).toBeVisible();
-  await page.getByLabel("Next testimonial").click();
-  await expect(page.getByText(/queue of speakers/)).toBeVisible();
+  await expect(page.locator("blockquote")).toHaveCount(3);
+  await page.getByRole("button", { name: "Corporate events" }).click();
+  await expect(page.getByText("Book this service")).toHaveAttribute(
+    "href",
+    "/book?service=conference",
+  );
   await page.getByRole("button", { name: /specific dress code/ }).click();
   await expect(page.getByText(/colour palette/)).toBeVisible();
 });

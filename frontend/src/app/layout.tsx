@@ -14,7 +14,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className="has-[#welcome]:[scrollbar-width:none] has-[#welcome]:[&::-webkit-scrollbar]:hidden"
+    >
       <body className="bg-ivory text-ink antialiased">
         <MotionProvider>
           <Header />

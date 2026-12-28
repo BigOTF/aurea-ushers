@@ -1,5 +1,16 @@
 # Photography
 
+Landing page photographs have separate filenames to prevent stale browser and optimizer caches.
+
+- celebration.webp — [Unsplash](https://unsplash.com/photos/a-man-and-woman-wearing-traditional-clothing-AZKkp0bwJLM)
+- gala.webp — [Unsplash](https://unsplash.com/photos/man-and-woman-in-traditional-nigerian-attire-bCJQAUFj66M)
+- friends.webp — wedding.webp below
+- forum.webp — conference.webp below
+- supper.webp — dinner.webp below
+- preparations.webp — bridal.webp below
+- party.webp — circle.webp below
+- flowers.webp — roses.webp below
+
 The event plans are fictional. People pictured are not identified as agency employees or clients. Images are locally hosted WebP conversions of photographs listed under the [Unsplash License](https://unsplash.com/license).
 
 - [wedding.webp](https://unsplash.com/photos/women-in-matching-outfits-for-celebration-HW7ezeU5eo4)

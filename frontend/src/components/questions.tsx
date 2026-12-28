@@ -26,50 +26,70 @@ const questions = [
     "The recruitment preview lets you describe your experience and availability. Applications are not being collected through this demo.",
   ],
 ];
-export function Questions() {
-  const [active, set] = useState<number | null>(null);
+export function Questions({ landing = false }: { landing?: boolean }) {
+  const [active, set] = useState<number | null>(landing ? 0 : null);
   return (
     <>
       <div>
-        {questions.map(([question, answer], i) => {
-          const open = i === active;
-          return (
-            <section key={question} className="border-t border-ink/20">
-              <h2>
-                <button
-                  aria-expanded={open}
-                  aria-controls={"answer" + i}
-                  onClick={() => set(open ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 py-6 text-left font-serif text-2xl font-semibold md:text-3xl"
-                >
-                  <span>{question}</span>
-                  <motion.span animate={{ rotate: open ? 45 : 0 }}>
-                    <Plus />
-                  </motion.span>
-                </button>
-              </h2>
-              <div id={"answer" + i}>
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-2xl pb-8 leading-7">{answer}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </section>
-          );
-        })}
+        {questions
+          .slice(0, landing ? 4 : questions.length)
+          .map(([question, answer], i) => {
+            const open = i === active;
+            return (
+              <section
+                key={question}
+                className={
+                  landing
+                    ? "mb-3 rounded-xl border border-wine/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-[#f2ebe3]"
+                    : "border-t border-ink/20"
+                }
+              >
+                <h2>
+                  <button
+                    aria-expanded={open}
+                    aria-controls={"answer" + i}
+                    onClick={() => set(open ? null : i)}
+                    className={
+                      landing
+                        ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-wine"
+                        : "flex w-full items-center justify-between gap-4 py-6 text-left font-serif text-2xl font-semibold md:text-3xl"
+                    }
+                  >
+                    <span>
+                      {landing && (
+                        <span className="mr-4 font-serif text-xl italic text-wine/70">
+                          0{i + 1}
+                        </span>
+                      )}
+                      {question}
+                    </span>
+                    <motion.span animate={{ rotate: open ? 45 : 0 }}>
+                      <Plus />
+                    </motion.span>
+                  </button>
+                </h2>
+                <div id={"answer" + i}>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-2xl pb-8 leading-7">{answer}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </section>
+            );
+          })}
         <Link
           className="mt-10 inline-block underline underline-offset-4"
-          href="/contact"
+          href={landing ? "/faq" : "/contact"}
         >
-          Ask a different question
+          {landing ? "View all questions ↗" : "Ask a different question"}
         </Link>
       </div>
     </>

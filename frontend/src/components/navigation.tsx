@@ -19,7 +19,9 @@ function Links({ mobile = false }) {
   return (
     <nav
       aria-label="Main"
-      className={mobile ? "flex flex-col" : "hidden items-center gap-8 lg:flex"}
+      className={
+        mobile ? "flex flex-col text-ink" : "hidden items-center gap-8 lg:flex"
+      }
     >
       {links.map(([href, text]) => {
         const link = (
@@ -29,7 +31,7 @@ function Links({ mobile = false }) {
             aria-current={
               path === href || path.startsWith(href + "/") ? "page" : undefined
             }
-            className="py-3 text-sm font-semibold decoration-wine underline-offset-8 hover:underline aria-[current=page]:underline"
+            className="py-3 text-sm font-semibold decoration-current underline-offset-8 hover:underline aria-[current=page]:underline"
           >
             {text}
           </Link>
@@ -46,8 +48,15 @@ function Links({ mobile = false }) {
   );
 }
 export function Header() {
+  const landing = usePathname() === "/";
   return (
-    <header className="border-b border-wine/15">
+    <header
+      className={
+        landing
+          ? "absolute inset-x-0 top-0 z-20 border-b border-white/25 text-ivory"
+          : "border-b border-wine/15"
+      }
+    >
       <a href="#content" className="sr-only focus:not-sr-only">
         Skip to content
       </a>
@@ -57,7 +66,14 @@ export function Header() {
         </Link>
         <Links />
         <div className="flex items-center gap-2">
-          <Button asChild className="px-4 py-3">
+          <Button
+            asChild
+            className={
+              landing
+                ? "rounded-full border border-ivory/70 bg-transparent px-6 py-3 hover:bg-ivory hover:text-wine"
+                : "px-4 py-3"
+            }
+          >
             <Link href="/book">Book us</Link>
           </Button>
           <Modal
