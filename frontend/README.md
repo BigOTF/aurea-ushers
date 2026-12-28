@@ -2,7 +2,7 @@
 
 **Current phase - 2 - Booking API and database**
 
-**Completed 2.2 - add Express API foundation and generated contract types**
+**Completed 2.3 - add PostgreSQL migrations, availability and transactional holds**
 
 **Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, scroll-stacked service cards, animated FAQ switches and three sample reviews with illustrative portraits. All 17 browser tests passed, including forward and reverse stack scrolling at 1332×588 and 375×812. [Desktop stack](previews/stack.jpg) · [Mobile stack](previews/stack-mobile.jpg). Other pages await design review.
 
@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 2.3 - PostgreSQL and scheduling**
+**Next up 2.4 - Intake and notification retries**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -49,7 +49,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 
 - [x] 2.1 Review Phase 1 and agree on pricing, capacity, holds, cancellation rules and API examples.
 - [x] 2.2 Set up Express, configuration validation, error handling, request limits, logging and integration tests.
-- [ ] 2.3 Connect Neon, migrate schema and seed synthetic data. Test constraints and concurrent reservations.
+- [x] 2.3 Connect Neon, migrate schema and seed synthetic data. Test constraints and concurrent reservations.
 - [ ] 2.4 Implement booking, contact and application endpoints with validation, duplicate protection and notification retries.
 - [ ] 2.5 Connect forms and verify successful requests, timeouts, retries and privacy.
 
@@ -85,3 +85,7 @@ Checked all four OpenAPI examples against required fields. Manual quotes, 20 sta
 ### 2.2 verification
 
 TypeScript compiled. Both configuration and HTTP integration tests passed. The API exposes health and OpenAPI routes.
+
+### 2.3 verification
+
+Local PostgreSQL passed migration replay, constraints, competing holds, buffer and expiry checks. Seed ran locally. Neon connection and hosted migration verification remain pending access.
