@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { MotionProvider } from "@/components/motion-provider";
 import "./globals.css";
 
@@ -7,10 +7,14 @@ export const metadata: Metadata = {
   description: "Grace in Every Detail.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body>
+      <body className="bg-ivory text-ink antialiased">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

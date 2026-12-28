@@ -4,7 +4,10 @@ import { MotionConfig } from "framer-motion";
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: "easeOut" }}>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: 0.2, ease: "easeOut" }}
+    >
       {children}
     </MotionConfig>
   );
