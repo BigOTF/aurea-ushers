@@ -2,9 +2,9 @@
 
 **Current phase - 1 - Public website and booking prototype**
 
-**Completed 1.3 - Shared layout and navigation**
+**Completed 1.4 - Homepage**
 
-**Next up 1.4 - Homepage**
+**Next up 1.5 - About and services**
 
 Steps 1.2 through 1.2 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -33,7 +33,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 - [x] 1.1 Set up Next.js App Router, strict TypeScript, Tailwind, shadcn/ui, path aliases and shared Framer Motion defaults.
 - [x] 1.2 Define type, colour, spacing and photography direction. Inventory image rights and distinguish sample work from actual client work. Review a representative layout at mobile and desktop widths.
 - [x] 1.3 Build shared header, keyboard-accessible mobile menu, footer, skip link and error pages. Verify navigation and focus.
-- [ ] 1.4 Build home with one strong event photograph, agency introduction, selected work and booking link. Check loading and image crops.
+- [x] 1.4 Build home with one strong event photograph, agency introduction, selected work and booking link. Check loading and image crops.
 - [ ] 1.5 Build About and Services with service-specific booking links. Test preselection.
 - [ ] 1.6 Build filterable portfolio and individual event pages. Check deep links, empty results, gallery keyboard controls and unknown events.
 - [ ] 1.7 Build booking steps, date validation, edit and review. Test back navigation, invalid dates, overnight events and duplicate clicks. Clearly label preview mode. Never claim a real submission or available date.

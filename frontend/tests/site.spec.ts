@@ -21,3 +21,18 @@ test("menu closes and restores focus", async ({ page }) => {
   await page.mouse.click(8, 150);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+test("homepage hero loads", async ({ page }) => {
+  await page.goto("/");
+  await expect
+    .poll(() =>
+      page
+        .locator("main img")
+        .first()
+        .evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.getByText("Plan your event")).toHaveAttribute(
+    "href",
+    "/book",
+  );
+});
