@@ -40,8 +40,8 @@ test("service preselection", async ({ page }) => {
   await page.goto("/services");
   await page.getByRole("link", { name: "Book VIP hospitality" }).click();
   await expect(
-    page.getByText("VIP hospitality", { exact: true }).first(),
-  ).toBeVisible();
+    page.getByRole("button", { name: "VIP hospitality" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 test("filter, empty state and gallery", async ({ page }) => {
   await page.goto("/portfolio");
@@ -59,4 +59,33 @@ test("filter, empty state and gallery", async ({ page }) => {
   await expect(btn).toBeFocused();
   await page.goto("/portfolio/unknown");
   await expect(page.getByText("Page not found")).toBeVisible();
+});
+test("booking validation, overnight review and edit", async ({ page }) => {
+  await page.goto("/book?service=wedding");
+  const next = page.getByRole("button", { name: "Continue" });
+  await next.click();
+  await expect(page.getByText("Choose a date")).toBeVisible();
+  await page.getByRole("button", { name: /next month/i }).click();
+  await page
+    .getByRole("gridcell")
+    .filter({ hasText: /^12$/ })
+    .getByRole("button")
+    .click();
+  await page.getByLabel("Start time").fill("23:00");
+  await page.getByLabel("Venue and city").fill("Island, Lagos");
+  await next.dblclick();
+  await page.getByLabel("Guest count").fill("90");
+  await page.getByLabel("Number of ushers").fill("6");
+  await page.getByText("Back", { exact: true }).click();
+  await expect(page.getByLabel("Venue and city")).toHaveValue("Island, Lagos");
+  await next.click();
+  await expect(page.getByLabel("Guest count")).toHaveValue("90");
+  await next.click();
+  await page.getByLabel("Full name").fill("Example Guest");
+  await page.getByLabel("Email").fill("guest@example.com");
+  await page.getByLabel("Phone").fill("08000000000");
+  await page.getByText("Review details").click();
+  await expect(page.getByText(/Ends in Lagos on 13 .*03:00/)).toBeVisible();
+  await page.getByText("Edit Staffing").click();
+  await expect(page.getByLabel("Number of ushers")).toHaveValue("6");
 });
