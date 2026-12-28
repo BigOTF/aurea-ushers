@@ -1,13 +1,13 @@
 import { wrap, title, label } from "./brand";
 import Image from "next/image";
 const images: Record<string, string> = {
-  "About Auréa": "dance",
-  Services: "venue",
-  Portfolio: "wedding",
-  FAQ: "roses",
-  Contact: "table",
+  "About Auréa": "staff/briefing",
+  Services: "staff/stage",
+  Portfolio: "staff/live",
+  FAQ: "staff/desk",
+  Contact: "staff/reception",
   "Join our team": "planning",
-  "Booking preview": "dinner",
+  "Booking preview": "staff/crowd",
 };
 export function Intro({
   eyebrow,
@@ -20,17 +20,17 @@ export function Intro({
 }) {
   const compact = eyebrow === "Booking preview";
   return (
-    <section className="relative isolate mb-14 overflow-hidden bg-wine text-ivory">
+    <section className="relative isolate mb-14 overflow-hidden bg-black text-white">
       <Image
         fill
         sizes="100vw"
-        className="absolute -z-20 object-cover object-[center_42%]"
+        className="absolute -z-20 object-cover grayscale object-[center_42%]"
         alt=""
-        src={"/" + (images[eyebrow] ?? "roses") + ".webp"}
+        src={"/" + (images[eyebrow] ?? "staff/desk") + ".webp"}
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/60 to-black/25" />
       <div className={wrap + (compact ? " py-12" : " py-20 md:py-28")}>
-        <p className={label + " flex items-center gap-4 text-gold"}>
+        <p className={label + " flex items-center gap-4 text-white"}>
           <span className="w-9 border-t" />
           {eyebrow}
         </p>

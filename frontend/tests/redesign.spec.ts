@@ -3,7 +3,8 @@ test("home stories and questions", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.locator("blockquote")).toHaveCount(3);
-  await page.getByRole("button", { name: "Corporate events" }).click();
+  await page.getByRole("button", { name: /VIP hospitality/ }).click();
+  await page.getByRole("button", { name: /Corporate events/ }).click();
   await expect(page.getByText("Book this service")).toHaveAttribute(
     "href",
     "/book?service=conference",

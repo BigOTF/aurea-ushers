@@ -107,12 +107,12 @@ export function Booking({ initial }: { initial: string }) {
   }
   return (
     <div className={wrap + " mb-24 grid gap-8 lg:grid-cols-[1fr_2fr]"}>
-      <ol className="flex flex-wrap gap-4 self-start bg-wine p-6 lg:flex-col lg:gap-8 lg:p-9">
+      <ol className="flex flex-wrap gap-4 self-start bg-black p-6 lg:flex-col lg:gap-8 lg:p-9">
         {headings.map((h, i) => (
           <li
             key={h}
             aria-current={i === step ? "step" : undefined}
-            className="text-sm text-ivory/75 aria-[current=step]:font-bold aria-[current=step]:text-gold"
+            className="text-sm text-white/75 aria-[current=step]:font-bold aria-[current=step]:text-white"
           >
             0{i + 1} / {h}
           </li>
@@ -124,12 +124,12 @@ export function Booking({ initial }: { initial: string }) {
           e.preventDefault();
           void next();
         }}
-        className="min-w-0 border-t border-wine/30 pt-6"
+        className="min-w-0 border-t border-black/30 pt-6"
       >
         <h2
           ref={heading}
           tabIndex={-1}
-          className="mb-6 font-serif text-4xl focus:outline-none"
+          className="mb-6 font-bold text-4xl focus:outline-none"
         >
           {headings[step]}
         </h2>
@@ -145,7 +145,7 @@ export function Booking({ initial }: { initial: string }) {
                 Preview only. No request has been sent or date reserved.
               </p>
               {groups.map((fields, i) => (
-                <section key={i} className="border-t border-ink/20 pt-5">
+                <section key={i} className="border-t border-black/20 pt-5">
                   <div className="mb-4 flex items-center justify-between">
                     <h3 className={label}>{headings[i]}</h3>
                     <button
@@ -190,10 +190,10 @@ export function Booking({ initial }: { initial: string }) {
                           whileTap={{ scale: 0.97 }}
                           animate={{
                             backgroundColor:
-                              service === s.id ? "#541d29" : "#ffffff",
-                            color: service === s.id ? "#ffffff" : "#221916",
+                              service === s.id ? "#111111" : "#ffffff",
+                            color: service === s.id ? "#ffffff" : "#111111",
                           }}
-                          className="border border-ink/20 p-3 text-sm"
+                          className="border border-black/20 p-3 text-sm"
                         >
                           {s.name}
                         </motion.button>

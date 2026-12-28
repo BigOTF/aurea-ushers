@@ -1,3 +1,5 @@
-# Auréa landing page
+# Auréa · Event staffing
 
-The page helps Lagos hosts decide how to welcome their guests and start a booking. Lead with a full-bleed event photograph and an invitation in ivory and champagne. Use Cormorant Garamond for display and Manrope for functional text. Keep the header sticky, transparent over the hero and burgundy on scroll. Use wine for the service chapter, and group client notes on warm paper with three visible cards. Use native scroll. Pause the slideshow for reduced motion.
+Auréa helps Lagos organisers plan front-of-house staffing. Lead with guest handling and check-in. Present weddings as one service alongside corporate, VIP and private events.
+
+Use Manrope, white surfaces, monochrome photography and grain on near-black backgrounds. Keep the white header sticky. Use large tightly spaced headings, direct labels, compact rectangular actions and visible keyboard focus. Preserve native scrolling. Pause background changes outside the viewport and for reduced motion.

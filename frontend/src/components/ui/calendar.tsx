@@ -59,8 +59,8 @@ export function Calendar({
           button_previous: "p-2 disabled:opacity-30",
           month_caption: "flex h-11 items-center font-semibold",
           weekday: "py-2 text-xs",
-          day_button: "size-9 sm:size-11 disabled:opacity-25 hover:bg-wine/10",
-          selected: "bg-wine text-white",
+          day_button: "size-9 sm:size-11 disabled:opacity-25 hover:bg-black/10",
+          selected: "bg-black text-white",
           today: "underline underline-offset-4",
         }}
       />

@@ -16,11 +16,10 @@ Run commands from frontend with Node 24 and npm. Use npm ci for a clean install 
 
 ## Design and interaction rules
 
-See [photography sources](PHOTOGRAPHY.md) for the independent photographs used in this demo. All event stories are fictional. Replace them with approved photographs and client copy before commercial use. Use Cormorant Garamond for headings and Manrope for text. Use the shared page width and 24 / 40 / 64 px gutters.
+See [photography sources](PHOTOGRAPHY.md) for the independent photographs used in this demo. All event stories are fictional. Replace them with approved photographs and client copy before commercial use. Use Manrope, textured black backgrounds, white surfaces and grayscale event photography. Lead with staffing services.
 
 Use Next.js, TypeScript, Tailwind utilities and shadcn/ui. Keep CSS limited to framework imports and generated theme configuration. No handwritten selectors, CSS modules or inline style overrides.
 
-Use ivory backgrounds, ink text and champagne accents. Pair a distinctive editorial serif with a readable sans serif. Let event photography and captions carry the story. Avoid repetitive card grids, invented testimonials and decorative effects that compete with the work.
 
 Use Framer Motion for every calendar, select, option picker and toggle, including menus, switches and accordions. Animate opening, closing and selection changes. Keep keyboard navigation and visible focus intact. Honor reduced motion through the shared MotionConfig provider. Avoid competing CSS animations in shadcn components.
 

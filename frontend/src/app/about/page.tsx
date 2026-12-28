@@ -10,10 +10,10 @@ export default function About() {
         their guests.
       </Intro>
       <Story about />
-      <section className="bg-wine py-20 text-ivory">
+      <section className="bg-black py-20 text-white">
         <div className={wrap}>
-          <p className={label + " text-gold"}>Our standards</p>
-          <h2 className="mt-4 mb-12 font-serif text-5xl">What we practise</h2>
+          <p className={label + " text-white"}>Our standards</p>
+          <h2 className="mt-4 mb-12 font-bold text-5xl">What we practise</h2>
           <div className="grid gap-10 md:grid-cols-3">
             {[
               [
@@ -29,8 +29,8 @@ export default function About() {
                 "We walk every route before doors open, agree on hand signals and keep a second seating plan close by.",
               ],
             ].map(([h, p]) => (
-              <article key={h} className="border-t border-gold/40 pt-5">
-                <h3 className="mb-4 font-serif text-4xl italic text-gold">
+              <article key={h} className="border-t border-white/40 pt-5">
+                <h3 className="mb-4 font-bold text-4xl italic text-white">
                   {h}
                 </h3>
                 <p className="leading-7">{p}</p>
@@ -59,12 +59,12 @@ export default function About() {
               "The team inside the room, guiding arrivals to their seats and assisting guests between sessions.",
             ],
           ].map(([h, p]) => (
-            <div key={h} className="my-6 border-t border-ink/20 pt-4">
-              <h3 className="font-serif text-3xl">{h}</h3>
+            <div key={h} className="my-6 border-t border-black/20 pt-4">
+              <h3 className="font-bold text-3xl">{h}</h3>
               <p className="mt-2 leading-7">{p}</p>
             </div>
           ))}
-          <Link className="border-b pb-1 font-semibold text-wine" href="/join">
+          <Link className="border-b pb-1 font-semibold text-black" href="/join">
             Join our team ↗
           </Link>
         </div>

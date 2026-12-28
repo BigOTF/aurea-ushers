@@ -49,7 +49,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
     >
       <aside>
         <Photo id={hiring ? "circle" : "roses"} className="mb-6 aspect-[3/2]" />
-        <h2 className="mb-4 font-serif text-3xl">
+        <h2 className="mb-4 font-bold text-3xl">
           {hiring ? "What we look for" : "Planning an event?"}
         </h2>
         {hiring ? (
@@ -68,7 +68,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
         </p>
       </aside>
       <form
-        className="border border-wine/15 bg-white/60 p-5 md:p-10"
+        className="border border-black/15 bg-white/60 p-5 md:p-10"
         noValidate
         onSubmit={handleSubmit(() => set(true))}
       >

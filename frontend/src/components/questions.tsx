@@ -40,8 +40,8 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                 key={question}
                 className={
                   landing
-                    ? "mb-3 rounded-xl border border-wine/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-[#f2ebe3]"
-                    : "border-t border-ink/20"
+                    ? "mb-3 rounded-xl border border-black/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
+                    : "border-t border-black/20"
                 }
               >
                 <h2>
@@ -51,13 +51,13 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                     onClick={() => set(open ? null : i)}
                     className={
                       landing
-                        ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-wine"
-                        : "flex w-full items-center justify-between gap-4 py-6 text-left font-serif text-2xl font-semibold md:text-3xl"
+                        ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-black"
+                        : "flex w-full items-center justify-between gap-4 py-6 text-left text-2xl font-semibold md:text-3xl"
                     }
                   >
                     <span>
                       {landing && (
-                        <span className="mr-4 font-serif text-xl italic text-wine/70">
+                        <span className="mr-4 font-bold text-xl italic text-black/70">
                           0{i + 1}
                         </span>
                       )}

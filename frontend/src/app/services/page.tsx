@@ -16,19 +16,19 @@ export default function Services() {
           <article
             id={s.id}
             key={s.id}
-            className="grid items-center gap-5 border-t border-wine/25 py-10 lg:grid-cols-[2fr_3fr] lg:gap-16"
+            className="grid items-center gap-5 border-t border-black/25 py-10 lg:grid-cols-[2fr_3fr] lg:gap-16"
           >
             <Photo
               id={["wedding", "conference", "dinner", "venue"][i]}
               className={"aspect-[3/2] " + (i % 2 ? "lg:order-last" : "")}
             />
             <div className="space-y-5">
-              <span className="text-sm text-wine">0{i + 1}</span>
-              <h2 className="font-serif text-4xl">{s.name}</h2>
+              <span className="text-sm text-black">0{i + 1}</span>
+              <h2 className="font-bold text-4xl">{s.name}</h2>
               <p className="leading-7">{s.copy}</p>
               <Link
                 aria-label={"Book " + s.name}
-                className="flex items-center gap-2 font-semibold text-wine lg:justify-self-end"
+                className="flex items-center gap-2 font-semibold text-black lg:justify-self-end"
                 href={"/book?service=" + s.id}
               >
                 Book service <ArrowUpRight size={18} />

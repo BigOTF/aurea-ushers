@@ -23,3 +23,12 @@ The event plans are fictional. People pictured are not identified as agency empl
 - [venue.webp](https://unsplash.com/photos/elegant-wedding-reception-table-with-floral-centerpiece-and-chairs-QvprbCoOkLY)
 - [circle.webp](https://unsplash.com/photos/bride-and-bridesmaids-holding-hands-in-a-celebratory-room-ImS2AXigiQA)
 - [dance.webp](https://unsplash.com/photos/people-dancing-at-a-formal-event-with-a-love-sign-Uyo4YEskn4E)
+
+## Staff and events
+
+- [staff/reception.webp](https://unsplash.com/photos/woman-smiles-broadly-posing-at-a-social-event-VToMSXEelDc)
+- [staff/stage.webp](https://unsplash.com/photos/speaker-presenting-to-a-large-audience-in-an-auditorium-qzO9a6oQ8AM)
+- [staff/live.webp](https://unsplash.com/photos/stage-light-front-of-audience-NYrVisodQ2M)
+- [staff/desk.webp](https://unsplash.com/photos/people-signing-up-at-an-outdoor-event-desk-6JPMEebAP5A)
+- [staff/briefing.webp](https://unsplash.com/photos/people-at-the-table-xRlI-L-kvrw)
+- [staff/crowd.webp](https://unsplash.com/photos/a-large-group-of-people-standing-around-each-other-o_87M0AhsA8)

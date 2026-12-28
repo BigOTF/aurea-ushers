@@ -10,37 +10,25 @@ import {
   useTransform,
   useInView,
 } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Plus } from "lucide-react";
 import { wrap } from "./brand";
 import { services } from "@/lib/services";
 const frames = [
-  [
-    "celebration",
-    "Newlyweds in ivory and gold traditional attire",
-
-    "object-[53%_14%]",
-  ],
-
-  [
-    "gala",
-    "Guests in Nigerian formalwear at an evening event",
-
-    "object-[54%_35%]",
-  ],
+  ["reception", "A guest at an evening reception", "object-[30%_center]"],
+  ["stage", "Conference stage and seating", "object-center"],
+  ["live", "A live event under stage lights", "object-center"],
 ];
 const ease = [0.22, 1, 0.36, 1] as const;
 export function Hero() {
   const [slide, set] = useState(0);
-
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const visible = useInView(ref);
-
-  const { scrollYProgress: heroProgress } = useScroll({
+  const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
-  const y = useTransform(heroProgress, [0, 1], ["0%", "14%"]);
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "10%"]);
   useEffect(() => {
     if (!visible || reduced) return;
     const timer = setInterval(() => {
@@ -49,121 +37,148 @@ export function Hero() {
     return () => clearInterval(timer);
   }, [visible, reduced]);
   const [src, alt, crop] = frames[slide];
-
   return (
     <section
       id="welcome"
       ref={ref}
-      className="relative isolate flex min-h-[max(700px,95svh)] flex-col justify-end overflow-hidden bg-[#250e13] text-ivory md:min-h-[max(720px,94svh)]"
+      className="relative isolate overflow-hidden bg-black bg-[url(/grain.png)] text-white"
     >
-      <motion.div
-        style={{ y: reduced ? 0 : y }}
-        className="absolute inset-0 -z-20 lg:left-[16%]"
+      <div
+        className={
+          wrap + " flex items-center lg:min-h-[clamp(580px,77svh,800px)]"
+        }
       >
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={src}
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 1 }}
-          >
-            <Image
-              src={"/landing/" + src + ".webp"}
-              fill
-              preload
-              sizes="100vw"
-              alt={alt}
-              className={"object-cover " + crop}
-            />
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-      <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/70 via-transparent to-black/60" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#250e13] via-[#250e13]/55 to-transparent lg:bg-linear-to-r lg:from-[#250e13] lg:from-16% lg:via-[#250e13]/60 lg:via-42% lg:to-transparent lg:to-75%" />
-      <div className={wrap + " my-auto pt-60 pb-16 lg:pt-36 lg:pb-20"}>
         <motion.div
-          initial={{ y: 20 }}
+          className="relative z-10 py-14 sm:py-20 lg:w-[54%]"
+          initial={{ y: 18 }}
           animate={{ y: 0 }}
-          transition={{ duration: 1, ease }}
+          transition={{ duration: 0.8, ease }}
         >
-          <p className="flex items-center gap-4 text-xs font-semibold tracking-[.17em] text-gold uppercase">
-            <span className="h-px w-8 bg-gold" />
-            Event ushers in Lagos
+          <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[.16em] text-neutral-300">
+            <span className="block h-px w-9 bg-white" />
+            Event staffing agency
           </p>
-          <h1 className="my-7 font-serif text-[clamp(3.6rem,7.5vw,6.7rem)] leading-[.91] tracking-tight">
-            Grace in
+          <h1 className="text-[clamp(3rem,12vw,6rem)] font-extrabold leading-[1.02] tracking-[-.065em] lg:text-[clamp(4rem,6.7vw,6rem)]">
+            Event ushers
             <br />
-            <em className="text-gold">Every Detail.</em>
+            in Lagos.
           </h1>
-          <p className="max-w-[26rem] text-base leading-7 text-pretty md:text-lg">
-            We welcome guests, guide arrivals and manage seating for weddings,
-            conferences and private parties across Lagos.
+          <p className="mt-7 max-w-md text-base leading-7 text-pretty text-neutral-200 sm:text-lg">
+            From check-in to the last guest’s departure, our team handles
+            registration, seating and VIP access for your event.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-6">
             <Link
-              className="inline-flex items-center gap-4 rounded-full bg-gold px-5 py-4 text-sm font-bold text-wine transition-colors hover:bg-ivory md:px-7"
+              className="inline-flex items-center gap-5 rounded-md bg-white px-5 py-4 text-sm font-extrabold text-black hover:bg-neutral-200"
               href="/book"
             >
-              Plan your event <ArrowUpRight size={16} />
+              Plan your event <ArrowUpRight size={18} />
             </Link>
             <Link
-              href="/portfolio"
-              className="border-b border-gold pb-1 text-sm"
+              href="#services"
+              className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
             >
-              View portfolio
+              Our services <ArrowRight size={16} />
             </Link>
           </div>
+        </motion.div>
+      </div>
+      <div className="relative aspect-[1.4] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:w-[48%] lg:aspect-auto">
+        <motion.div style={{ y: reduced ? 0 : y }} className="absolute inset-0">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={src}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.85 }}
+              className="absolute inset-0"
+            >
+              <Image
+                fill
+                preload
+                sizes="(min-width:1024px) 48vw,100vw"
+                src={"/staff/" + src + ".webp"}
+                alt={alt}
+                className={"object-cover grayscale " + crop}
+              />
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
       </div>
     </section>
   );
 }
+const offers = [services[1], services[3], services[2], services[0]];
 export function Occasions() {
   const [active, set] = useState(0);
   const reduced = useReducedMotion();
-  const s = services[active];
   return (
-    <section className="bg-wine py-16 text-ivory lg:py-24">
-      <div
-        className={wrap + " grid items-center gap-10 lg:grid-cols-2 lg:gap-20"}
-      >
+    <section id="services" className={wrap + " scroll-mt-20 py-16 md:py-24"}>
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
+        <h2 className="text-4xl font-extrabold tracking-[-.05em] md:text-6xl">
+          Staffing by event type
+        </h2>
+        <Link className="border-b pb-1 text-sm font-bold" href="/services">
+          All services ↗
+        </Link>
+      </div>
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="relative aspect-[5/4] overflow-hidden bg-neutral-100">
+          <motion.div
+            key={active}
+            initial={{ clipPath: "inset(0 0 0 95%)" }}
+            animate={{ clipPath: "inset(0 0 0 0)" }}
+            transition={{ duration: reduced ? 0 : 0.55, ease }}
+            className="absolute inset-0"
+          >
+            <Image
+              fill
+              sizes="(min-width:1024px) 45vw,100vw"
+              className="object-cover grayscale"
+              src={
+                [
+                  "/staff/stage.webp",
+                  "/landing/gala.webp",
+                  "/staff/live.webp",
+                  "/landing/friends.webp",
+                ][active]
+              }
+              alt={offers[active].name}
+            />
+          </motion.div>
+        </div>
         <div>
-          <h2 className="mb-10 font-serif text-5xl md:text-6xl">
-            Who’s on <em className="text-gold">your list?</em>
-          </h2>
-          {services.map(({ id, name, copy }, i) => (
-            <div key={id} className="border-t border-gold/30">
+          {offers.map(({ id, name, copy }, i) => (
+            <div key={id} className="border-t border-neutral-300 last:border-b">
               <h3>
                 <button
-                  className="flex w-full items-center gap-5 py-5 text-left font-serif text-2xl md:text-3xl"
+                  className="flex w-full items-center gap-5 py-6 text-left text-xl font-bold tracking-tight md:text-2xl"
                   onClick={() => set(i)}
                   aria-expanded={active === i}
-                  aria-disabled={active === i}
                 >
-                  <span className="font-sans text-xs text-gold">0{i + 1}</span>
+                  <span className="text-xs text-neutral-500">0{i + 1}</span>
                   {name}
                   <motion.span
                     animate={{ rotate: active === i ? 45 : 0 }}
                     className="ml-auto"
                   >
-                    <ArrowUpRight size={20} />
+                    <Plus size={21} />
                   </motion.span>
                 </button>
               </h3>
               <AnimatePresence initial={false}>
-                {i === active && (
+                {active === i && (
                   <motion.div
                     initial={{ height: 0 }}
                     animate={{ height: "auto" }}
                     exit={{ height: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="pb-7 pl-9 leading-7">
-                      <p>{copy}</p>
+                    <div className="pb-7 pl-9">
+                      <p className="leading-7 text-neutral-600">{copy}</p>
                       <Link
-                        className="mt-5 inline-block border-b text-sm text-gold"
+                        className="mt-5 inline-block border-b text-sm font-bold"
                         href={"/book?service=" + id}
                       >
                         Book this service
@@ -175,27 +190,6 @@ export function Occasions() {
             </div>
           ))}
         </div>
-        <div className="relative aspect-[5/4] overflow-hidden lg:aspect-[4/5]">
-          <motion.div
-            key={s.id}
-            initial={{ clipPath: "inset(0 0 0 90%)" }}
-            animate={{ clipPath: "inset(0 0 0 0)" }}
-            transition={{ duration: reduced ? 0 : 0.65, ease }}
-            className="absolute inset-0"
-          >
-            <Image
-              fill
-              src={
-                "/landing/" +
-                ["friends", "meeting", "supper", "gala"][active] +
-                ".webp"
-              }
-              alt={s.name}
-              sizes="(min-width:1024px) 45vw,100vw"
-              className="object-cover"
-            />
-          </motion.div>
-        </div>
       </div>
     </section>
   );
@@ -203,10 +197,10 @@ export function Occasions() {
 export function Arrival({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ y: 34 }}
+      initial={{ y: 30 }}
       whileInView={{ y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.9, ease }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.8, ease }}
     >
       {children}
     </motion.div>

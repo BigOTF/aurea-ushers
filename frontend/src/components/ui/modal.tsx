@@ -36,12 +36,12 @@ export function Modal({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}
                 className={cn(
-                  "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[90%] max-w-md overflow-auto bg-ivory p-6",
+                  "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[90%] max-w-md overflow-auto bg-white p-6",
                   wide && "max-w-5xl",
                 )}
               >
                 <div className="mb-5 flex items-center justify-between">
-                  <Dialog.Title className="font-serif text-3xl">
+                  <Dialog.Title className="font-bold text-3xl">
                     {title}
                   </Dialog.Title>
                   <Dialog.Close aria-label="Close" className="p-2">

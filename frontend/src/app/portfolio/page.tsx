@@ -33,7 +33,7 @@ export default function Portfolio() {
               {filter === s.id && (
                 <motion.span
                   layoutId="filter"
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-wine"
+                  className="absolute inset-x-0 bottom-0 h-0.5 bg-black"
                 />
               )}
             </motion.button>
@@ -50,16 +50,16 @@ export default function Portfolio() {
             {results.map((e) => (
               <Link href={"/portfolio/" + e.id} key={e.id}>
                 <Image
-                  className="aspect-[4/5] w-full object-cover"
+                  className="aspect-[4/5] w-full object-cover grayscale"
                   width={1536}
                   height={1024}
                   sizes="(min-width:640px) 45vw,100vw"
                   src={"/" + e.id + ".webp"}
                   alt={e.alt}
                 />
-                <h2 className="mt-4 font-serif text-4xl">{e.name}</h2>
+                <h2 className="mt-4 font-bold text-4xl">{e.name}</h2>
                 <p className="mt-3 leading-7">{e.brief}</p>
-                <span className="mt-4 inline-block border-b text-sm font-semibold text-wine">
+                <span className="mt-4 inline-block border-b text-sm font-semibold text-black">
                   View event plan ↗
                 </span>
               </Link>

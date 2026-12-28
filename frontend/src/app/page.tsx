@@ -1,15 +1,27 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  ScanLine,
+  Signpost,
+  ContactRound,
+  Armchair,
+} from "lucide-react";
 import { Hero, Occasions, Arrival } from "@/components/showcase";
 import { wrap } from "@/components/brand";
 import { Questions } from "@/components/questions";
+const duties = [
+  [ScanLine, "Guest check-in"],
+  [Signpost, "Wayfinding"],
+  [Armchair, "Seating support"],
+  [ContactRound, "VIP protocol"],
+] as const;
 const stories = [
   [
     "TA",
     "Tomi A.",
-    "Bride",
-    "My grandmother was already seated with her sisters by the time I walked in. I’d worried all week about her finding the right entrance, and she was there before me.",
+    "Product launch",
+    "Our guest list changed on the morning of the launch. The team updated the desk copy and made sure our partners had somewhere to sit.",
   ],
   [
     "CO",
@@ -20,151 +32,124 @@ const stories = [
   [
     "FK",
     "Funmi K.",
-    "Birthday host",
-    "I usually spend the first hour of a party answering my phone. This time I got to sit down with my friends before the starters came out.",
+    "Awards dinner",
+    "The ushers knew which tables the nominees were sitting at. When it was time for the group photo, everyone was ready by the stage.",
   ],
 ];
 const heading =
-  "font-serif text-[clamp(2.8rem,5vw,4.7rem)] leading-[1] tracking-tight text-wine";
-function Reviews() {
-  return (
-    <section className="bg-[#f2ebe3] py-20 lg:py-28">
-      <div className={wrap}>
-        <div className="mb-6 flex -space-x-2" aria-hidden>
-          {stories.map(([initials]) => (
-            <span
-              key={initials}
-              className="grid size-11 place-items-center rounded-full border-2 border-ivory bg-wine font-serif text-lg text-gold even:bg-ink"
-            >
-              {initials}
-            </span>
-          ))}
-        </div>
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className={heading}>
-            What our <em>clients</em> say
-          </h2>
-          <p className="text-sm text-wine">
-            Sample testimonials · Portfolio demo
-          </p>
-        </div>
-        <div className="grid gap-5 lg:grid-cols-3">
-          {stories.map(([initials, name, role, quote]) => (
-            <figure
-              key={name}
-              className="flex flex-col rounded-2xl bg-white p-7 md:p-9"
-            >
-              <span
-                aria-hidden
-                className="h-12 font-serif text-8xl leading-[.95] text-wine"
-              >
-                “
-              </span>
-              <blockquote className="mt-2 mb-8 grow leading-7">
-                {quote}
-              </blockquote>
-              <figcaption className="flex items-center gap-3 border-t border-wine/15 pt-5">
-                <span className="grid size-12 place-items-center rounded-full bg-wine font-serif text-xl text-gold">
-                  {initials}
-                </span>
-                <span>
-                  <strong>{name}</strong>
-                  <span className="block text-sm text-wine/80">{role}</span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+  "text-4xl font-extrabold leading-[1.05] tracking-[-.05em] md:text-6xl";
 export default function Home() {
   return (
     <>
       <Hero />
-      <Arrival>
-        <section
+      <div className="border-b border-neutral-200">
+        <ul
           className={
-            wrap +
-            " grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-24 lg:py-32"
+            wrap + " grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4 md:py-10"
           }
         >
-          <div className="relative aspect-square">
-            <Image
-              fill
-              src="/landing/preparations.webp"
-              sizes="(min-width:1024px) 45vw,100vw"
-              className="rounded-t-full object-cover"
-              alt="Bridesmaids helping the bride get ready"
-            />
-          </div>
-          <div>
-            <h2 className={heading}>
-              You host.
-              <br />
-              <em>We’ll take the door.</em>
-            </h2>
-            <p className="my-7 max-w-lg text-lg leading-8">
-              There’s a moment between stepping out of the car and spotting a
-              familiar face. That’s where our ushers come in.
-            </p>
-            <p className="mb-8 max-w-lg leading-7">
-              Before guests arrive, we walk the venue with your planner, check
-              the seating chart and agree on who needs a little extra help. When
-              the doors open, everyone knows where to go.
-            </p>
-            <Link
-              className="inline-flex items-center gap-4 border-b pb-2 font-semibold text-wine"
-              href="/about"
+          {duties.map(([Icon, title]) => (
+            <li
+              key={title}
+              className="flex items-center gap-2 text-xs font-bold tracking-tight sm:gap-4 sm:text-lg md:justify-center md:border-l md:border-neutral-300 md:first:border-0"
             >
-              Meet Auréa <ArrowUpRight size={18} />
+              <Icon strokeWidth={1.6} className="size-5 sm:size-7" />
+              {title}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Arrival>
+        <Occasions />
+      </Arrival>
+      <section className="bg-black bg-[url(/grain.png)] py-20 text-white">
+        <div className={wrap}>
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+            <h2 className={heading}>On the ground</h2>
+            <Link
+              className="inline-flex items-center gap-3 border-b pb-1 font-bold"
+              href="/portfolio"
+            >
+              Explore event plans <ArrowUpRight size={18} />
             </Link>
           </div>
-        </section>
-      </Arrival>
-      <Occasions />
-      <section className={wrap + " py-20 lg:py-28"}>
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
-          <h2 className={heading}>
-            Inside the <em>occasion</em>
-          </h2>
-          <Link className="border-b pb-1 text-sm" href="/portfolio">
-            Explore sample event plans ↗
-          </Link>
-        </div>
-        <div className="grid gap-8 md:grid-cols-[1.35fr_1fr]">
-          {[
-            ["wedding", "party", "A wedding in rose gold"],
-            ["dinner", "flowers", "Dinner at dusk"],
-          ].map(([id, pic, name], i) => (
-            <Arrival key={id}>
-              <Link href={"/portfolio/" + id} className="group block">
-                <div
-                  className={
-                    "relative overflow-hidden " +
-                    (i ? "aspect-[5/4] md:aspect-square" : "aspect-[5/4]")
-                  }
-                >
+          <div className="grid gap-9 md:grid-cols-3">
+            {[
+              [
+                "desk",
+                "Registration",
+                "We check invitations, issue badges and direct walk-in guests to a separate desk.",
+              ],
+              [
+                "briefing",
+                "Floor coordination",
+                "A floor lead briefs the team on room changes, session times and accessible routes.",
+              ],
+              [
+                "crowd",
+                "Guest movement",
+                "We manage queues at busy entrances and guide guests between sessions and exits.",
+              ],
+            ].map(([id, h, p]) => (
+              <article key={id}>
+                <div className="relative aspect-[4/3]">
                   <Image
                     fill
-                    className="object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
-                    sizes="(min-width:768px) 50vw,100vw"
-                    src={"/landing/" + pic + ".webp"}
+                    className="object-cover grayscale"
+                    sizes="(min-width:768px) 30vw,100vw"
+                    src={"/staff/" + id + ".webp"}
                     alt=""
                   />
                 </div>
-                <h3 className="mt-4 flex items-center justify-between font-serif text-3xl">
-                  {name}
-                  <ArrowUpRight />
+                <h3 className="mt-6 mb-3 text-2xl font-bold tracking-tight">
+                  {h}
                 </h3>
-              </Link>
-            </Arrival>
-          ))}
+                <p className="leading-7 text-neutral-300">{p}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
       <Arrival>
-        <Reviews />
+        <section className="bg-neutral-100 py-20 lg:py-28">
+          <div className={wrap}>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <h2 className={heading}>What clients say</h2>
+              <p className="text-sm text-neutral-600">
+                Sample testimonials · Portfolio demo
+              </p>
+            </div>
+            <div className="grid gap-5 lg:grid-cols-3">
+              {stories.map(([initials, name, role, quote]) => (
+                <figure
+                  key={name}
+                  className="flex flex-col rounded-xl bg-white p-7 md:p-9"
+                >
+                  <span
+                    aria-hidden
+                    className="h-12 text-7xl font-extrabold leading-none"
+                  >
+                    “
+                  </span>
+                  <blockquote className="mt-2 mb-8 grow leading-7">
+                    {quote}
+                  </blockquote>
+                  <figcaption className="flex items-center gap-3 border-t border-black/15 pt-5">
+                    <span className="grid size-11 place-items-center rounded-full bg-black text-sm font-bold text-white">
+                      {initials}
+                    </span>
+                    <span>
+                      <strong>{name}</strong>
+                      <span className="block text-sm text-neutral-600">
+                        {role}
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
       </Arrival>
       <section
         className={
@@ -172,14 +157,12 @@ export default function Home() {
         }
       >
         <div>
-          <h2 className={heading}>
-            Before you <em>book</em>
-          </h2>
+          <h2 className={heading}>Before you book</h2>
           <p className="my-6 max-w-xs leading-7">
-            Have a question about your venue, guest list or timings?
+            Unsure how many ushers your venue needs?
           </p>
           <Link
-            className="inline-flex items-center gap-3 rounded-full border border-wine px-6 py-3 text-sm font-semibold text-wine hover:bg-wine hover:text-white"
+            className="inline-flex items-center gap-3 rounded-md border border-black px-6 py-3 text-sm font-bold hover:bg-black hover:text-white"
             href="/contact"
           >
             Ask our team <ArrowUpRight size={16} />

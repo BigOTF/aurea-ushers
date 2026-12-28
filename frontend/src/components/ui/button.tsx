@@ -9,7 +9,7 @@ export function Button({
   return (
     <Component
       className={cn(
-        "inline-flex items-center justify-center gap-4 bg-wine px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-50",
+        "inline-flex items-center justify-center gap-4 bg-black px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-50",
         className,
       )}
       {...props}

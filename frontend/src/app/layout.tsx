@@ -18,7 +18,7 @@ export default function RootLayout({
       lang="en"
       className="has-[#welcome]:[scrollbar-width:none] has-[#welcome]:[&::-webkit-scrollbar]:hidden"
     >
-      <body className="bg-ivory text-ink antialiased">
+      <body className="bg-white text-black antialiased">
         <MotionProvider>
           <Header />
           <main id="content" tabIndex={-1}>

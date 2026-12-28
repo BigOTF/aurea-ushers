@@ -22,7 +22,7 @@ export default async function EventPage({
       height={1024}
       src={"/" + id + ".webp"}
       alt={event.alt}
-      className="max-h-[72svh] w-full object-contain"
+      className="max-h-[72svh] w-full object-contain grayscale"
     />
   );
   return (
@@ -39,7 +39,7 @@ export default async function EventPage({
               <button className="relative" aria-label="Enlarge photograph">
                 {photo}
                 <Expand
-                  className="absolute bottom-4 right-4 bg-ivory p-2"
+                  className="absolute bottom-4 right-4 bg-white p-2"
                   size={40}
                 />
               </button>
@@ -48,14 +48,14 @@ export default async function EventPage({
             {photo}
           </Modal>
           <div>
-            <h2 className="font-serif text-4xl">The floor plan</h2>
+            <h2 className="font-bold text-4xl">The floor plan</h2>
             <p className="my-6 leading-8">{event.plan}</p>
             <Button asChild>
               <Link href={"/book?service=" + id}>Plan a similar event</Link>
             </Button>
           </div>
         </div>
-        <h2 className="mb-5 mt-16 font-serif text-4xl">More studies</h2>
+        <h2 className="mb-5 mt-16 font-bold text-4xl">More studies</h2>
         <div className="flex flex-wrap gap-8">
           {events
             .filter((e) => e !== event)
