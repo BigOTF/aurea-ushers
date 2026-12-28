@@ -36,3 +36,10 @@ test("homepage hero loads", async ({ page }) => {
     "/book",
   );
 });
+test("service preselection", async ({ page }) => {
+  await page.goto("/services");
+  await page.getByRole("link", { name: "Book VIP hospitality" }).click();
+  await expect(
+    page.getByText("VIP hospitality", { exact: true }).first(),
+  ).toBeVisible();
+});
