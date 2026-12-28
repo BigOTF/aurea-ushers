@@ -4,7 +4,7 @@
 
 **Completed 1.8 - FAQ, contact and recruitment**
 
-**Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow with manual controls, native scrolling and Framer Motion, a service selector and three sample reviews. All 13 browser tests passed. Other pages await design review.
+**Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, a service selector and three sample reviews. All 13 browser tests passed. Other pages await design review.
 
 **Design revision after 1.8** — Home and About expanded, site photography replaced, FAQ and sample testimonials added to Home. Replace sample quotes with approved client feedback before launch. All 12 browser tests passed, including width checks at 375px and 1440px.
 

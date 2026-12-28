@@ -7,70 +7,55 @@ import {
   AnimatePresence,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   useInView,
 } from "framer-motion";
-import { ArrowUpRight, ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { wrap } from "./brand";
 import { services } from "@/lib/services";
 const frames = [
   [
     "celebration",
     "Newlyweds in ivory and gold traditional attire",
-    "Weddings",
+
     "object-[53%_14%]",
   ],
-  [
-    "forum",
-    "Conference guests listening to a speaker",
-    "Conferences",
-    "object-center",
-  ],
+
   [
     "gala",
     "Guests in Nigerian formalwear at an evening event",
-    "Private events",
+
     "object-[54%_35%]",
   ],
 ];
 const ease = [0.22, 1, 0.36, 1] as const;
 export function Hero() {
   const [slide, set] = useState(0);
-  const [paused, pause] = useState(false);
+
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const visible = useInView(ref);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 150, damping: 28 });
+
   const { scrollYProgress: heroProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
   const y = useTransform(heroProgress, [0, 1], ["0%", "14%"]);
   useEffect(() => {
-    if (!visible || paused || reduced) return;
+    if (!visible || reduced) return;
     const timer = setInterval(() => {
       if (!document.hidden) set((s) => (s + 1) % frames.length);
     }, 7000);
     return () => clearInterval(timer);
-  }, [visible, paused, reduced]);
-  const [src, alt, caption, crop] = frames[slide];
-  function move(delta: number) {
-    pause(true);
-    set((slide + delta + frames.length) % frames.length);
-  }
+  }, [visible, reduced]);
+  const [src, alt, crop] = frames[slide];
+
   return (
     <section
       id="welcome"
       ref={ref}
       className="relative isolate flex min-h-[max(700px,95svh)] flex-col justify-end overflow-hidden bg-[#250e13] text-ivory md:min-h-[max(720px,94svh)]"
     >
-      <motion.div
-        aria-hidden
-        className="fixed inset-x-0 top-0 z-40 h-[3px] origin-left bg-gold"
-        style={{ scaleX: reduced ? scrollYProgress : progress }}
-      />
       <motion.div
         style={{ y: reduced ? 0 : y }}
         className="absolute inset-0 -z-20 lg:left-[16%]"
@@ -97,7 +82,7 @@ export function Hero() {
       </motion.div>
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/70 via-transparent to-black/60" />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#250e13] via-[#250e13]/55 to-transparent lg:bg-linear-to-r lg:from-[#250e13] lg:from-16% lg:via-[#250e13]/60 lg:via-42% lg:to-transparent lg:to-75%" />
-      <div className={wrap + " my-auto pt-48 pb-12 lg:pt-36"}>
+      <div className={wrap + " my-auto pt-60 pb-16 lg:pt-36 lg:pb-20"}>
         <motion.div
           initial={{ y: 20 }}
           animate={{ y: 0 }}
@@ -131,46 +116,6 @@ export function Hero() {
             </Link>
           </div>
         </motion.div>
-      </div>
-      <div className={wrap + " flex items-center justify-between pb-7"}>
-        <div className="flex items-center gap-3 text-xs tabular-nums">
-          <span>0{slide + 1}</span>
-          <span className="flex gap-1">
-            {frames.map(([id], i) => (
-              <span
-                key={id}
-                className={
-                  "h-px w-4 md:w-12 " +
-                  (i === slide ? "bg-gold" : "bg-white/40")
-                }
-              />
-            ))}
-          </span>
-          <span className="hidden sm:block">03</span>
-          <span className="ml-3 hidden text-base sm:block">{caption}</span>
-        </div>
-        <div className="flex gap-2">
-          {!reduced && (
-            <button
-              aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-              onClick={() => pause(!paused)}
-              className="p-3"
-            >
-              {paused ? <Play size={16} /> : <Pause size={16} />}
-            </button>
-          )}
-          {[ArrowLeft, ArrowRight].map((Icon, i) => (
-            <motion.button
-              key={i}
-              whileTap={{ scale: 0.93 }}
-              aria-label={i ? "Next photograph" : "Previous photograph"}
-              className="rounded-full border border-white/50 p-3 hover:bg-white/15"
-              onClick={() => move(i ? 1 : -1)}
-            >
-              <Icon size={18} />
-            </motion.button>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -242,7 +187,7 @@ export function Occasions() {
               fill
               src={
                 "/landing/" +
-                ["friends", "forum", "supper", "gala"][active] +
+                ["friends", "meeting", "supper", "gala"][active] +
                 ".webp"
               }
               alt={s.name}

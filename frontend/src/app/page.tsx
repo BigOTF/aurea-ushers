@@ -187,30 +187,6 @@ export default function Home() {
         </div>
         <Questions landing />
       </section>
-      <section className="relative isolate bg-ink py-24 text-ivory">
-        <Image
-          fill
-          src="/landing/supper.webp"
-          className="-z-10 object-cover opacity-30"
-          alt=""
-          sizes="100vw"
-        />
-        <div
-          className={
-            wrap + " flex flex-wrap items-center justify-between gap-8"
-          }
-        >
-          <h2 className="font-serif text-5xl leading-none md:text-7xl">
-            Have a date <em className="text-gold">in mind?</em>
-          </h2>
-          <Link
-            className="inline-flex items-center gap-5 rounded-full bg-ivory px-7 py-4 font-semibold text-wine hover:bg-gold"
-            href="/book"
-          >
-            Start a booking <ArrowUpRight size={18} />
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

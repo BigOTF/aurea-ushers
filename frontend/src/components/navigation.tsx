@@ -1,4 +1,5 @@
 "use client";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -49,12 +50,19 @@ function Links({ mobile = false }) {
 }
 export function Header() {
   const landing = usePathname() === "/";
+  const { scrollY } = useScroll();
+  const backgroundColor = useTransform(
+    scrollY,
+    [0, 72],
+    ["rgba(45,14,22,0)", "rgba(45,14,22,0.98)"],
+  );
   return (
-    <header
+    <motion.header
+      style={landing ? { backgroundColor } : undefined}
       className={
         landing
-          ? "absolute inset-x-0 top-0 z-20 border-b border-white/25 text-ivory"
-          : "border-b border-wine/15"
+          ? "sticky top-0 z-30 -mb-22 border-b border-white/25 text-ivory"
+          : "sticky top-0 z-30 border-b border-wine/15 bg-ivory"
       }
     >
       <a href="#content" className="sr-only focus:not-sr-only">
@@ -88,55 +96,49 @@ export function Header() {
           </Modal>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }
 export function Footer() {
   return (
-    <footer className="bg-ink py-14 text-ivory">
-      <div className={wrap + " mb-12 grid gap-10 md:grid-cols-3"}>
-        <div>
-          <p className="mb-4 font-serif text-4xl text-gold italic">
-            Grace in Every Detail.
-          </p>
-          <p className="text-sm leading-7">
-            Event staffing and guest hospitality
-            <br />
-            Lagos, Nigeria
-          </p>
-        </div>
-        <div className="flex flex-col items-start gap-3 text-sm">
-          <p className="uppercase tracking-widest text-gold">Explore</p>
-          {links.slice(1, 4).map(([url, name]) => (
-            <Link key={url} href={url}>
-              {name}
-            </Link>
-          ))}
-        </div>
-        <div>
-          <p className="mb-4 text-xs uppercase tracking-widest text-gold">
-            Hosting an event?
-          </p>
-          <Link className="border-b pb-1 font-serif text-3xl" href="/book">
-            Start planning ↗
+    <footer className="bg-wine text-ivory">
+      <div className={wrap + " py-12 md:py-16"}>
+        <div className="flex flex-wrap items-center justify-between gap-8">
+          <Link
+            href="/"
+            aria-label="Auréa Ushers home"
+            className="font-serif text-6xl tracking-tight md:text-7xl"
+          >
+            Auréa <em className="text-gold">Ushers</em>
+          </Link>
+          <Link
+            href="/book"
+            className="inline-flex items-center gap-6 rounded-full bg-gold px-6 py-4 text-sm font-bold text-wine hover:bg-ivory"
+          >
+            Book our team <span aria-hidden>↗</span>
           </Link>
         </div>
-      </div>
-      <div
-        className={
-          wrap +
-          " flex flex-wrap items-center justify-between gap-10 border-t border-white/20 pt-8"
-        }
-      >
-        <Link href="/">
-          <Wordmark />
-        </Link>
-        <nav aria-label="Footer" className="flex flex-wrap gap-6 text-sm">
-          <Link href="/faq">FAQ</Link>
-          <Link href="/join">Join our team</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
-        <small>© Auréa Ushers</small>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-8 border-t border-ivory/25 pt-7">
+          <nav
+            aria-label="Footer"
+            className="flex flex-wrap gap-x-7 gap-y-4 text-sm"
+          >
+            {[...links.slice(1), ["/join", "Join our team"]].map(
+              ([href, name]) => (
+                <Link
+                  className="underline-offset-4 hover:underline"
+                  href={href}
+                  key={href}
+                >
+                  {name}
+                </Link>
+              ),
+            )}
+          </nav>
+          <small className="text-ivory/80">
+            © Auréa Ushers · Lagos, Nigeria
+          </small>
+        </div>
       </div>
     </footer>
   );

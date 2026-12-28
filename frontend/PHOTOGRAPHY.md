@@ -5,7 +5,7 @@ Landing page photographs have separate filenames to prevent stale browser and op
 - celebration.webp — [Unsplash](https://unsplash.com/photos/a-man-and-woman-wearing-traditional-clothing-AZKkp0bwJLM)
 - gala.webp — [Unsplash](https://unsplash.com/photos/man-and-woman-in-traditional-nigerian-attire-bCJQAUFj66M)
 - friends.webp — wedding.webp below
-- forum.webp — conference.webp below
+- meeting.webp — planning.webp below
 - supper.webp — dinner.webp below
 - preparations.webp — bridal.webp below
 - party.webp — circle.webp below
