@@ -6,3 +6,4 @@ coverage/
 !.env.example
 *.tsbuildinfo
 *.log
+next-env.d.ts

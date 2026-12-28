@@ -1,5 +1,68 @@
-# Public site and staff interface
+# Auréa Ushers - Development tracker
+
+**Current phase - 1 - Public website and booking prototype**
+
+**Completed 1.1 - Frontend setup**
+
+**Next up 1.2 - Design system and branding**
+
+Step 1.1 passed lint, strict type checking, production build and a check of the rendered brand name and tagline.
+
+Run commands from frontend with Node 24 and npm. Use npm ci for a clean install and npm run dev for local development. Run npm run lint, npm run typecheck and npm run build before committing.
+
+## Design and interaction rules
 
 Use Next.js, TypeScript, Tailwind utilities and shadcn/ui. Keep CSS limited to framework imports and generated theme configuration. No handwritten selectors, CSS modules or inline style overrides.
 
 Use ivory backgrounds, ink text and champagne accents. Pair a distinctive editorial serif with a readable sans serif. Let event photography and captions carry the story. Avoid repetitive card grids, invented testimonials and decorative effects that compete with the work.
+
+Use Framer Motion for every calendar, select, option picker and toggle, including menus, switches and accordions. Animate opening, closing and selection changes. Keep keyboard navigation and visible focus intact. Honor reduced motion through the shared MotionConfig provider. Avoid competing CSS animations in shadcn components.
+
+Every modal closes on an outside click, Escape or its close button. Restore focus to the trigger. Test pointer, touch and keyboard interactions, including selections in nested popovers.
+
+## Delivery rule
+
+Finish one numbered step at a time. Run relevant checks, record the outcome, check the item, review the staged diff and commit before starting the next step. If checks fail, fix them within that step. Keep credentials, personal data and generated output out of Git. Pause after Phase 1 to review the experience and refine Phase 2 with the owner. Later phases are provisional.
+
+
+## Phase 1 · Public website and booking prototype
+
+- [x] 1.0 Establish repository, architecture and delivery rules.
+- [x] 1.1 Set up Next.js App Router, strict TypeScript, Tailwind, shadcn/ui, path aliases and shared Framer Motion defaults.
+- [ ] 1.2 Define type, colour, spacing and photography direction. Inventory image rights and distinguish sample work from actual client work. Review a representative layout at mobile and desktop widths.
+- [ ] 1.3 Build shared header, keyboard-accessible mobile menu, footer, skip link and error pages. Verify navigation and focus.
+- [ ] 1.4 Build home with one strong event photograph, agency introduction, selected work and booking link. Check loading and image crops.
+- [ ] 1.5 Build About and Services with service-specific booking links. Test preselection.
+- [ ] 1.6 Build filterable portfolio and individual event pages. Check deep links, empty results, gallery keyboard controls and unknown events.
+- [ ] 1.7 Build booking steps, date validation, edit and review. Test back navigation, invalid dates, overnight events and duplicate clicks. Clearly label preview mode. Never claim a real submission or available date.
+- [ ] 1.8 Build FAQ, Contact and Join Our Team. Validate fields locally and identify inactive submission controls. Use verified contact details only.
+- [ ] 1.9 Check all routes, mobile layouts, keyboard access, contrast, reduced motion, metadata, performance and production build. Record remaining integration gaps and review before Phase 2.
+
+## Phase 2 · Booking API and database
+
+- [ ] 2.1 Review Phase 1 and agree on pricing, capacity, holds, cancellation rules and API examples.
+- [ ] 2.2 Set up Express, configuration validation, error handling, request limits, logging and integration tests.
+- [ ] 2.3 Connect Neon, migrate schema and seed synthetic data. Test constraints and concurrent reservations.
+- [ ] 2.4 Implement booking, contact and application endpoints with validation, duplicate protection and notification retries.
+- [ ] 2.5 Connect forms and verify successful requests, timeouts, retries and privacy.
+
+## Phase 3 · Staff operations
+
+- [ ] 3.1 Integrate Neon Auth, roles and access tests before exposing staff data.
+- [ ] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
+- [ ] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
+- [ ] 3.4 Test permissions, audit history and notification delivery end to end.
+
+## Phase 4 · AI concierge
+
+- [ ] 4.1 Verify Gemini free quotas and data terms. Select configurable chat and embedding models and pin vector dimensions.
+- [ ] 4.2 Index approved documents with source references, updates and deletion support.
+- [ ] 4.3 Add cited answers, public availability tools, booking handoff and quota fallback.
+- [ ] 4.4 Evaluate retrieval, unsupported questions, prompt injection and privacy with a repeatable test set.
+
+## Phase 5 · Payments and release
+
+- [ ] 5.1 Integrate Paystack test payments, verified webhooks, refunds and reconciliation.
+- [ ] 5.2 Test full lifecycle including duplicate events, expired holds and payment failures.
+- [ ] 5.3 Verify accessibility, privacy, backups, monitoring and deployment rollback.
+- [ ] 5.4 Deploy a demo with synthetic data and publish a portfolio case study after release approval.
