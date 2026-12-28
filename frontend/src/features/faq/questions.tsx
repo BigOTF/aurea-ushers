@@ -14,7 +14,7 @@ const questions = [
   ],
   [
     "Does selecting a date reserve it?",
-    "No. This website is a portfolio preview. The calendar lets you explore possible dates without checking capacity or making a reservation.",
+    "No. We check staffing when you enter your requirements and again when you submit. Our team reviews each request and prepares a quote before confirming your date.",
   ],
   [
     "What if my event runs past midnight?",
@@ -22,7 +22,7 @@ const questions = [
   ],
   [
     "Can I apply to join the team?",
-    "The recruitment preview lets you describe your experience and availability. Applications are not being collected through this demo.",
+    "Yes. Use the Join our team form to send us your experience, city and availability.",
   ],
 ];
 export function Questions({ landing = false }: { landing?: boolean }) {

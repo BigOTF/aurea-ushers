@@ -24,5 +24,5 @@ export const services = [
     name: "Live shows",
     copy: "From the first ticket scan to the final encore, ushers guide groups to the correct entrance, coordinate access with security and help people find their way out.",
   },
-];
+] as const;
 export const serviceById = (id?: string) => services.find((s) => s.id === id);

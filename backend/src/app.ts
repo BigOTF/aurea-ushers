@@ -8,6 +8,7 @@ export function createApp(
   limit = 60,
 ) {
   const app = express();
+  app.set("trust proxy", "loopback");
   app.disable("x-powered-by");
   app.use(helmet(), requestLog(log));
   app.get("/health", (_, res) => res.json({ ok: true }));

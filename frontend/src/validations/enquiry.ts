@@ -3,9 +3,11 @@ import { contactFields } from "./contact";
 export const enquirySchema = (hiring: boolean) =>
   z.object({
     ...contactFields,
-    location: hiring ? z.string().trim().min(2, "Enter your city") : z.string(),
+    location: hiring
+      ? z.string().trim().max(120).min(2, "Enter your city")
+      : z.string(),
     availability: hiring
-      ? z.string().trim().min(3, "Tell us when you can work")
+      ? z.string().trim().max(500).min(3, "Tell us when you can work")
       : z.string(),
     message: z
       .string()

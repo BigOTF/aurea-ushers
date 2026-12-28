@@ -1,4 +1,6 @@
 "use client";
+import { Receipt } from "@/components/shared/receipt";
+import { useSubmission } from "@/hooks/useSubmission";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,6 +13,7 @@ import { enquirySchema } from "@/validations/enquiry";
 import { Photo } from "@/components/shared/editorial";
 import Link from "next/link";
 export function Enquiry({ hiring = false }: { hiring?: boolean }) {
+  const { submit, pending, error, setError, receipt } = useSubmission();
   const schema = enquirySchema(hiring);
   const [preview, set] = useState(false);
   const {
@@ -33,6 +36,15 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
   const keys = (Object.keys(fields) as (keyof typeof fields)[]).filter(
     (k) => hiring || !["location", "availability"].includes(k),
   );
+  const send = handleSubmit((body) => {
+    const { name, email, phone, message } = body;
+    return submit(
+      hiring
+        ? { kind: "applications", body }
+        : { kind: "contacts", body: { name, email, phone, message } },
+    );
+  });
+  if (receipt) return <Receipt receipt={receipt} />;
   return (
     <div
       className={wrap + " mb-24 grid items-start gap-12 lg:grid-cols-[1fr_2fr]"}
@@ -53,8 +65,8 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
           </Link>
         )}
         <p className="mt-6 text-sm leading-6">
-          Preview only. Use sample details. Nothing is sent to the agency or
-          saved to a database.
+          Review before sending. We save your details when you submit so our
+          team can follow up.
         </p>
       </aside>
       <form
@@ -83,9 +95,33 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                   </div>
                 ))}
               </dl>
-              <Button type="button" onClick={() => set(false)}>
+              <Button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  setError("");
+                  set(false);
+                }}
+              >
                 Edit details
               </Button>
+              <Button
+                className="ml-2"
+                type="button"
+                disabled={pending}
+                onClick={send}
+              >
+                {pending
+                  ? "Sending…"
+                  : hiring
+                    ? "Send application"
+                    : "Send message"}
+              </Button>
+              {error && (
+                <p role="alert" className={errorStyle}>
+                  {error}
+                </p>
+              )}
             </>
           ) : (
             <>

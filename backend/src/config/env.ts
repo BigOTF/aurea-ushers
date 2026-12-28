@@ -3,7 +3,7 @@ import { z } from "zod";
 const positive = z.coerce.number().int().positive();
 const config = z
   .object({
-    PORT: positive.max(65535).default(4000),
+    PORT: positive.max(65535).default(4018),
     CAPACITY: positive.max(10000).default(20),
     BUFFER_MINUTES: z.coerce.number().int().min(0).max(1440).default(60),
     HOLD_HOURS: positive.max(720).default(24),

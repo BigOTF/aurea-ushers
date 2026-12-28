@@ -9,9 +9,9 @@ export default async function Book({
   const selected = serviceById((await searchParams).service)?.id ?? "";
   return (
     <>
-      <Intro eyebrow="Booking preview" heading="Plan your event">
-        Try the form with sample details. Nothing is sent or reserved. Dates do
-        not indicate availability.
+      <Intro eyebrow="Booking request" heading="Plan your event">
+        Check team availability in Lagos and request a quote. We review each
+        request before confirming a date.
       </Intro>
       <Booking key={selected} initial={selected} />
     </>

@@ -4,7 +4,17 @@ Phase 2 uses Express with TypeScript, Neon Postgres and versioned migrations. Dr
 
 In src, routers map endpoints, middleware handles HTTP concerns, validations check inputs, services own business rules, database manages connections and migrations, config loads settings, types holds the API contract and utils contains shared helpers. Keep payment callbacks and AI tools behind the same business operations used by the staff interface.
 
-## Architecture
+## Running the API
+
+Use Node 24. The API defaults to port 4018. In backend run `npm ci` and `npm run dev`. With DATABASE_URL unset, development starts persistent, loopback-only PostgreSQL in .local and applies migrations automatically. Use sample data. For optional demo data stop the API, run `npm run seed` locally and restart it.
+
+For Neon, copy .env.example to .env and set DATABASE_URL privately. Run `npm run migrate` against the intended branch before starting the API. Production requires DATABASE_URL and uses `npm run build` then `npm start`. Configure trusted proxy addresses for your deployment before relying on per-client rate limits. Only loopback proxies are trusted by default.
+
+Manual quotes follow review. Requests never reserve staff. Defaults are 20 ushers, 60 minutes of buffer on each side and 24-hour holds. Notifications remain queued until RESEND_API_KEY and MAIL_FROM are both set. Use a verified sender and a separate database for demos. Enabling delivery processes pending mail too.
+
+Run `npm test` for API and database checks. After building the frontend with API_ORIGIN=http://127.0.0.1:4019 for testing, run `npm run e2e` here. This starts a temporary database on port 55435 and runs Edge against the production frontend on port 3217. No mail worker runs during tests. Regenerate both contract files with `npm run types` after editing openapi.json.
+
+## Target architecture
 
     Visitor or staff → Next.js UI → Express TypeScript API → Neon Postgres
                            ↕                 ↕                    + pgvector

@@ -10,6 +10,7 @@ test("about team and show staffing journey", async ({ page }) => {
     page.getByRole("heading", { name: "Lagos live sessions" }),
   ).toBeVisible();
   await page.getByText("Plan a similar event").click();
+  await page.waitForURL("**/book?service=live");
   await expect(
     page.getByRole("button", { name: "Live shows" }),
   ).toHaveAttribute("aria-pressed", "true");

@@ -1,8 +1,8 @@
 # Auréa Ushers - Development tracker
 
-**Current phase - 2 - Booking API and database**
+**Current phase - Phase 2 implementation review**
 
-**Completed 2.4 - persist submissions and retry notifications**
+**Completed 2.5 - connect booking, contact and recruitment forms to Express**
 
 **Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, scroll-stacked service cards, animated FAQ switches and three sample reviews with illustrative portraits. All 17 browser tests passed, including forward and reverse stack scrolling at 1332×588 and 375×812. [Desktop stack](previews/stack.jpg) · [Mobile stack](previews/stack-mobile.jpg). Other pages await design review.
 
@@ -10,11 +10,15 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 2.5 Connect forms**
+**Next up Phase 3 discussion before implementation**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
 Run commands from frontend with Node 24 and npm. Use npm ci for a clean install and npm run dev for local development. Run npm run lint, npm run typecheck and npm run build before committing.
+
+## Connected forms
+
+Start the API using [the backend guide](../backend/README.md) in a second terminal. Next.js forwards /api/v1 to the API on port 4018. Set API_ORIGIN before building to change this destination. Form inputs stay in memory until submission, except for the scheduling fields used to check availability. Use fictional contact details for local testing. For database-backed tests, build with API_ORIGIN=http://127.0.0.1:4019 then run npm run e2e from backend. Rebuild with the normal origin for regular use.
 
 ## Design and interaction rules
 
@@ -49,9 +53,10 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 
 - [x] 2.1 Review Phase 1 and agree on pricing, capacity, holds, cancellation rules and API examples.
 - [x] 2.2 Set up Express, configuration validation, error handling, request limits, logging and integration tests.
-- [x] 2.3 Connect Neon, migrate schema and seed synthetic data. Test constraints and concurrent reservations.
+- [x] 2.3 Implement Neon support, migrations and local synthetic seed. Test constraints and concurrent reservations.
+  - [ ] Verify migrations against a hosted Neon branch once DATABASE_URL is configured.
 - [x] 2.4 Implement booking, contact and application endpoints with validation, duplicate protection and notification retries.
-- [ ] 2.5 Connect forms and verify successful requests, timeouts, retries and privacy.
+- [x] 2.5 Connect forms and verify successful requests, timeouts, retries and privacy.
 
 ## Phase 3 · Staff operations
 
@@ -96,4 +101,8 @@ Four API and PostgreSQL test groups passed including concurrent submissions, exp
 
 ## Source layout
 
-Next.js routes live in src/app. Page-specific components live in features, reusable UI in components, static content in data, and shared logic in utils, providers and validations. Styles contains Tailwind field classes.
+Next.js routes live in src/app. Page-specific components live in features, reusable UI in components, static content in data, and shared logic in utils, providers, services, hooks and validations. Generated contract definitions live in types. Styles contains Tailwind field classes.
+
+### 2.5 verification
+
+Both builds, frontend lint and type checks, four backend test groups and all 19 browser tests passed. Isolated PostgreSQL recorded exactly one submission per form after a simulated lost response and retry. Availability requests contain scheduling fields only. Hosted Neon and live email verification remain pending configuration.

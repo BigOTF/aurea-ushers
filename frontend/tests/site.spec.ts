@@ -39,6 +39,7 @@ test("homepage hero loads", async ({ page }) => {
 test("service preselection", async ({ page }) => {
   await page.goto("/services");
   await page.getByRole("link", { name: "Book VIP hospitality" }).click();
+  await page.waitForURL("**/book?service=vip");
   await expect(
     page.getByRole("button", { name: "VIP hospitality" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -63,6 +64,14 @@ test("filter, VIP plan and gallery", async ({ page }) => {
   await expect(page.getByText("Page not found")).toBeVisible();
 });
 test("booking validation, overnight review and edit", async ({ page }) => {
+  if (!process.env.LIVE_INTAKE)
+    await page.route("**/api/v1/availability", (route) =>
+      route.fulfill({
+        json: {
+          available: Number(route.request().postDataJSON().ushers) <= 20,
+        },
+      }),
+    );
   await page.goto("/book?service=wedding");
   const next = page.getByRole("button", { name: "Continue" });
   await next.click();
@@ -82,6 +91,17 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await expect(page.getByLabel("Venue and city")).toHaveValue("Island, Lagos");
   await next.click();
   await expect(page.getByLabel("Guest count")).toHaveValue("90");
+  await page.getByLabel("Number of ushers").fill("21");
+  const availability = page.waitForRequest("**/api/v1/availability");
+  await next.click();
+  expect(Object.keys((await availability).postDataJSON()).sort()).toEqual([
+    "date",
+    "hours",
+    "time",
+    "ushers",
+  ]);
+  await expect(page.getByText(/team size is unavailable/)).toBeVisible();
+  await page.getByLabel("Number of ushers").fill("6");
   await next.click();
   await page.getByLabel("Full name").fill("Example Guest");
   await page.getByLabel("Email").fill("guest@example.com");
@@ -90,6 +110,13 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await expect(page.getByText(/Ends in Lagos on 13 .*03:00/)).toBeVisible();
   await page.getByText("Edit Staffing").click();
   await expect(page.getByLabel("Number of ushers")).toHaveValue("6");
+  if (process.env.LIVE_INTAKE) {
+    await next.click();
+    await page.getByText("Review details").click();
+    await page.getByRole("button", { name: "Request quote" }).click();
+    await expect(page.getByText("Booking request received")).toBeVisible();
+    expect(page.url()).not.toContain("guest");
+  }
 });
 test("FAQ opens and closes", async ({ page }) => {
   await page.goto("/faq");
@@ -117,4 +144,40 @@ for (const path of ["contact", "join"])
     await expect(page.getByText(/Nothing was submitted/)).toBeVisible();
     await page.getByText("Edit details").click();
     await expect(page.locator("textarea")).toHaveValue("Sample enquiry");
+    if (process.env.LIVE_INTAKE) {
+      await preview.click();
+      const send = page.getByRole("button", {
+        name: /Send (message|application)/,
+      });
+      if (path === "contact") {
+        let key = "";
+        await page.route(
+          "**/api/v1/contacts",
+          async (route) => {
+            key = route.request().headers()["idempotency-key"];
+            const result = await route.fetch();
+            expect(result.ok()).toBeTruthy();
+            await new Promise((resolve) => setTimeout(resolve, 13000));
+            await route.abort();
+          },
+          { times: 1 },
+        );
+        await send.click();
+        await expect(page.getByText(/confirm delivery/)).toBeVisible({
+          timeout: 20000,
+        });
+        const retry = page.waitForRequest("**/api/v1/contacts");
+        await send.click();
+        expect((await retry).headers()["idempotency-key"]).toBe(key);
+      } else await send.click();
+      await expect(page.getByText("Submission received")).toBeVisible();
+      expect(await page.locator("body").innerText()).not.toContain(
+        "guest@example.com",
+      );
+      expect(
+        await page.evaluate(() =>
+          JSON.stringify([localStorage, sessionStorage]),
+        ),
+      ).not.toContain("guest@example.com");
+    }
   });

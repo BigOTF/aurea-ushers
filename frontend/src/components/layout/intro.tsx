@@ -7,7 +7,7 @@ const images: Record<string, string> = {
   FAQ: "staff/desk",
   Contact: "staff/reception",
   "Join our team": "planning",
-  "Booking preview": "staff/crowd",
+  "Booking request": "staff/crowd",
 };
 export function Intro({
   eyebrow,
@@ -18,7 +18,7 @@ export function Intro({
   heading: string;
   children?: React.ReactNode;
 }) {
-  const compact = eyebrow === "Booking preview";
+  const compact = eyebrow === "Booking request";
   return (
     <section className="relative isolate mb-14 overflow-hidden bg-black text-white">
       <Image
