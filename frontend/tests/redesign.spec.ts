@@ -3,12 +3,20 @@ test("home stories and questions", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.locator("blockquote")).toHaveCount(3);
-  await page.getByRole("button", { name: /VIP hospitality/ }).click();
-  await page.getByRole("button", { name: /Corporate events/ }).click();
-  await expect(page.getByText("Book this service")).toHaveAttribute(
-    "href",
-    "/book?service=conference",
-  );
+  await expect(page.locator("figcaption img")).toHaveCount(3);
+  await page.getByRole("link", { name: "Our services", exact: true }).click();
+  for (const name of [
+    "VIP hospitality",
+    "Wedding ushering",
+    "Corporate events",
+  ]) {
+    const button = page.getByRole("button", { name });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(
+    page.getByRole("link", { name: "Book Corporate events" }),
+  ).toHaveAttribute("href", "/book?service=conference");
   await page.getByRole("button", { name: /specific dress code/ }).click();
   await expect(page.getByText(/colour palette/)).toBeVisible();
 });

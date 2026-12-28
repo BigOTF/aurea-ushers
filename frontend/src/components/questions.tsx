@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import Link from "next/link";
@@ -55,16 +54,23 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                         : "flex w-full items-center justify-between gap-4 py-6 text-left text-2xl font-semibold md:text-3xl"
                     }
                   >
-                    <span>
-                      {landing && (
-                        <span className="mr-4 font-bold text-xl italic text-black/70">
-                          0{i + 1}
-                        </span>
-                      )}
-                      {question}
-                    </span>
-                    <motion.span animate={{ rotate: open ? 45 : 0 }}>
-                      <Plus />
+                    <span>{question}</span>
+                    <motion.span
+                      aria-hidden
+                      initial={false}
+                      animate={{ backgroundColor: open ? "#111" : "#d4d4d4" }}
+                      className="flex h-7 w-12 shrink-0 items-center rounded-full p-1"
+                    >
+                      <motion.span
+                        className="size-5 rounded-full bg-white shadow-sm"
+                        initial={false}
+                        animate={{ x: open ? 20 : 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 440,
+                          damping: 30,
+                        }}
+                      />
                     </motion.span>
                   </button>
                 </h2>

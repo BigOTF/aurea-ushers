@@ -32,3 +32,17 @@ The event plans are fictional. People pictured are not identified as agency empl
 - [staff/desk.webp](https://unsplash.com/photos/people-signing-up-at-an-outdoor-event-desk-6JPMEebAP5A)
 - [staff/briefing.webp](https://unsplash.com/photos/people-at-the-table-xRlI-L-kvrw)
 - [staff/crowd.webp](https://unsplash.com/photos/a-large-group-of-people-standing-around-each-other-o_87M0AhsA8)
+
+## Nigerian event and portrait references
+
+These portraits illustrate fictional testimonials. The people depicted did not supply reviews. The wedding seating close-up uses venue.webp as an illustrative detail, with no verified location.
+
+- [Anambra wedding reception by Solomoral](https://commons.wikimedia.org/wiki/File:Wedding_Decoration_in_Anambra_state,_Nigeria.jpg) · CC0, resized as anambra.webp.
+- [forum.webp](https://unsplash.com/photos/a-group-of-people-sitting-around-a-white-table-AekHsx1SxXQ)
+- [show.webp](https://unsplash.com/photos/a-man-standing-on-a-stage-in-front-of-chairs-8fCSBza4k3U)
+- [abuja.webp](https://unsplash.com/photos/confetti-falling-on-a-crowd-at-a-concert-swnQTaOz0-o)
+- [lagos.webp](https://unsplash.com/photos/dj-performing-for-a-crowd-at-a-nightclub-RgT4oIHDELg)
+- [group.webp](https://unsplash.com/photos/a-group-of-people-sitting-in-chairs-in-a-room-JVwE9pxJ3vk)
+- [tomi.webp](https://unsplash.com/photos/a-woman-with-a-smile-on-her-face-qZdvXE0pvIU)
+- [chidi.webp](https://unsplash.com/photos/man-in-white-dress-shirt-1fYOuKBBHQ8)
+- [funmi.webp](https://unsplash.com/photos/a-black-and-white-photo-of-a-woman-smiling-AB8em8lxHVY)

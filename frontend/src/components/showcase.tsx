@@ -10,13 +10,22 @@ import {
   useTransform,
   useInView,
 } from "framer-motion";
-import { ArrowUpRight, ArrowRight, Plus } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Check } from "lucide-react";
 import { wrap } from "./brand";
 import { services } from "@/lib/services";
 const frames = [
-  ["reception", "A guest at an evening reception", "object-[30%_center]"],
-  ["stage", "Conference stage and seating", "object-center"],
-  ["live", "A live event under stage lights", "object-center"],
+  ["/nigeria/show.webp", "Clout Talk Concert stage in Lagos", "object-center"],
+  [
+    "/nigeria/anambra.webp",
+    "Wedding reception seating and aisle in Anambra",
+    "object-[center_65%]",
+  ],
+  ["/nigeria/abuja.webp", "Concert crowd in Abuja", "object-center"],
+  [
+    "/venue.webp",
+    "Wedding chairs arranged around a floral reception table",
+    "object-[center_70%]",
+  ],
 ];
 const ease = [0.22, 1, 0.36, 1] as const;
 export function Hero() {
@@ -67,16 +76,16 @@ export function Hero() {
             From check-in to the last guest’s departure, our team handles
             registration, seating and VIP access for your event.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-6">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
-              className="inline-flex items-center gap-5 rounded-md bg-white px-5 py-4 text-sm font-extrabold text-black hover:bg-neutral-200"
+              className="inline-flex items-center gap-2 rounded-md bg-white px-3 sm:px-5 py-4 text-sm font-extrabold text-black hover:bg-neutral-200"
               href="/book"
             >
               Plan your event <ArrowUpRight size={18} />
             </Link>
             <Link
               href="#services"
-              className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+              className="inline-flex items-center gap-2 rounded-md border border-white px-3 py-[15px] text-sm font-bold hover:bg-white hover:text-black sm:px-5"
             >
               Our services <ArrowRight size={16} />
             </Link>
@@ -98,7 +107,7 @@ export function Hero() {
                 fill
                 preload
                 sizes="(min-width:1024px) 48vw,100vw"
-                src={"/staff/" + src + ".webp"}
+                src={src}
                 alt={alt}
                 className={"object-cover grayscale " + crop}
               />
@@ -109,88 +118,180 @@ export function Hero() {
     </section>
   );
 }
-const offers = [services[1], services[3], services[2], services[0]];
+const offers = [
+  {
+    service: services[1],
+    image: "forum",
+    alt: "A project team meeting around a conference table",
+    tasks: ["Delegate registration", "Badge collection", "Breakout rooms"],
+  },
+  {
+    service: services[3],
+    image: "show",
+    alt: "Clout Talk Concert stage in Lagos",
+    tasks: ["Guest list checks", "Reserved entrances", "Artist escorts"],
+  },
+  {
+    service: services[2],
+    image: "abuja",
+    alt: "Confetti falling over the audience at an Abuja concert",
+    tasks: ["Invitations", "Table assignments", "Guest departures"],
+  },
+  {
+    service: services[0],
+    image: "anambra",
+    alt: "Seating along the aisle at a wedding reception in Anambra",
+    tasks: ["Family arrivals", "Seating plans", "Reception handover"],
+  },
+];
+function ServiceCard({ index }: { index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "start 200px"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 0.8, 1], [0.94, 1, 1]);
+  const { service, image, alt, tasks } = offers[index];
+  const dark = index % 2 === 0;
+  return (
+    <>
+      <div
+        ref={ref}
+        id={"jump-" + service.id}
+        className="scroll-mt-[196px] md:scroll-mt-[164px]"
+        aria-hidden="true"
+      />
+      <article
+        id={"staff-" + service.id}
+        className="relative mb-8 last:mb-0 [@media(min-height:780px)]:sticky [@media(min-height:780px)]:top-[196px] md:[@media(min-height:780px)]:top-[164px]"
+      >
+        <motion.div
+          style={{ scale: reduced ? 1 : scale }}
+          className={
+            "grid overflow-hidden rounded-2xl border border-black/10 shadow-[0_-10px_28px_rgba(0,0,0,0.1)] md:grid-cols-2 " +
+            (dark
+              ? "bg-black bg-[url(/grain.png)] text-white"
+              : "bg-neutral-100 text-black")
+          }
+        >
+          <div className="relative h-40 md:h-auto md:min-h-100 lg:min-h-[min(53vh,540px)]">
+            <Image
+              src={"/nigeria/" + image + ".webp"}
+              fill
+              className="object-cover grayscale"
+              alt={alt}
+              sizes="(min-width:768px) 45vw,100vw"
+            />
+          </div>
+          <div className="flex flex-col items-start justify-center p-6 md:p-9 lg:p-14">
+            <span className="mb-3 text-xs font-bold tracking-widest opacity-70">
+              0{index + 1} / 04
+            </span>
+            <h3 className="text-3xl font-extrabold tracking-tight lg:text-5xl">
+              {service.name}
+            </h3>
+            <p className="my-4 max-w-md text-sm leading-6 opacity-90 lg:text-base lg:leading-7">
+              {service.copy}
+            </p>
+            <ul className="mb-7 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+              {tasks.map((t) => (
+                <li className="inline-flex items-center gap-1" key={t}>
+                  <Check size={14} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href={"/book?service=" + service.id}
+              aria-label={"Book " + service.name}
+              className={
+                "inline-flex items-center gap-5 rounded-md px-5 py-3 text-sm font-bold hover:opacity-80 " +
+                (dark ? "bg-white text-black" : "bg-black text-white")
+              }
+            >
+              Book this service <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </motion.div>
+      </article>
+    </>
+  );
+}
 export function Occasions() {
   const [active, set] = useState(0);
   const reduced = useReducedMotion();
+  const nav = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const cards = offers.map(({ service }) =>
+      document.getElementById("jump-" + service.id),
+    );
+    function update() {
+      const edge =
+        (nav.current?.getBoundingClientRect().bottom ?? 0) +
+        Math.min(160, window.innerHeight * 0.15);
+      let next = 0;
+      cards.forEach((card, i) => {
+        if (card && card.getBoundingClientRect().top <= edge) next = i;
+      });
+      set(next);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   return (
-    <section id="services" className={wrap + " scroll-mt-20 py-16 md:py-24"}>
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
+    <section
+      id="services"
+      className={wrap + " scroll-mt-22 pt-14 pb-20 md:pt-20"}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-5">
         <h2 className="text-4xl font-extrabold tracking-[-.05em] md:text-6xl">
           Staffing by event type
         </h2>
-        <Link className="border-b pb-1 text-sm font-bold" href="/services">
-          All services ↗
+        <Link
+          className="inline-flex items-center gap-5 rounded-md bg-black px-5 py-3 text-sm font-bold text-white hover:bg-neutral-700"
+          href="/services"
+        >
+          All services <ArrowUpRight size={17} />
         </Link>
       </div>
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-        <div className="relative aspect-[5/4] overflow-hidden bg-neutral-100">
-          <motion.div
-            key={active}
-            initial={{ clipPath: "inset(0 0 0 95%)" }}
-            animate={{ clipPath: "inset(0 0 0 0)" }}
-            transition={{ duration: reduced ? 0 : 0.55, ease }}
-            className="absolute inset-0"
+      <div
+        ref={nav}
+        role="group"
+        aria-label="Event types"
+        className="sticky top-[88px] z-10 mb-3 grid grid-cols-2 gap-x-2 bg-white py-2 md:flex md:justify-center md:gap-7 md:py-3"
+      >
+        {offers.map(({ service }, i) => (
+          <button
+            key={service.id}
+            aria-pressed={active === i}
+            aria-controls={"staff-" + service.id}
+            className="flex min-h-11 items-center gap-2 text-left text-xs font-semibold text-neutral-600 aria-pressed:font-extrabold aria-pressed:text-black sm:text-sm"
+            onClick={() =>
+              document
+                .getElementById("jump-" + service.id)
+                ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" })
+            }
           >
-            <Image
-              fill
-              sizes="(min-width:1024px) 45vw,100vw"
-              className="object-cover grayscale"
-              src={
-                [
-                  "/staff/stage.webp",
-                  "/landing/gala.webp",
-                  "/staff/live.webp",
-                  "/landing/friends.webp",
-                ][active]
-              }
-              alt={offers[active].name}
+            <motion.span
+              animate={{
+                backgroundColor: i === active ? "#111" : "#fff",
+                scale: i === active ? 1 : 0.85,
+              }}
+              className="size-3 shrink-0 rounded-full border border-neutral-500"
             />
-          </motion.div>
-        </div>
-        <div>
-          {offers.map(({ id, name, copy }, i) => (
-            <div key={id} className="border-t border-neutral-300 last:border-b">
-              <h3>
-                <button
-                  className="flex w-full items-center gap-5 py-6 text-left text-xl font-bold tracking-tight md:text-2xl"
-                  onClick={() => set(i)}
-                  aria-expanded={active === i}
-                >
-                  <span className="text-xs text-neutral-500">0{i + 1}</span>
-                  {name}
-                  <motion.span
-                    animate={{ rotate: active === i ? 45 : 0 }}
-                    className="ml-auto"
-                  >
-                    <Plus size={21} />
-                  </motion.span>
-                </button>
-              </h3>
-              <AnimatePresence initial={false}>
-                {active === i && (
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: "auto" }}
-                    exit={{ height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pb-7 pl-9">
-                      <p className="leading-7 text-neutral-600">{copy}</p>
-                      <Link
-                        className="mt-5 inline-block border-b text-sm font-bold"
-                        href={"/book?service=" + id}
-                      >
-                        Book this service
-                      </Link>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
+            {service.name}
+          </button>
+        ))}
       </div>
+      {offers.map(({ service }, index) => (
+        <ServiceCard key={service.id} index={index} />
+      ))}
     </section>
   );
 }
