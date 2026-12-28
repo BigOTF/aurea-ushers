@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
-import { settings } from "../src/config.js";
+import { settings } from "../src/config/env.js";
 import { createApp } from "../src/app.js";
 test("API defaults and configuration fail closed", () => {
   assert.equal(settings({}).CAPACITY, 20);

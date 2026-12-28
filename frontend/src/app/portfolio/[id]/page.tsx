@@ -1,8 +1,8 @@
-import { events } from "@/lib/events";
-import { serviceById } from "@/lib/services";
-import { wrap, label, title } from "@/components/brand";
-import { Action, Photo } from "@/components/editorial";
-import { Arrival } from "@/components/showcase";
+import { events } from "@/data/events";
+import { serviceById } from "@/data/services";
+import { wrap, label, title } from "@/components/layout/brand";
+import { Action, Photo } from "@/components/shared/editorial";
+import { Arrival } from "@/features/home/showcase";
 import { Modal } from "@/components/ui/modal";
 import { notFound } from "next/navigation";
 import Link from "next/link";

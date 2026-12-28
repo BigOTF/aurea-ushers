@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
-import type { Settings } from "./config.js";
+import type { Settings } from "../config/env.js";
 export type DB = ReturnType<typeof drizzle>;
 export type Query = Pick<DB, "execute">;
 
@@ -93,7 +93,7 @@ export async function connect(
 }
 
 export async function migrate(db: DB) {
-  const dir = new URL("../migrations/", import.meta.url);
+  const dir = new URL("../../migrations/", import.meta.url);
   await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(731080)`);
     await tx.execute(

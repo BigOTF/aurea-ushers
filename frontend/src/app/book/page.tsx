@@ -1,6 +1,6 @@
-import { Intro } from "@/components/intro";
-import { serviceById } from "@/lib/services";
-import { Booking } from "./booking";
+import { Intro } from "@/components/layout/intro";
+import { serviceById } from "@/data/services";
+import { Booking } from "@/features/booking/booking";
 export default async function Book({
   searchParams,
 }: {

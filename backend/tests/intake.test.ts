@@ -6,11 +6,12 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import request from "supertest";
-import { connect, migrate } from "../src/db.js";
-import { settings } from "../src/config.js";
-import { intake } from "../src/intake.js";
-import { createApp, spec } from "../src/app.js";
-import { dispatch } from "../src/notifications.js";
+import { connect, migrate } from "../src/database/connection.js";
+import { settings } from "../src/config/env.js";
+import { intake } from "../src/routers/intake.js";
+import { spec } from "../src/config/openapi.js";
+import { createApp } from "../src/app.js";
+import { dispatch } from "../src/services/notifications.js";
 test("public intake handles concurrency, invalid data, atomic persistence and mail retries", async (t) => {
   const config = settings({ NODE_ENV: "test" });
   const { db, close } = await connect(

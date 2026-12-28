@@ -1,5 +1,5 @@
-import { Intro } from "@/components/intro";
-import { Enquiry } from "@/components/enquiry";
+import { Intro } from "@/components/layout/intro";
+import { Enquiry } from "@/features/enquiries/enquiry";
 export default function Contact() {
   return (
     <>

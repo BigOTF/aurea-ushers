@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { settings } from "./config.js";
-import { connect, migrate } from "./db.js";
+import { settings } from "../config/env.js";
+import { connect, migrate } from "./connection.js";
 const config = settings();
 const seed = process.argv.includes("--seed");
 if (seed && (config.NODE_ENV === "production" || config.DATABASE_URL))

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { Modal } from "./ui/modal";
-import { Button } from "./ui/button";
-import { wrap, Wordmark } from "./brand";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { wrap, Wordmark } from "@/components/layout/brand";
 const links = [
   ["/", "Home"],
   ["/about", "About"],

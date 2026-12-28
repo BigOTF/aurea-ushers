@@ -5,27 +5,12 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Calendar, lagosToday } from "@/components/ui/calendar";
-import { services, serviceById } from "@/lib/services";
-import { wrap, label } from "@/components/brand";
-import { contactFields, fieldStyle, errorStyle } from "@/lib/forms";
-const count = z
-  .string()
-  .regex(/^[1-9]\d{0,5}$/, "Enter a positive whole number");
-const schema = z.object({
-  ...contactFields,
-  service: z.string().refine((id) => !!serviceById(id), "Choose a service"),
-  date: z.iso
-    .date("Choose a date")
-    .refine((d) => d >= lagosToday(), "Choose today or later"),
-  time: z.iso.time({ precision: -1, error: "Enter a start time" }),
-  hours: count.refine((v) => Number(v) <= 24, "Use 1 to 24 hours"),
-  venue: z.string().trim().min(2, "Enter the venue"),
-  guests: count,
-  ushers: count,
-  dress: z.string(),
-  notes: z.string(),
-});
+import { endTime } from "@/utils/dates";
+import { Calendar } from "@/components/ui/calendar";
+import { services, serviceById } from "@/data/services";
+import { wrap, label } from "@/components/layout/brand";
+import { fieldStyle, errorStyle } from "@/styles/forms";
+import { schema } from "@/validations/booking";
 type Data = z.infer<typeof schema>;
 const groups: (keyof Data)[][] = [
   ["service", "date", "time", "hours", "venue"],
@@ -47,16 +32,6 @@ const labels: Record<keyof Data, string> = {
   email: "Email",
   phone: "Phone",
 };
-function endTime(data: Data) {
-  return new Date(
-    Date.parse(data.date + "T" + data.time + ":00+01:00") +
-      Number(data.hours) * 3600000,
-  ).toLocaleString("en-GB", {
-    timeZone: "Africa/Lagos",
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 export function Booking({ initial }: { initial: string }) {
   const [step, set] = useState(0);
   const busy = useRef(false);

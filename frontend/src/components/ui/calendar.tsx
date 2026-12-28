@@ -20,9 +20,7 @@ function Day(props: DayButtonProps) {
     </motion.div>
   );
 }
-export const dateKey = (date: Date) => date.toLocaleDateString("sv-SE");
-export const lagosToday = () =>
-  new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Lagos" });
+import { dateKey, lagosToday } from "@/utils/dates";
 export function Calendar({
   value,
   onChange,

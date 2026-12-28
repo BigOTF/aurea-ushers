@@ -1,6 +1,6 @@
-import { Intro } from "@/components/intro";
-import { Questions } from "@/components/questions";
-import { wrap } from "@/components/brand";
+import { Intro } from "@/components/layout/intro";
+import { Questions } from "@/features/faq/questions";
+import { wrap } from "@/components/layout/brand";
 export default function FAQ() {
   return (
     <>

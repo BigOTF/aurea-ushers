@@ -4,9 +4,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
-import { connect, migrate } from "../src/db.js";
-import { placeHold, available, windowFor } from "../src/scheduling.js";
-import { settings } from "../src/config.js";
+import { connect, migrate } from "../src/database/connection.js";
+import { windowFor } from "../src/utils/time.js";
+import { placeHold, available } from "../src/services/scheduling.js";
+import { settings } from "../src/config/env.js";
 const config = settings({ NODE_ENV: "test" });
 test("PostgreSQL migrations, constraints, competing holds and expiry", async (t) => {
   const { db, close } = await connect(

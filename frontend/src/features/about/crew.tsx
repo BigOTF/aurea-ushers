@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { Photo } from "@/components/editorial";
+import { Photo } from "@/components/shared/editorial";
 const roles = [
   [
     "Floor lead",

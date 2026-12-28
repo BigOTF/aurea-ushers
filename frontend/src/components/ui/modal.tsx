@@ -3,7 +3,7 @@ import { Dialog } from "radix-ui";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 export function Modal({
   trigger,
   title,

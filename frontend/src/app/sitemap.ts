@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { events } from "@/lib/events";
+import { events } from "@/data/events";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "",

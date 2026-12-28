@@ -1,18 +1,8 @@
 import { sql } from "drizzle-orm";
-import type { DB, Query } from "./db.js";
-import type { Settings } from "./config.js";
-import { ApiError } from "./app.js";
-import type { components } from "./contract.js";
-export function windowFor(slot: components["schemas"]["Slot"]) {
-  const start = Date.parse(slot.date + "T" + slot.time + ":00+01:00");
-  if (!Number.isFinite(start) || start <= Date.now())
-    throw new ApiError(422, "future_start_required");
-  return {
-    start: new Date(start).toISOString(),
-    end: new Date(start + slot.hours * 3600000).toISOString(),
-    ushers: slot.ushers,
-  };
-}
+import type { DB, Query } from "../database/connection.js";
+import type { Settings } from "../config/env.js";
+import { ApiError } from "../utils/api-error.js";
+import type { windowFor } from "../utils/time.js";
 // Every event gets a buffer on both sides. Count only concurrent demand, including ongoing shifts at the left edge.
 export async function available(
   db: Query,

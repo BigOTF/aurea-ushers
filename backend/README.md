@@ -1,8 +1,8 @@
 # API
 
-Planned for Phase 2. Express with TypeScript, Neon Postgres and versioned migrations. Drizzle is the proposed default. Keep SQL available for database constraints and vector queries.
+Phase 2 uses Express with TypeScript, Neon Postgres and versioned migrations. Drizzle runs parameterised SQL. Keep SQL available for database constraints and vector queries.
 
-Organize by business domain. Each module owns its routes, input validation, business operations, database queries and tests. Keep payment callbacks and AI tools behind the same business operations used by the staff interface.
+In src, routers map endpoints, middleware handles HTTP concerns, validations check inputs, services own business rules, database manages connections and migrations, config loads settings, types holds the API contract and utils contains shared helpers. Keep payment callbacks and AI tools behind the same business operations used by the staff interface.
 
 ## Architecture
 

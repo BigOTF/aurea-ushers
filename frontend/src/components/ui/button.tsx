@@ -1,5 +1,5 @@
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 export function Button({
   asChild,
   className,

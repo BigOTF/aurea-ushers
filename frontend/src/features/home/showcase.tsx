@@ -11,8 +11,8 @@ import {
   useInView,
 } from "framer-motion";
 import { ArrowUpRight, ArrowRight, Check } from "lucide-react";
-import { wrap } from "./brand";
-import { services } from "@/lib/services";
+import { wrap } from "@/components/layout/brand";
+import { services } from "@/data/services";
 const frames = [
   ["/nigeria/show.webp", "Clout Talk Concert stage in Lagos", "object-center"],
   [

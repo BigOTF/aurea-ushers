@@ -1,6 +1,6 @@
-import { Header, Footer } from "@/components/navigation";
+import { Header, Footer } from "@/components/layout/navigation";
 import type { Metadata } from "next";
-import { MotionProvider } from "@/components/motion-provider";
+import { MotionProvider } from "@/providers/motion-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {

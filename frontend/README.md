@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up Frontend and backend structure, then 2.5**
+**Next up 2.5 Connect forms**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -93,3 +93,7 @@ Local PostgreSQL passed migration replay, constraints, competing holds, buffer a
 ### 2.4 verification
 
 Four API and PostgreSQL test groups passed including concurrent submissions, expired holds and simulated delivery retries. External delivery is disabled without sender configuration.
+
+## Source layout
+
+Next.js routes live in src/app. Page-specific components live in features, reusable UI in components, static content in data, and shared logic in utils, providers and validations. Styles contains Tailwind field classes.

@@ -1,7 +1,7 @@
-import { wrap, label, title } from "@/components/brand";
-import { Action, Photo, sectionTitle } from "@/components/editorial";
-import { Arrival } from "@/components/showcase";
-import { Crew } from "./crew";
+import { wrap, label, title } from "@/components/layout/brand";
+import { Action, Photo, sectionTitle } from "@/components/shared/editorial";
+import { Arrival } from "@/features/home/showcase";
+import { Crew } from "@/features/about/crew";
 import Link from "next/link";
 export const metadata = { title: "About the agency | Auréa Ushers" };
 const process = [

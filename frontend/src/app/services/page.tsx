@@ -1,8 +1,8 @@
-import { wrap, title, label } from "@/components/brand";
-import { Photo, sectionTitle } from "@/components/editorial";
-import { Arrival } from "@/components/showcase";
-import { services } from "@/lib/services";
-import { events } from "@/lib/events";
+import { wrap, title, label } from "@/components/layout/brand";
+import { Photo, sectionTitle } from "@/components/shared/editorial";
+import { Arrival } from "@/features/home/showcase";
+import { services } from "@/data/services";
+import { events } from "@/data/events";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 export const metadata = { title: "Event staffing services | Auréa Ushers" };

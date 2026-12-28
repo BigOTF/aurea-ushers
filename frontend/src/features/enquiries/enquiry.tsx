@@ -4,24 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Button } from "./ui/button";
-import { wrap } from "./brand";
-import { contactFields, fieldStyle, errorStyle } from "@/lib/forms";
-import { Photo } from "./editorial";
+import { Button } from "@/components/ui/button";
+import { wrap } from "@/components/layout/brand";
+import { fieldStyle, errorStyle } from "@/styles/forms";
+import { enquirySchema } from "@/validations/enquiry";
+import { Photo } from "@/components/shared/editorial";
 import Link from "next/link";
 export function Enquiry({ hiring = false }: { hiring?: boolean }) {
-  const schema = z.object({
-    ...contactFields,
-    location: hiring ? z.string().trim().min(2, "Enter your city") : z.string(),
-    availability: hiring
-      ? z.string().trim().min(3, "Tell us when you can work")
-      : z.string(),
-    message: z
-      .string()
-      .trim()
-      .min(10, "Write at least 10 characters")
-      .max(2000),
-  });
+  const schema = enquirySchema(hiring);
   const [preview, set] = useState(false);
   const {
     register,

@@ -1,4 +1,4 @@
-import { wrap, title, label } from "./brand";
+import { wrap, title, label } from "@/components/layout/brand";
 import Image from "next/image";
 const images: Record<string, string> = {
   "About Auréa": "staff/briefing",

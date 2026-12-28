@@ -1,8 +1,8 @@
-import { settings } from "./config.js";
+import { settings } from "./config/env.js";
 import { createApp } from "./app.js";
-import { connect, migrate } from "./db.js";
-import { intake } from "./intake.js";
-import { dispatch, mailer } from "./notifications.js";
+import { connect, migrate } from "./database/connection.js";
+import { intake } from "./routers/intake.js";
+import { dispatch, mailer } from "./services/notifications.js";
 const config = settings();
 const { db, close } = await connect(config);
 if (!config.DATABASE_URL) await migrate(db);

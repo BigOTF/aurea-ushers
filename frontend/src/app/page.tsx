@@ -7,9 +7,9 @@ import {
   ContactRound,
   Armchair,
 } from "lucide-react";
-import { Hero, Occasions, Arrival } from "@/components/showcase";
-import { wrap } from "@/components/brand";
-import { Questions } from "@/components/questions";
+import { Hero, Occasions, Arrival } from "@/features/home/showcase";
+import { wrap } from "@/components/layout/brand";
+import { Questions } from "@/features/faq/questions";
 const duties = [
   [ScanLine, "Guest check-in"],
   [Signpost, "Wayfinding"],

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import type { DB } from "./db.js";
-import type { Settings } from "./config.js";
+import type { DB } from "../database/connection.js";
+import type { Settings } from "../config/env.js";
 type Job = {
   id: string;
   reference: string;

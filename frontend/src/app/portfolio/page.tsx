@@ -1,8 +1,8 @@
 "use client";
-import { wrap, label, title } from "@/components/brand";
-import { Photo } from "@/components/editorial";
-import { events } from "@/lib/events";
-import { serviceById } from "@/lib/services";
+import { wrap, label, title } from "@/components/layout/brand";
+import { Photo } from "@/components/shared/editorial";
+import { events } from "@/data/events";
+import { serviceById } from "@/data/services";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import Link from "next/link";
