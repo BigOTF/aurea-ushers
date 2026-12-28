@@ -52,3 +52,57 @@ for (const width of [375, 1440])
       page.getByRole("link", { name: "Book Wedding ushering" }),
     ).toBeInViewport();
   });
+for (const [width, height] of [
+  [1332, 588],
+  [375, 812],
+]) {
+  test(
+    "manual scroll tracks the front card in both directions at " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const tabs = page.getByRole("group", { name: "Event types" });
+      const cards = page.locator("#services article");
+      const selected = tabs.locator("[aria-pressed=true]");
+      const names = [
+        "Corporate events",
+        "VIP hospitality",
+        "Private celebrations",
+        "Wedding ushering",
+      ];
+      const stops = await page
+        .locator('[id^="jump-"]')
+        .evaluateAll((nodes) =>
+          nodes.map((el) => el.getBoundingClientRect().top + window.scrollY),
+        );
+      for (const i of [0, 1, 2, 3, 2, 1, 0]) {
+        const y = stops[i] - (width < 768 ? 200 : 164);
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await expect(selected).toHaveText(names[i]);
+        await expect(cards.nth(i)).toHaveCSS("position", "sticky");
+        await expect
+          .poll(() =>
+            cards.nth(i).evaluate((el) => {
+              const b = el.getBoundingClientRect();
+              return el.contains(
+                document.elementFromPoint(
+                  b.x + b.width / 2,
+                  b.y + b.height / 2,
+                ),
+              );
+            }),
+          )
+          .toBe(true);
+        if (i === 1) {
+          await page.evaluate((top) => window.scrollTo(0, top), y - 120);
+          await expect(selected).toHaveText(names[1]);
+          const pinned = await cards.first().boundingBox();
+          const incoming = await cards.nth(1).boundingBox();
+          expect(pinned!.y + pinned!.height).toBeGreaterThan(incoming!.y);
+          await page.screenshot({ path: ".next/scroll-" + width + ".jpg" });
+        }
+      }
+    },
+  );
+}

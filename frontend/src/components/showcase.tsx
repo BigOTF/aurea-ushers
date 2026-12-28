@@ -154,17 +154,31 @@ function ServiceCard({ index }: { index: number }) {
   const scale = useTransform(scrollYProgress, [0, 0.8, 1], [0.94, 1, 1]);
   const { service, image, alt, tasks } = offers[index];
   const dark = index % 2 === 0;
+  const cardRef = useRef<HTMLElement>(null);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const observer = new ResizeObserver(() => setHeight(card.offsetHeight));
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <div
         ref={ref}
         id={"jump-" + service.id}
-        className="scroll-mt-[196px] md:scroll-mt-[164px]"
+        className="h-px scroll-mt-[200px] md:scroll-mt-[164px]"
         aria-hidden="true"
       />
       <article
         id={"staff-" + service.id}
-        className="relative mb-8 last:mb-0 [@media(min-height:780px)]:sticky [@media(min-height:780px)]:top-[196px] md:[@media(min-height:780px)]:top-[164px]"
+        ref={cardRef}
+        style={{
+          top: "min(var(--pin), calc(100svh - " + (height + 10) + "px))",
+        }}
+        className="sticky mb-8 last:mb-0 [--pin:200px] md:[--pin:164px]"
       >
         <motion.div
           style={{ scale: reduced ? 1 : scale }}
@@ -175,7 +189,7 @@ function ServiceCard({ index }: { index: number }) {
               : "bg-neutral-100 text-black")
           }
         >
-          <div className="relative h-40 md:h-auto md:min-h-100 lg:min-h-[min(53vh,540px)]">
+          <div className="relative h-[clamp(110px,18svh,160px)] md:h-auto md:min-h-[min(53svh,540px)]">
             <Image
               src={"/nigeria/" + image + ".webp"}
               fill
@@ -184,11 +198,11 @@ function ServiceCard({ index }: { index: number }) {
               sizes="(min-width:768px) 45vw,100vw"
             />
           </div>
-          <div className="flex flex-col items-start justify-center p-6 md:p-9 lg:p-14">
+          <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 [@media(max-height:700px)]:p-5">
             <span className="mb-3 text-xs font-bold tracking-widest opacity-70">
               0{index + 1} / 04
             </span>
-            <h3 className="text-3xl font-extrabold tracking-tight lg:text-5xl">
+            <h3 className="text-3xl font-extrabold tracking-tight lg:text-[clamp(2rem,5svh,3rem)]">
               {service.name}
             </h3>
             <p className="my-4 max-w-md text-sm leading-6 opacity-90 lg:text-base lg:leading-7">
@@ -223,23 +237,29 @@ export function Occasions() {
   const reduced = useReducedMotion();
   const nav = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const cards = offers.map(({ service }) =>
-      document.getElementById("jump-" + service.id),
+    const bar = nav.current;
+    if (!bar) return;
+    const cards = Array.from(
+      bar.parentElement!.querySelectorAll<HTMLElement>("article"),
     );
+    // Select the topmost card covering the middle of the visible stack.
     function update() {
-      const edge =
-        (nav.current?.getBoundingClientRect().bottom ?? 0) +
-        Math.min(160, window.innerHeight * 0.15);
-      let next = 0;
-      cards.forEach((card, i) => {
-        if (card && card.getBoundingClientRect().top <= edge) next = i;
-      });
-      set(next);
+      const top = bar!.getBoundingClientRect().bottom;
+      const bounds = cards.map((card) => card.getBoundingClientRect());
+      let current = 0;
+      for (let i = 1; i < bounds.length; i++) {
+        const bottom = Math.min(window.innerHeight, bounds[i - 1].bottom);
+        if (bounds[i].top <= top + Math.max(0, bottom - top) / 2) current = i;
+      }
+      set(current);
     }
+    const observer = new ResizeObserver(update);
+    for (const el of [bar, ...cards]) observer.observe(el);
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
