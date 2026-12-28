@@ -2,9 +2,9 @@
 
 **Current phase - 1 - Public website and booking prototype**
 
-**Completed 1.7 - Booking experience**
+**Completed 1.8 - FAQ, contact and recruitment**
 
-**Next up 1.8 - FAQ, contact and recruitment**
+**Next up 1.9 - Frontend quality assurance**
 
 Steps 1.2 through 1.2 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -37,7 +37,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 - [x] 1.5 Build About and Services with service-specific booking links. Test preselection.
 - [x] 1.6 Build filterable portfolio and individual event pages. Check deep links, empty results, gallery keyboard controls and unknown events.
 - [x] 1.7 Build booking steps, date validation, edit and review. Test back navigation, invalid dates, overnight events and duplicate clicks. Clearly label preview mode. Never claim a real submission or available date.
-- [ ] 1.8 Build FAQ, Contact and Join Our Team. Validate fields locally and identify inactive submission controls. Use verified contact details only.
+- [x] 1.8 Build FAQ, Contact and Join Our Team. Validate fields locally and identify inactive submission controls. Use verified contact details only.
 - [ ] 1.9 Check all routes, mobile layouts, keyboard access, contrast, reduced motion, metadata, performance and production build. Record remaining integration gaps and review before Phase 2.
 
 ## Phase 2 · Booking API and database

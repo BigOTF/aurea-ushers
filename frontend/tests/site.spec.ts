@@ -89,3 +89,30 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await page.getByText("Edit Staffing").click();
   await expect(page.getByLabel("Number of ushers")).toHaveValue("6");
 });
+test("FAQ opens and closes", async ({ page }) => {
+  await page.goto("/faq");
+  const q = page.getByRole("button", { name: /Does selecting/ });
+  await q.click();
+  await expect(q).toHaveAttribute("aria-expanded", "true");
+  await q.click();
+  await expect(q).toHaveAttribute("aria-expanded", "false");
+});
+for (const path of ["contact", "join"])
+  test(path + " validates locally and restores edits", async ({ page }) => {
+    await page.goto("/" + path);
+    const preview = page.getByRole("button", { name: /Preview/ });
+    await preview.click();
+    await expect(page.getByText("Enter your name")).toBeVisible();
+    await page.getByLabel("Full name").fill("Example Guest");
+    await page.getByLabel("Email").fill("guest@example.com");
+    await page.getByLabel("Phone").fill("08000000000");
+    if (path === "join") {
+      await page.getByLabel("City").fill("Lagos");
+      await page.getByLabel("Availability").fill("Weekends");
+    }
+    await page.locator("textarea").fill("Sample enquiry");
+    await preview.click();
+    await expect(page.getByText(/Nothing was submitted/)).toBeVisible();
+    await page.getByText("Edit details").click();
+    await expect(page.locator("textarea")).toHaveValue("Sample enquiry");
+  });
