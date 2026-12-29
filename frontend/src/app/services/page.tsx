@@ -1,3 +1,4 @@
+import { Cover } from "@/components/shared/plan-media";
 import { pageMetadata } from "@/utils/metadata";
 export const metadata = pageMetadata(
   "/services",
@@ -9,7 +10,7 @@ import { ScrollPhoto } from "@/components/shared/scroll-photo";
 import Image from "next/image";
 import { publishedPlans } from "@/services/portfolio";
 import { wrap, title } from "@/components/layout/brand";
-import { Photo, sectionTitle } from "@/components/shared/editorial";
+import { sectionTitle } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
 import { services } from "@/data/services";
 import { events } from "@/data/events";
@@ -96,11 +97,7 @@ export default async function Services() {
           >
             <div className={i % 2 ? "lg:order-last" : ""}>
               <Arrival>
-                <Photo
-                  id={e.image}
-                  className="aspect-[5/4] rounded-2xl"
-                  alt={e.alt}
-                />
+                <Cover plan={e} className="aspect-[5/4] rounded-2xl" />
               </Arrival>
             </div>
             <div>

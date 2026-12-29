@@ -1,3 +1,4 @@
+import { MediaEditor } from "./media-editor";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { events } from "@/data/events";
@@ -14,14 +15,23 @@ export function Editor({
   save: (change: Change) => void;
 }) {
   const plan = article?.content;
+  const [slug, setSlug] = useState(plan?.id ?? "");
+  const [manual, setManual] = useState(!!plan);
+  const [media, setMedia] = useState(plan?.media ?? []);
+  const [busy, setBusy] = useState(false);
   const [photo, pick] = useState(plan?.image ?? events[0].image);
   const [service, choose] = useState(plan?.service ?? "conference");
   const current = events.find((e) => e.image === photo)!;
   return (
     <form
-      className="space-y-6 text-sm [&_input]:border-neutral-300 [&_textarea]:border-neutral-300 [&_textarea]:leading-6"
+      className="space-y-7 rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-9 text-sm [&_input]:border-neutral-300 [&_textarea]:border-neutral-300 [&_textarea]:leading-6"
+      onKeyDown={(ev) => {
+        if (ev.key === "Enter" && ev.target instanceof HTMLInputElement)
+          ev.preventDefault();
+      }}
       onSubmit={(ev) => {
         ev.preventDefault();
+        if (busy) return;
         const form = new FormData(ev.currentTarget),
           value = (name: string) => String(form.get(name) ?? "").trim();
         save({
@@ -32,6 +42,7 @@ export function Editor({
             area: value("area"),
             brief: value("brief"),
             image: photo,
+            media,
             alt: current.alt,
             service,
             stations: [0, 1, 2].map((i) => value("station" + i)),
@@ -52,6 +63,18 @@ export function Editor({
         Title
         <input
           name="name"
+          onChange={(e) => {
+            if (!manual)
+              setSlug(
+                e.target.value
+                  .toLowerCase()
+                  .normalize("NFD")
+                  .replace(/[\u0300-\u036f]/g, "")
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .slice(0, 80)
+                  .replace(/^-|-$/g, ""),
+              );
+          }}
           maxLength={120}
           required
           defaultValue={plan?.name}
@@ -68,7 +91,11 @@ export function Editor({
             readOnly={!!plan}
             placeholder="lagos-show"
             maxLength={80}
-            defaultValue={plan?.id}
+            value={slug}
+            onChange={(e) => {
+              setManual(true);
+              setSlug(e.target.value);
+            }}
             required
             className={fieldStyle}
           />
@@ -101,23 +128,31 @@ export function Editor({
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend className="mb-3 font-bold">Cover photograph</legend>
-        <div className="grid grid-cols-3 gap-3">
-          {events.map((e) => (
-            <motion.button
-              key={e.id}
-              type="button"
-              aria-pressed={photo === e.image}
-              className="overflow-hidden rounded-lg opacity-65 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-offset-2"
-              onClick={() => pick(e.image)}
-              whileTap={{ scale: 0.96 }}
-            >
-              <Photo id={e.image} alt={e.alt} className="aspect-video" />
-            </motion.button>
-          ))}
-        </div>
-      </fieldset>
+      <MediaEditor
+        items={media}
+        change={setMedia}
+        busy={busy}
+        setBusy={setBusy}
+      />
+      {!media.length && (
+        <fieldset>
+          <legend className="mb-3 font-bold">Or choose a library cover</legend>
+          <div className="grid grid-cols-3 gap-3">
+            {events.map((e) => (
+              <motion.button
+                key={e.id}
+                type="button"
+                aria-pressed={photo === e.image}
+                className="overflow-hidden rounded-lg opacity-65 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-offset-2"
+                onClick={() => pick(e.image)}
+                whileTap={{ scale: 0.96 }}
+              >
+                <Photo id={e.image} alt={e.alt} className="aspect-video" />
+              </motion.button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <label className="block font-semibold">
         Brief
         <textarea
@@ -179,14 +214,17 @@ export function Editor({
           </div>
         ))}
       </section>
-      <div className="flex flex-wrap justify-end gap-3 border-t border-neutral-200 pt-5">
+      <div className="sticky bottom-0 z-10 flex justify-end gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-sm:[&_button]:flex-1 border-t border-neutral-200 bg-white/95 py-4 backdrop-blur">
         <Button
+          disabled={busy}
           value="draft"
           className="border bg-white text-black hover:bg-neutral-100"
         >
           {article?.published ? "Unpublish and save" : "Save draft"}
         </Button>
-        <Button value="publish">Publish plan</Button>
+        <Button disabled={busy} value="publish">
+          Publish plan
+        </Button>
       </div>
     </form>
   );

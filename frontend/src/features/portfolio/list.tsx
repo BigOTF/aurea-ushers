@@ -1,6 +1,6 @@
 "use client";
 import { wrap, title } from "@/components/layout/brand";
-import { Photo } from "@/components/shared/editorial";
+import { Cover } from "@/components/shared/plan-media";
 import type { Plan } from "@/types/management";
 import { serviceById } from "@/data/services";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -71,10 +71,10 @@ export default function Portfolio({ events }: { events: Plan[] }) {
                   : "")
               }
             >
-              <Photo
-                id={e.image}
+              <Cover
+                plan={e}
                 priority={i < 2}
-                alt={e.alt}
+
                 className={
                   "aspect-[3/2] rounded-2xl " +
                   (i === 0

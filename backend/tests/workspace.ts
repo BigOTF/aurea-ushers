@@ -195,15 +195,60 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await expect(page.getByText("Decision saved")).toBeVisible();
       await button("Toggle navigation").click();
       await page.getByRole("link", { name: "Portfolio" }).click();
+      // Start the media scenario in a fresh API rate window.
+      await page.waitForTimeout(61000);
       const plans = page.getByRole("region", { name: "Event plans" });
       await expect(plans).toHaveCSS("scrollbar-width", "none");
       await expect(button("New plan")).toHaveCSS("cursor", "pointer");
-      await plans.focus();
-      await page.keyboard.press("End");
-      await expect
-        .poll(() => plans.evaluate((node) => node.scrollTop))
-        .toBeGreaterThan(0);
-      await page.getByRole("button", { name: /Lagos live sessions/ }).click();
+      await expect(plans.getByRole("article")).toHaveCount(6);
+      await page.setViewportSize({ width: 1440, height: 940 });
+      await plans
+        .locator("img")
+        .evaluateAll((nodes) =>
+          Promise.all(nodes.map((n) => (n as HTMLImageElement).decode())),
+        );
+      await page.waitForTimeout(650);
+      await page.screenshot({ path: "../frontend/.next/library.jpg" });
+      await page.setViewportSize({ width: 375, height: 812 });
+      await plans
+        .getByRole("button", { name: /Lagos live sessions/ })
+        .first()
+        .click();
+      const upload = page.getByLabel("Upload photos and videos");
+      await upload.setInputFiles("../frontend/public/staff/desk.webp");
+      await expect(page.getByLabel("Description").first()).toBeVisible({
+        timeout: 20000,
+      });
+      const bytes = await page.evaluate(async () => {
+        const canvas = document.createElement("canvas");
+        document.body.append(canvas);
+        canvas.width = 320;
+        canvas.height = 240;
+        const ctx = canvas.getContext("2d")!;
+        const recorder = new MediaRecorder(canvas.captureStream(15), {
+          mimeType: "video/webm;codecs=vp8",
+        });
+        const chunks: Blob[] = [];
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        const done = new Promise<void>(
+          (resolve) => (recorder.onstop = () => resolve()),
+        );
+        recorder.start();
+        for (let i = 0; i < 18; i++) {
+          ctx.fillStyle = i % 2 ? "black" : "white";
+          ctx.fillRect(0, 0, 320, 240);
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        recorder.stop();
+        await done;
+        return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
+      });
+      await upload.setInputFiles({
+        name: "show.webm",
+        mimeType: "video/webm",
+        buffer: Buffer.from(bytes),
+      });
+      await expect(page.getByLabel("Description")).toHaveCount(2);
       await page.getByLabel("Title").fill("Edited show");
       await page.screenshot({
         path: "../frontend/.next/plan.png",
@@ -225,7 +270,43 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await expect(
         page.getByRole("heading", { name: "Edited show" }),
       ).toBeVisible();
-      await page.goto("http://localhost:3229/staff");
+      await expect
+        .poll(() =>
+          page
+            .locator('img[src*="/api/media/"]')
+            .first()
+            .evaluate((v) => (v as HTMLImageElement).naturalWidth),
+        )
+        .toBeGreaterThan(0);
+      const url = await page
+        .locator("video")
+        .first()
+        .evaluate((v) => v.src);
+      const response = await page.request.get(url.split("#")[0]!, {
+        headers: { Range: "bytes=0-" },
+      });
+      const body = await response.body();
+      assert.ok(body.equals(Buffer.from(bytes)));
+      await page.getByRole("button", { name: /Open show/ }).click();
+      const player = page.getByRole("dialog").locator("video");
+      await player.evaluate(async (v) => {
+        v.muted = true;
+        try {
+          await v.play();
+        } catch {
+          throw Error(v.error?.message || "No playback");
+        }
+      });
+      await expect
+        .poll(() => player.evaluate((v) => v.readyState))
+        .toBeGreaterThan(0);
+      await page.goto("http://localhost:3229/staff?view=portfolio");
+      await button("Delete Edited show").click();
+      await button("Cancel").click();
+      await button("Delete Edited show").click();
+      await button("Delete plan").click();
+      await expect.poll(publicPlans).not.toContain("Edited show");
+      await expect(page.getByText("Plan deleted")).toBeVisible();
       await button("Toggle navigation").click();
       await page.getByRole("link", { name: "Activity log" }).click();
       await expect(page.getByText("Requested by organiser")).toBeVisible();

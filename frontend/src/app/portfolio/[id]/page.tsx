@@ -1,8 +1,9 @@
+import { Cover, Media } from "@/components/shared/plan-media";
 import { pageMetadata } from "@/utils/metadata";
 import { publishedPlans } from "@/services/portfolio";
 import { serviceById } from "@/data/services";
 import { wrap, label, title } from "@/components/layout/brand";
-import { Action, Photo } from "@/components/shared/editorial";
+import { Action } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
 import { Modal } from "@/components/ui/modal";
 import { notFound } from "next/navigation";
@@ -52,37 +53,66 @@ export default async function EventPlan({
         {event.brief}
       </p>
       <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
-        <Modal
-          wide
-          title={event.name}
-          trigger={
-            <button
-              className="group relative min-h-64 overflow-hidden rounded-xl md:min-h-96"
-              aria-label="Enlarge photograph"
+        {event.media?.length ? (
+          event.media[0].mime.startsWith("video/") ? (
+            <div className="relative min-h-64 overflow-hidden rounded-2xl bg-black md:min-h-96">
+              <Media item={event.media[0]} controls contain />
+            </div>
+          ) : (
+            <Modal
+              wide
+              title={event.media[0].alt}
+              trigger={
+                <button
+                  className="relative min-h-64 overflow-hidden rounded-2xl bg-black md:min-h-96"
+                  aria-label="Enlarge photograph"
+                >
+                  <Media item={event.media[0]} />
+                  <Expand
+                    className="absolute right-4 bottom-4 rounded-md bg-white p-3"
+                    size={44}
+                  />
+                </button>
+              }
             >
-              <Image
-                fill
-                preload
-                sizes="(min-width:1024px) 60vw,100vw"
-                src={"/" + event.image + ".webp"}
-                alt={event.alt}
-                className="object-cover grayscale motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105"
-              />
-              <Expand
-                className="absolute right-4 bottom-4 rounded-md bg-white p-3"
-                size={44}
-              />
-            </button>
-          }
-        >
-          <Image
-            width={1600}
-            height={1100}
-            src={"/" + event.image + ".webp"}
-            alt={event.alt}
-            className="max-h-[70svh] w-full object-contain grayscale"
-          />
-        </Modal>
+              <div className="relative h-[65svh] bg-black">
+                <Media item={event.media[0]} contain />
+              </div>
+            </Modal>
+          )
+        ) : (
+          <Modal
+            wide
+            title={event.name}
+            trigger={
+              <button
+                className="group relative min-h-64 overflow-hidden rounded-xl md:min-h-96"
+                aria-label="Enlarge photograph"
+              >
+                <Image
+                  fill
+                  preload
+                  sizes="(min-width:1024px) 60vw,100vw"
+                  src={"/" + event.image + ".webp"}
+                  alt={event.alt}
+                  className="object-cover grayscale motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105"
+                />
+                <Expand
+                  className="absolute right-4 bottom-4 rounded-md bg-white p-3"
+                  size={44}
+                />
+              </button>
+            }
+          >
+            <Image
+              width={1600}
+              height={1100}
+              src={"/" + event.image + ".webp"}
+              alt={event.alt}
+              className="max-h-[70svh] w-full object-contain grayscale"
+            />
+          </Modal>
+        )}
         <aside className="rounded-xl bg-neutral-100 p-7 md:p-10">
           <p className={label}>{serviceById(event.service)?.name}</p>
           <h2 className="mt-6 text-3xl font-bold">Staff stations</h2>
@@ -102,6 +132,29 @@ export default async function EventPlan({
           </Action>
         </aside>
       </div>
+      {event.media && event.media.length > 1 && (
+        <section className="mt-10 grid gap-5 sm:grid-cols-2">
+          {event.media.slice(1).map((item) => (
+            <Modal
+              key={item.id}
+              wide
+              title={item.alt}
+              trigger={
+                <button
+                  className="relative aspect-video overflow-hidden rounded-2xl bg-black"
+                  aria-label={"Open " + item.alt}
+                >
+                  <Media item={item} />
+                </button>
+              }
+            >
+              <div className="relative h-[65svh] bg-black">
+                <Media item={item} controls contain />
+              </div>
+            </Modal>
+          ))}
+        </section>
+      )}
       <section className="my-20">
         <h2 className="mb-10 text-4xl font-extrabold tracking-tight">
           How the shift runs
@@ -117,19 +170,21 @@ export default async function EventPlan({
           ))}
         </div>
       </section>
-      <Link
-        href={"/portfolio/" + next.id}
-        className="flex items-center gap-6 border-t border-neutral-300 pt-8"
-      >
-        <Photo
-          id={next.image}
-          className="aspect-square w-20 shrink-0 rounded-lg md:aspect-video md:w-40"
-        />
-        <div>
-          <span className={label}>Next plan</span>
-          <p className="mt-2 text-xl font-bold md:text-3xl">{next.name} ↗</p>
-        </div>
-      </Link>
+      {events.length > 1 && (
+        <Link
+          href={"/portfolio/" + next.id}
+          className="flex items-center gap-6 border-t border-neutral-300 pt-8"
+        >
+          <Cover
+            plan={next}
+            className="aspect-square w-20 shrink-0 rounded-lg md:aspect-video md:w-40"
+          />
+          <div>
+            <span className={label}>Next plan</span>
+            <p className="mt-2 text-xl font-bold md:text-3xl">{next.name} ↗</p>
+          </div>
+        </Link>
+      )}
     </div>
   );
 }
