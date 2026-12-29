@@ -3,6 +3,8 @@ import { operationsRequest } from "@/services/operations";
 import type { Update } from "@/types/operations";
 import { revalidatePath } from "next/cache";
 const issues: Record<string, string> = {
+  too_many_assigned:
+    "Remove extra assigned ushers before approving a smaller team.",
   same_time: "Choose a different date or time.",
   booking_changed: "This booking changed. Refresh before trying again.",
   shift_conflict:

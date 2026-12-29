@@ -11,6 +11,7 @@ const message = z.strictObject({
     .string()
     .max(200)
     .regex(/^[^\r\n]+$/),
+  html: z.string().min(1).max(64000).optional(),
   text: z.string().min(1).max(16000),
   messageId: z
     .string()

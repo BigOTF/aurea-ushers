@@ -57,16 +57,7 @@ export function Workspace({
     return () => clearTimeout(timeout);
   }, [notice]);
   useEffect(() => {
-    if (
-      tab !== "Inbox" ||
-      !data.items.some(
-        (e) =>
-          e.status === "quoted" ||
-          e.delivery === "Queued" ||
-          e.delivery === "Retrying",
-      )
-    )
-      return;
+    if (tab !== "Inbox") return;
     const timer = setInterval(() => {
       if (!document.hidden && !pending) router.refresh();
     }, 30000);
@@ -97,7 +88,9 @@ export function Workspace({
               add: "Usher added",
               assign: "Usher assigned",
               remove: "Assignment removed",
-              quote: "Quote saved · email queued",
+              quote: "Quote queued for delivery",
+              approveChange: "Booking updated",
+              rejectChange: "Change declined",
               resend: "Quote email queued again",
               hold: "Hold placed",
               review: "Message reviewed",
@@ -121,11 +114,21 @@ export function Workspace({
       : e.status === "held" && !active(e, now)
         ? "expired"
         : e.status;
+  const badge = (e: Enquiry) =>
+    e.change
+      ? "Change requested"
+      : e.reply === "countered" && e.status === "requested"
+        ? "Counteroffer"
+        : e.reply === "accepted" && status(e) === "held"
+          ? "Accepted · held"
+          : status(e);
   const filtered = data.items
     .filter((e) =>
       tab === "Calendar"
         ? onDate(e, day)
         : filter === "All" ||
+          (filter === "Changes" && !!e.change) ||
+          (filter === "Counteroffers" && badge(e) === "Counteroffer") ||
           (filter === "Messages"
             ? e.kind === "contacts"
             : filter.toLowerCase() === status(e)),
@@ -362,6 +365,8 @@ export function Workspace({
                         {[
                           "All",
                           "Requested",
+                          "Counteroffers",
+                          "Changes",
                           "Quoted",
                           "Declined",
                           "Held",
@@ -418,11 +423,7 @@ export function Workspace({
                           {e.payload.name}
                         </strong>
                         <span className="rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs font-bold capitalize">
-                          {e.reply === "countered" && e.status === "requested"
-                            ? "Counteroffer"
-                            : e.reply === "accepted" && status(e) === "held"
-                              ? "Accepted · held"
-                              : status(e)}
+                          {badge(e)}
                         </span>
                       </span>
                       <span className="mt-2 flex flex-wrap items-center gap-1 text-sm text-neutral-600">
@@ -463,7 +464,7 @@ export function Workspace({
                           {displayReference(selected.reference)}
                         </span>
                         <span className="rounded-md bg-black px-3 py-1.5 font-semibold text-white capitalize">
-                          {status(selected)}
+                          {badge(selected)}
                         </span>
                       </div>
                       <Details

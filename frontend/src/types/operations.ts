@@ -13,6 +13,7 @@ export type Enquiry = {
   deadline: string | null;
   kobo: string | null;
   note: string | null;
+  change?: { date: string; time: string; guests: number; ushers: number };
   reply?: string;
   counter?: string;
   clientNote?: string;
@@ -29,6 +30,7 @@ export type Overview = {
 };
 export type Update =
   | ({ reference: string; status: string; revision: number } & (
+      | { action: "approveChange" | "rejectChange" }
       | { action: "cancel"; reason: string }
       | { action: "reschedule"; date: string; time: string }
     ))

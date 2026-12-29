@@ -49,7 +49,7 @@ export function Details({
   const [accepted, setAccepted] = useState(false);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
-  const [review, setReview] = useState(false);
+
   const p = e.payload,
     reference = e.reference;
   const kobo = Math.round(Number(amount) * 100);
@@ -92,11 +92,50 @@ export function Details({
             {p.dress && <p>Dress code · {p.dress}</p>}
             {p.notes && <p className="whitespace-pre-wrap">{p.notes}</p>}
           </div>
+          {e.change && (
+            <section className="space-y-4 rounded-xl border-2 border-black p-5">
+              <h3 className="text-xl font-bold">Requested changes</h3>
+              <p>
+                {e.change.date} · {e.change.time} WAT
+                <br />
+                {e.change.guests} guests · {e.change.ushers} ushers
+              </p>
+              <p className="text-sm">
+                Approval updates the event and keeps the current price.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Button
+                  onClick={() =>
+                    run({
+                      reference,
+                      revision: e.revision,
+                      status: e.status,
+                      action: "approveChange",
+                    })
+                  }
+                >
+                  Approve changes
+                </Button>
+                <button
+                  onClick={() =>
+                    run({
+                      reference,
+                      revision: e.revision,
+                      status: e.status,
+                      action: "rejectChange",
+                    })
+                  }
+                >
+                  Decline changes
+                </button>
+              </div>
+            </section>
+          )}
           {e.reply && (
             <aside className="space-y-2 rounded-xl bg-black p-5 text-white">
               <h3 className="text-lg font-bold">
                 {e.reply === "countered"
-                  ? "Counteroffer · " + money(e.counter!)
+                  ? "Client’s offer · " + money(e.counter!)
                   : e.reply === "accepted"
                     ? "Quote accepted"
                     : "Quote declined"}
@@ -116,7 +155,7 @@ export function Details({
               <span>
                 {e.kobo ? "Quote" : "Reference"} email · {e.delivery}
               </span>
-              {upcoming && e.status === "quoted" && (
+              {!e.change && upcoming && e.status === "quoted" && (
                 <button
                   type="button"
                   className="font-bold underline underline-offset-4"
@@ -129,47 +168,42 @@ export function Details({
           )}
           {e.kobo && (
             <section>
+              <p className="text-sm font-semibold text-neutral-600">
+                {e.reply === "countered" ? "Your previous quote" : "Your quote"}
+              </p>
               <h3 className="text-2xl font-bold">{money(e.kobo)}</h3>
               <p className="whitespace-pre-wrap">{e.note}</p>
             </section>
           )}
           {e.status === "cancelled" && <p>Cancelled · {e.reason}</p>}
-          {upcoming &&
+          {!e.change &&
+            upcoming &&
             ["requested", "quoted", "held", "confirmed"].includes(e.status) && (
               <Changes key={e.revision} item={e} run={run} />
             )}
           {!upcoming && e.status !== "cancelled" && (
             <p>This shift has started or ended.</p>
           )}
-          {upcoming && e.status === "requested" && (
-            <form
-              className="space-y-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!review) {
-                  setReview(true);
-                  return;
-                }
-                run({ action: "quote", reference, kobo, note });
-              }}
-            >
-              {review ? (
-                <>
-                  <h3 className="text-2xl font-bold">{money(String(kobo))}</h3>
-                  <p className="whitespace-pre-wrap">{note}</p>
-                  <p className="text-sm">
-                    Saving queues an email with the event details, total and
-                    note. It does not reserve staff.
-                  </p>
-                  <button
-                    type="button"
-                    className="mr-6 underline"
-                    onClick={() => setReview(false)}
-                  >
-                    Edit
-                  </button>
-                </>
-              ) : (
+          {!e.change &&
+          upcoming &&
+          e.status === "requested" &&
+          e.kobo &&
+          !e.reply ? (
+            <p role="alert">
+              The API did not return the client response. Update the backend
+              before sending another quote.
+            </p>
+          ) : (
+            !e.change &&
+            upcoming &&
+            e.status === "requested" && (
+              <form
+                className="space-y-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  run({ action: "quote", reference, kobo, note });
+                }}
+              >
                 <>
                   <label className="block text-sm font-bold">
                     {e.reply === "countered"
@@ -197,11 +231,15 @@ export function Details({
                     />
                   </label>
                 </>
-              )}
-              <Button>{review ? "Save quote" : "Review quote"}</Button>
-            </form>
+                <Button>
+                  {e.reply === "countered"
+                    ? "Send revised quote"
+                    : "Send quote"}
+                </Button>
+              </form>
+            )
           )}
-          {upcoming && e.status === "quoted" && (
+          {!e.change && upcoming && e.status === "quoted" && (
             <section className="space-y-4">
               <motion.button
                 type="button"
@@ -299,7 +337,7 @@ export function Details({
                   </div>
                 );
               })}
-              {upcoming && (
+              {!e.change && upcoming && (
                 <div className="mt-4">
                   <AddUsher key={data.roster.length} run={run} />
                 </div>
@@ -308,9 +346,6 @@ export function Details({
           )}
         </>
       )}
-      <p className="border-t border-neutral-200 pt-4 text-xs text-neutral-600">
-        Reference · {reference}
-      </p>
     </div>
   );
 }

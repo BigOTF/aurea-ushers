@@ -182,6 +182,7 @@ const columns: [string, string[][]][] = [
     "Get in touch",
     [
       ["/book", "Book staff"],
+      ["/quote", "Manage booking"],
       ["/contact", "Contact us"],
       ["/faq", "FAQ"],
     ],

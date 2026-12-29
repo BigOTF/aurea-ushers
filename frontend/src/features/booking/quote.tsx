@@ -5,8 +5,12 @@ import { Button } from "@/components/ui/button";
 import { money, displayTime } from "@/utils/shifts";
 import { serviceById } from "@/data/services";
 import { fieldStyle } from "@/styles/forms";
+import { TimePicker } from "@/components/ui/time-picker";
+import { Calendar } from "@/components/ui/calendar";
+import { dayOf } from "@/utils/shifts";
 import Link from "next/link";
 type Offer = {
+  change?: { guests: number; ushers: number; time: string; date: string };
   reference: string;
   start: string;
   end: string;
@@ -63,6 +67,7 @@ export function Quote() {
   const [busy, wait] = useState(false);
   useEffect(() => {
     let live = true;
+    if (!window.location.hash) return;
     request("view")
       .then((data) => {
         if (live) set(data);
@@ -75,10 +80,21 @@ export function Quote() {
     };
   }, []);
   const e = offer?.event;
+  const [lookup, show] = useState(false);
+  useEffect(() => {
+    const load = () => {
+      show(!location.hash);
+    };
+    load();
+    const reload = () => location.reload();
+    window.addEventListener("hashchange", reload);
+    return () => window.removeEventListener("hashchange", reload);
+  }, []);
+  if (lookup) return <Lookup />;
   return (
     <div className="mx-auto max-w-3xl space-y-7 px-5 py-14">
       <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
-        Your staffing quote
+        {offer && !offer.kobo ? "Your booking request" : "Your staffing quote"}
       </h1>
       {offer && e ? (
         <>
@@ -88,7 +104,7 @@ export function Quote() {
               <span>Ref. {offer.reference}</span>
             </div>
             <p className="mt-6 text-4xl font-bold tracking-tight wrap-anywhere sm:text-6xl">
-              {money(offer.kobo)}
+              {offer.kobo ? money(offer.kobo) : "Awaiting quote"}
             </p>
             {offer.note && (
               <p className="mt-6 border-t border-white/25 pt-5 leading-7 whitespace-pre-wrap wrap-anywhere">
@@ -117,7 +133,18 @@ export function Quote() {
               ) : null,
             )}
           </dl>
-          {offer.status === "quoted" ? (
+          {offer.change ? (
+            <aside className="rounded-2xl bg-neutral-100 p-6">
+              <h2 className="text-xl font-bold">Changes awaiting review</h2>
+              <p className="mt-3">
+                {offer.change.date} · {offer.change.time} WAT ·{" "}
+                {offer.change.guests} guests · {offer.change.ushers} ushers
+              </p>
+              <p className="mt-2">
+                Your current details stay in place until we approve the changes.
+              </p>
+            </aside>
+          ) : offer.status === "quoted" ? (
             <>
               <p>
                 Accepting places a temporary hold if staff are still available.
@@ -227,23 +254,32 @@ export function Quote() {
               role="status"
               className="rounded-xl bg-neutral-100 p-6 font-semibold"
             >
-              {offer.status === "cancelled"
-                ? "Booking cancelled"
-                : offer.status === "confirmed"
-                  ? "Booking confirmed"
-                  : offer.reply === "countered"
-                    ? "Your offer of " +
-                      money(offer.counter) +
-                      " is with our team."
-                    : offer.reply === "declined"
-                      ? "You declined this quote."
-                      : offer.deadline && Date.parse(offer.deadline) > now
-                        ? "Quote accepted. Staff held until " +
-                          displayTime(offer.deadline) +
-                          " WAT."
-                        : "This quote is closed."}
+              {offer.status === "requested" && !offer.reply
+                ? "We’ll email your quote after review."
+                : offer.status === "cancelled"
+                  ? "Booking cancelled"
+                  : offer.status === "confirmed"
+                    ? "Booking confirmed"
+                    : offer.reply === "countered"
+                      ? "Your offer of " +
+                        money(offer.counter) +
+                        " is with our team."
+                      : offer.reply === "declined"
+                        ? "You declined this quote."
+                        : offer.deadline && Date.parse(offer.deadline) > now
+                          ? "Quote accepted. Staff held until " +
+                            displayTime(offer.deadline) +
+                            " WAT."
+                          : "This quote is closed."}
             </p>
           )}
+          {!offer.change &&
+            !choice &&
+            (["requested", "quoted", "confirmed"].includes(offer.status) ||
+              (offer.status === "held" &&
+                Date.parse(offer.deadline) > now)) && (
+              <ChangeForm offer={offer} update={set} />
+            )}
         </>
       ) : (
         !error && <p role="status">Opening your quote…</p>
@@ -253,7 +289,10 @@ export function Quote() {
           {error}{" "}
           <button className="underline" onClick={() => location.reload()}>
             Reload
-          </button>
+          </button>{" "}
+          <a className="underline" href="/quote">
+            Get a new link
+          </a>
         </p>
       )}
       <Link
@@ -263,5 +302,159 @@ export function Quote() {
         Contact the team
       </Link>
     </div>
+  );
+}
+
+function Lookup() {
+  const [state, set] = useState("");
+  return (
+    <div className="mx-auto max-w-xl px-6 py-24">
+      <h1 className="text-5xl font-extrabold tracking-tight">Manage booking</h1>
+      <p className="my-6 text-neutral-600">
+        Enter your reference to get a private link at the email address you
+        booked with.
+      </p>
+      <form
+        className="space-y-5"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const reference = new FormData(e.currentTarget).get("reference");
+          set("Sending…");
+          try {
+            const r = await fetch("/api/v1/quotes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "access", reference }),
+            });
+            set(
+              r.ok
+                ? "If this reference matches an upcoming booking, check your email for a private link."
+                : r.status === 422
+                  ? "Check the 12 letters and numbers in your reference."
+                  : "Please try again later.",
+            );
+          } catch {
+            set("Couldn’t connect. Please try again.");
+          }
+        }}
+      >
+        <label className="block font-bold">
+          Booking reference
+          <input
+            name="reference"
+            placeholder="AB12-CD34-EF56"
+            required
+            maxLength={36}
+            className={fieldStyle}
+          />
+        </label>
+        <Button disabled={state === "Sending…"}>Email my link</Button>
+        <p role="status">{state}</p>
+      </form>
+    </div>
+  );
+}
+function ChangeForm({
+  offer,
+  update,
+}: {
+  offer: Offer;
+  update: (value: Offer) => void;
+}) {
+  const [open, toggle] = useState(false);
+  const [date, setDate] = useState(dayOf(offer.start));
+  const [time, setTime] = useState(
+    new Date(offer.start).toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Africa/Lagos",
+    }),
+  );
+  const [busy, wait] = useState(false);
+  const [error, report] = useState("");
+  if (!open)
+    return (
+      <button
+        className="font-bold underline underline-offset-4"
+        onClick={() => toggle(true)}
+      >
+        Request changes
+      </button>
+    );
+  return (
+    <motion.form
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55 }}
+      className="space-y-6 rounded-2xl border p-5"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const change = {
+          date,
+          time,
+          guests: Number(data.get("guests")),
+          ushers: Number(data.get("ushers")),
+        };
+        wait(true);
+        report("");
+        try {
+          await request("change", change);
+          update({ ...offer, change });
+        } catch {
+          report(
+            "Check that you changed at least one detail, selected a future time and requested an available team size. Reload if the booking has changed.",
+          );
+        } finally {
+          wait(false);
+        }
+      }}
+    >
+      <h2 className="text-2xl font-bold">Request changes</h2>
+      <p>
+        Choose your new date, time or headcount. We’ll review availability
+        before changing your booking.
+      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="font-bold">{date}</p>
+          <Calendar value={date} onChange={setDate} />
+        </div>
+        <TimePicker value={time} onChange={setTime} invalid={false} />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <label>
+          Guests
+          <input
+            type="number"
+            required
+            min="1"
+            max="100000"
+            defaultValue={offer.event.guests}
+            name="guests"
+            className={fieldStyle}
+          />
+        </label>
+        <label>
+          Ushers
+          <input
+            type="number"
+            required
+            min="1"
+            max="10000"
+            name="ushers"
+            defaultValue={offer.event.ushers}
+            className={fieldStyle}
+          />
+        </label>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="flex flex-wrap gap-4">
+        <Button disabled={busy}>Send changes</Button>
+        <button disabled={busy} type="button" onClick={() => toggle(false)}>
+          Cancel
+        </button>
+      </div>
+    </motion.form>
   );
 }
