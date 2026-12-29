@@ -1,3 +1,4 @@
+import { brand } from "../utils/mail-logo.js";
 import { emailHtml } from "./email.js";
 import nodemailer from "nodemailer";
 import type { SendMailOptions } from "nodemailer";
@@ -22,11 +23,12 @@ type Job = {
   };
   start?: Date;
   attempts: number;
+  counter?: string;
   token?: string;
   kobo?: string;
   note?: string;
   deadline?: Date;
-  snapshot?: { to?: string };
+  snapshot?: { to?: string; amount?: number };
 };
 export async function dispatch(
   db: DB,
@@ -42,7 +44,7 @@ AND (prior.action LIKE 'owner%')=(j.action LIKE 'owner%') AND prior.delivered_at
 ORDER BY j.next_attempt,j.id LIMIT 1 FOR UPDATE SKIP LOCKED)
 UPDATE outbox o SET attempts=o.attempts+1,next_attempt=now()+interval '1 minute'
 FROM claim,submissions s LEFT JOIN bookings b ON b.reference=s.reference WHERE o.id=claim.id AND s.reference=o.reference
-RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload||jsonb_build_object('guests',coalesce(b.current_guests,(s.payload->>'guests')::int),'ushers',b.ushers) END AS payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.quote_token AS token,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
+RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload||jsonb_build_object('guests',coalesce(b.current_guests,(s.payload->>'guests')::int),'ushers',b.ushers) END AS payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.counter_kobo AS counter,b.quote_token AS token,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
   const job = result.rows[0];
   if (!job) return false;
   if (
@@ -108,32 +110,56 @@ export function mailer(
   return async (job: Job) => {
     const quoted = job.action === "quoted" || job.action.startsWith("quoted:");
     const changeAlert = job.action.startsWith("owner-change:");
-    const owner = job.action === "owner" || changeAlert;
+    const counterAlert = job.action.startsWith("owner-counter:");
+    const owner = job.action.startsWith("owner");
+    const declined = job.action.startsWith("offer-declined:");
+    const held = job.action === "held";
+    const cost = (v: number | string) =>
+      new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+      }).format(Number(v) / 100);
+    const price =
+      counterAlert && job.snapshot?.amount
+        ? cost(job.snapshot.amount)
+        : (held || quoted) && job.kobo
+          ? cost(job.kobo)
+          : undefined;
     const approved = job.action.startsWith("change_approved:");
     const rejected = job.action.startsWith("change_declined:");
     const access = job.action.startsWith("access:");
     const recipient = owner ? config.OWNER_EMAIL : job.recipient;
     if (!recipient) throw Error("Missing mail recipient");
     const code = displayReference(job.reference);
-    const title = changeAlert
-      ? "Booking change requested"
-      : approved
-        ? "Booking change approved"
-        : rejected
-          ? "Booking change declined"
-          : access
-            ? "Your private booking link"
-            : owner
-              ? job.kind === "bookings"
-                ? "New quote request"
-                : job.kind === "applications"
-                  ? "New usher application"
-                  : "New contact message"
-              : quoted
-                ? "Your staffing quote"
-                : job.action === "requested"
-                  ? "Staffing request received"
-                  : "Request update";
+    const title = counterAlert
+      ? "New counteroffer"
+      : declined
+        ? "Counteroffer declined"
+        : held && job.counter
+          ? "Your offer was accepted"
+          : held
+            ? "Your staffing hold"
+            : quoted && job.counter
+              ? "Our original quote"
+              : changeAlert
+                ? "Booking change requested"
+                : approved
+                  ? "Booking change approved"
+                  : rejected
+                    ? "Booking change declined"
+                    : access
+                      ? "Your private booking link"
+                      : owner
+                        ? job.kind === "bookings"
+                          ? "New quote request"
+                          : job.kind === "applications"
+                            ? "New usher application"
+                            : "New contact message"
+                        : quoted
+                          ? "Your staffing quote"
+                          : job.action === "requested"
+                            ? "Staffing request received"
+                            : "Request update";
     const p = job.payload;
     const services: Record<string, string> = {
       conference: "Corporate events",
@@ -149,6 +175,8 @@ export function mailer(
             "Start: " +
               new Date(job.start).toLocaleString("en-GB", {
                 timeZone: "Africa/Lagos",
+                dateStyle: "medium",
+                timeStyle: "short",
               }) +
               " WAT",
             "Duration: " + p.hours + " hours",
@@ -160,50 +188,62 @@ export function mailer(
             .filter(Boolean)
             .join("\n")
         : "";
-    const text = approved
-      ? "Your updated event details are below. Your agreed price is unchanged."
-      : rejected
-        ? "Your requested changes could not be approved. Your original event details still apply."
-        : access
-          ? "Use the private link below to review your booking or request changes."
-          : owner
-            ? [
-                title,
-                p?.name,
-                config.STAFF_URL
-                  ? config.STAFF_URL +
-                    (job.kind === "applications" ? "?view=recruitment" : "")
-                  : "Open the staff dashboard to review.",
-              ]
-                .filter(Boolean)
-                .join("\n")
-            : job.action.startsWith("cancelled:")
-              ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
-              : job.action.startsWith("rescheduled:")
-                ? "Your event has been moved to " +
-                  new Date(job.snapshot!.to!).toLocaleString("en-GB", {
-                    timeZone: "Africa/Lagos",
-                  }) +
-                  " Lagos time."
-                : quoted
-                  ? "Staffing total: " +
-                    new Intl.NumberFormat("en-NG", {
-                      style: "currency",
-                      currency: "NGN",
-                    }).format(Number(job.kobo) / 100) +
-                    (job.note ? "\n\nQuote details\n" + job.note : "") +
-                    "\n\nOpen your private quote to accept, decline or propose a different total. Your date is not yet reserved."
-                  : job.action === "held"
-                    ? "Your temporary hold ends at " +
-                      new Date(job.deadline!).toLocaleString("en-GB", {
+    const text = counterAlert
+      ? "The client proposed " +
+        price +
+        ". Review their message in the staff inbox."
+      : declined
+        ? "We can’t accept your proposed total. This request is closed.\n\n" +
+          job.note
+        : approved
+          ? "Your updated event details are below. Your agreed price is unchanged."
+          : rejected
+            ? "Your requested changes could not be approved. Your original event details still apply."
+            : access
+              ? "Use the private link below to review your booking or request changes."
+              : owner
+                ? [
+                    title,
+                    p?.name,
+                    config.STAFF_URL
+                      ? config.STAFF_URL +
+                        (job.kind === "applications" ? "?view=recruitment" : "")
+                      : "Open the staff dashboard to review.",
+                  ]
+                    .filter(Boolean)
+                    .join("\n")
+                : job.action.startsWith("cancelled:")
+                  ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
+                  : job.action.startsWith("rescheduled:")
+                    ? "Your event has been moved to " +
+                      new Date(job.snapshot!.to!).toLocaleString("en-GB", {
                         timeZone: "Africa/Lagos",
                       }) +
                       " Lagos time."
-                    : job.kind === "bookings"
-                      ? "We received your staffing request for review. No staff are reserved yet."
-                      : job.kind === "contacts"
-                        ? "We received your message."
-                        : "We received your application.";
+                    : quoted
+                      ? "Staffing total: " +
+                        new Intl.NumberFormat("en-NG", {
+                          style: "currency",
+                          currency: "NGN",
+                        }).format(Number(job.kobo) / 100) +
+                        (job.note ? "\n\nQuote details\n" + job.note : "") +
+                        (job.counter
+                          ? "\n\nPlease accept or decline the original total. Your date is not yet reserved."
+                          : "\n\nOpen your private quote to accept, decline or propose a different total. Your date is not yet reserved.")
+                      : job.action === "held"
+                        ? (job.counter
+                            ? "We accepted your offer of " + price + ". "
+                            : "") +
+                          "Your temporary hold ends at " +
+                          new Date(job.deadline!).toLocaleString("en-GB", {
+                            timeZone: "Africa/Lagos",
+                          }) +
+                          " Lagos time."
+                        : job.kind === "bookings"
+                          ? "We received your staffing request for review. No staff are reserved yet."
+                          : job.kind === "contacts"
+                            ? "We received your message."
+                            : "We received your application.";
     const url =
       !owner &&
       job.token &&
@@ -214,7 +254,21 @@ export function mailer(
     if ((quoted || access) && !url) throw new UnconfiguredRelay();
     const link = url ? "Private booking link (do not forward):\n" + url : "";
     await transport.sendMail({
-      html: emailHtml({ title, code, text, details, url, quoted }),
+      html: emailHtml({
+        title,
+        code,
+        text: quoted
+          ? text.slice(text.indexOf("\n\n") + 2)
+          : owner && !counterAlert
+            ? (p?.name || "A new enquiry") +
+              " · Open your staff inbox to review."
+            : text,
+        details,
+        url: owner ? config.STAFF_URL || "" : url,
+        quoted,
+        price,
+        owner,
+      }),
       messageId:
         "<aurea." + job.reference + "." + job.id + "@aurea-ushers.vercel.app>",
       to: [recipient],
@@ -246,6 +300,13 @@ export function configuredMailer(config: Settings) {
     sendMail: (message) =>
       transport.sendMail({
         ...message,
+        attachments: [
+          {
+            filename: "aurea.png",
+            cid: "brand@aurea",
+            content: Buffer.from(brand, "base64"),
+          },
+        ],
         from: { name: "Auréa Ushers", address: user },
       }),
   });

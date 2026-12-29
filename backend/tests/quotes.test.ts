@@ -49,7 +49,8 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         mailer(config, {
           sendMail: async (mail) => {
             text = String(mail.text);
-            assert.match(String(mail.html), /Review and respond/);
+            if (String(mail.subject).includes("staffing quote"))
+              assert.match(String(mail.html), /Review and respond/);
           },
         }),
       )
@@ -102,4 +103,46 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
   const second = await offer(await create());
   await post(second, "decline").expect(200);
   assert.equal((await overview(db, config)).items[0]?.status, "declined");
+  for (const decision of ["accept", "original", "decline"] as const) {
+    const reference = await create();
+    const key = await offer(reference);
+    await post(key, "counter", { kobo: 400000, note: "Budget" }).expect(200);
+    const op = {
+      action: "decide" as const,
+      reference,
+      decision,
+      reason: "Staffing and travel costs",
+      version: 1,
+    };
+    await operate(db, config, op, "staff");
+    await assert.rejects(operate(db, config, op, "staff"));
+    const result = (await overview(db, config)).items.find(
+      (e) => e.reference === reference,
+    )!;
+    assert.equal(
+      result.status,
+      decision === "accept"
+        ? "held"
+        : decision === "original"
+          ? "quoted"
+          : "declined",
+    );
+    assert.equal(result.kobo, decision === "accept" ? "400000" : "500000");
+    if (decision === "original") {
+      const { rows } = await db.execute<{ quote_token: string }>(
+        sql`select quote_token from bookings where reference=${reference}`,
+      );
+      await post(rows[0]!.quote_token, "counter", {
+        kobo: 300000,
+        note: "Again",
+      }).expect(409);
+      await post(rows[0]!.quote_token, "accept", { kobo: 500000 }).expect(200);
+      assert.equal(
+        (await overview(db, config)).items.find(
+          (e) => e.reference === reference,
+        )?.counter,
+        null,
+      );
+    }
+  }
 });

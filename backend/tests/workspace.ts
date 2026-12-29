@@ -122,9 +122,17 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await button("Requested").click();
       await page.getByLabel("Quote amount").fill("150000.50");
       await button("Send quote").click();
-      await page.getByRole("checkbox").click();
+      await expect(page.getByRole("checkbox")).toBeVisible();
       await expect(button("All")).toHaveAttribute("aria-pressed", "true");
-      await button("Place hold").click();
+      await db.execute(
+        sql`UPDATE bookings SET status='requested',client_reply='countered',counter_kobo=13000000,client_note='Budget',replied_at=now(),revision=revision+1 WHERE status='quoted'`,
+      );
+      await expect(button("View in inbox")).toBeVisible({ timeout: 35000 });
+      await button("View in inbox").click();
+      await expect(button("Keep original price")).toBeVisible();
+      await expect(button("Decline offer")).toBeVisible();
+      await button("Accept offer").click();
+      await button("Accept and place hold").click();
       await page.getByLabel("Usher’s full name").fill("Example Staff");
       await button("Add usher").click();
       await button("Assign Example Staff").click();

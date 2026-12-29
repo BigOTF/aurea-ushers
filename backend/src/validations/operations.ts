@@ -11,6 +11,13 @@ const change = {
 };
 export const operation = z.discriminatedUnion("action", [
   z.strictObject({
+    action: z.literal("decide"),
+    reference,
+    version: z.number().int().nonnegative(),
+    decision: z.enum(["accept", "decline", "original"]),
+    reason: text.max(1000),
+  }),
+  z.strictObject({
     ...change,
     action: z.enum(["approveChange", "rejectChange"]),
   }),

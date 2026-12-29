@@ -39,10 +39,24 @@ export async function placeHold(
   db: DB,
   settings: Settings,
   reference: string,
-  acceptance?: { actor: string; kobo: number; token?: string },
+  acceptance?: {
+    actor: string;
+    kobo: number;
+    token?: string;
+    counterVersion?: number;
+  },
 ) {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(731081)`);
+    if (acceptance?.counterVersion !== undefined) {
+      const saved = await tx.execute(
+        sql`UPDATE bookings SET quote_kobo=counter_kobo,quote_note='We accepted your proposed price.',revision=revision+1,status='quoted' WHERE reference=${reference} AND status='requested' AND client_reply='countered' AND revision=${acceptance.counterVersion} AND change_request IS NULL AND counter_kobo=${acceptance.kobo}`,
+      );
+      if (!saved.rowCount) throw new ApiError(409, "booking_changed");
+      await tx.execute(
+        sql`INSERT INTO history(reference,action,actor) VALUES(${reference},'counteroffer accepted',${acceptance.actor})`,
+      );
+    }
     const { rows } = await tx.execute<{
       start: string;
       end: string;
@@ -54,7 +68,7 @@ export async function placeHold(
     if (!(await available(tx, settings, rows[0])))
       throw new ApiError(409, "capacity_unavailable");
     await tx.execute(
-      sql`UPDATE bookings SET status='held',client_reply='accepted',replied_at=now(),accepted_at=clock_timestamp(),hold_until=least(starts_at,clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS})) WHERE reference=${reference}`,
+      sql`UPDATE bookings SET status='held',counter_kobo=CASE WHEN ${acceptance?.counterVersion !== undefined}::boolean THEN counter_kobo ELSE NULL END,client_note=NULL,client_reply='accepted',replied_at=now(),accepted_at=clock_timestamp(),hold_until=least(starts_at,clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS})) WHERE reference=${reference}`,
     );
     await tx.execute(
       sql`UPDATE outbox SET superseded_at=now() WHERE reference=${reference} AND (action IN ('requested','quoted') OR action LIKE 'quoted:%') AND delivered_at IS NULL AND superseded_at IS NULL`,

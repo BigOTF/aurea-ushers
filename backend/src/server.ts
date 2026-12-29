@@ -16,6 +16,18 @@ const server = createApp(
       if (req.method === "POST")
         res.once("finish", () => {
           void drain();
+          // A local API can share Neon with Render. Only the hosted worker knows the admin inbox.
+          if (
+            config.NODE_ENV === "development" &&
+            config.MAIL_WORKER_ORIGIN &&
+            !config.OWNER_EMAIL &&
+            res.statusCode < 300
+          ) {
+            void fetch(new URL("/health", config.MAIL_WORKER_ORIGIN), {
+              signal: AbortSignal.timeout(60000),
+              redirect: "error",
+            }).catch(() => console.warn("Hosted mail worker unavailable"));
+          }
         });
       next();
     })

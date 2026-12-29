@@ -12,6 +12,8 @@ export function emailHtml({
   details,
   url,
   quoted,
+  price,
+  owner,
 }: {
   title: string;
   code: string;
@@ -19,6 +21,8 @@ export function emailHtml({
   details: string;
   url: string;
   quoted: boolean;
+  price?: string | undefined;
+  owner: boolean;
 }) {
   const href = escape(url);
   const rows = details
@@ -37,11 +41,11 @@ export function emailHtml({
     .join("");
   return `<!doctype html><html lang="en"><body style="margin:0;background:#f4f4f4;font-family:Arial,sans-serif;color:#161616">
  <div style="max-width:560px;margin:24px auto;background:white;border-radius:20px;overflow:hidden">
- <div style="background:#101010;color:#fff;padding:28px"><img src="https://aurea-ushers.vercel.app/mail-logo.png" alt="" width="36" height="36" style="vertical-align:middle"> <strong style="font-size:22px;vertical-align:middle">Auréa Ushers</strong>
- <h1 style="margin:28px 0 12px;font-size:30px;letter-spacing:-1px">${escape(title)}</h1>
+ <div style="background:#101010;color:#fff;padding:28px"><img style="vertical-align:middle" src="cid:brand@aurea" alt="" width="36" height="36"> <strong style="font-size:22px;vertical-align:middle">Auréa Ushers</strong>
+ <h1 style="margin:20px 0 10px;font-size:26px;letter-spacing:-1px">${escape(title)}</h1>
  <span style="color:#ddd;font-size:14px">Reference &nbsp; ${escape(code)}</span></div>
- <div style="padding:28px;line-height:1.6;overflow-wrap:anywhere">${escape(text)}
+ <div style="padding:28px;line-height:1.6;overflow-wrap:anywhere">${price ? `<div style="font-size:13px;color:#666">${owner ? "Proposed total" : "Staffing total"}</div><div style="font-size:36px;font-weight:bold;letter-spacing:-1.5px;margin-bottom:16px">${escape(price)}</div>` : ""}${escape(text)}
  ${rows ? '<table width="100%" style="margin:18px 0;font-size:14px;border-collapse:collapse">' + rows + "</table>" : ""}
- ${href ? '<p style="margin:30px 0"><a style="display:inline-block;background:#111;border-radius:10px;color:white;font-weight:bold;text-decoration:none;padding:14px 22px" href="' + href + '">' + (quoted ? "Review and respond" : "Manage booking") + ' &rarr;</a></p><div style="font-size:13px;color:#555">Keep this link private. If the button doesn’t work, copy this address into your browser.<br><a style="color:#222;word-break:break-all" href="' + href + '">' + href + "</a></div>" : ""}
+ ${href ? '<p style="margin:24px 0"><a style="display:inline-block;background:#111;border-radius:10px;color:white;font-weight:bold;text-decoration:none;padding:14px 22px" href="' + href + '">' + (owner ? "Open staff inbox" : quoted ? "Review and respond" : "Manage or reschedule") + ' &rarr;</a></p><div style="font-size:13px;color:#555">If the button doesn’t work, copy this private link into your browser.<br><a style="color:#222;word-break:break-all" href="' + href + '">' + href + "</a></div>" : ""}
  </div><div style="border-top:1px solid #eee;padding:20px 28px;color:#555;font-size:13px">Auréa Ushers &nbsp; · &nbsp; Lagos, Nigeria</div></div></body></html>`;
 }

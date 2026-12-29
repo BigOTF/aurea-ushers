@@ -86,7 +86,7 @@ export function quotes(db: DB, config: Settings) {
         await tx.execute(
           sql`INSERT INTO history(reference,action,actor,detail) VALUES(${quote.reference},'change requested','client',${detail}::jsonb)`,
         );
-        if (config.OWNER_EMAIL)
+        if (config.OWNER_EMAIL || config.GMAIL_USER)
           await tx.execute(
             sql`INSERT INTO outbox(reference,action) VALUES(${quote.reference},${"owner-change:" + crypto.randomUUID()})`,
           );
@@ -107,7 +107,7 @@ export function quotes(db: DB, config: Settings) {
       const reply = counter ? "countered" : "declined";
       await db.transaction(async (tx) => {
         const saved = await tx.execute(
-          sql`UPDATE bookings SET client_reply=${reply},replied_at=now(),counter_kobo=${counter ? op.kobo : null},client_note=${counter ? op.note : null},status=${counter ? "requested" : "declined"},reason=${counter ? null : "Declined by client"},revision=revision+1 WHERE quote_token=${op.token} AND status='quoted' AND change_request IS NULL AND starts_at>clock_timestamp()`,
+          sql`UPDATE bookings SET client_reply=${reply},replied_at=now(),counter_kobo=${counter ? op.kobo : null},client_note=${counter ? op.note : null},status=${counter ? "requested" : "declined"},reason=${counter ? null : "Declined by client"},revision=revision+1 WHERE quote_token=${op.token} AND status='quoted' AND (NOT ${counter}::boolean OR counter_kobo IS NULL) AND change_request IS NULL AND starts_at>clock_timestamp()`,
         );
         if (!saved.rowCount) throw new ApiError(409, "quote_closed");
         await tx.execute(
@@ -116,6 +116,10 @@ export function quotes(db: DB, config: Settings) {
         await tx.execute(
           sql`INSERT INTO history(reference,action,actor,detail) VALUES(${quote.reference},${reply},'client',${JSON.stringify({ original: quote.kobo, counter: counter ? op.kobo : null, note: counter ? op.note : null })}::jsonb)`,
         );
+        if (counter && (config.OWNER_EMAIL || config.GMAIL_USER))
+          await tx.execute(
+            sql`INSERT INTO outbox(reference,action,snapshot) VALUES(${quote.reference},${"owner-counter:" + crypto.randomUUID()},${JSON.stringify({ amount: op.kobo })}::jsonb)`,
+          );
       });
     }
     res.json({ ok: true });

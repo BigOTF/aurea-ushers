@@ -11,7 +11,7 @@ export async function overview(db: DB, config: Settings) {
  SELECT s.reference,s.kind,s.created_at AS created,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload || jsonb_build_object('guests',coalesce(b.current_guests,(s.payload->>'guests')::int),'ushers',b.ushers,'date',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','YYYY-MM-DD'),'time',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','HH24:MI')) END AS payload,s.reviewed_at AS reviewed,
  CASE WHEN b.status='held' AND b.hold_until<=now() THEN 'expired' ELSE coalesce(b.status,'received') END AS status,
  b.change_request AS change,b.client_reply AS reply,b.counter_kobo::text AS counter,b.client_note AS "clientNote",b.replied_at AS "repliedAt",
- (SELECT CASE WHEN delivered_at IS NOT NULL THEN 'Sent to Gmail' WHEN attempts>=7 THEN 'Failed' WHEN attempts>0 THEN 'Retrying' ELSE 'Queued' END FROM outbox o WHERE o.reference=s.reference AND o.superseded_at IS NULL AND (action='requested' OR action='quoted' OR action LIKE 'quoted:%') ORDER BY id DESC LIMIT 1) AS delivery,
+ (SELECT CASE WHEN delivered_at IS NOT NULL THEN 'Sent to Gmail' WHEN attempts>=7 THEN 'Failed' WHEN attempts>0 THEN 'Retrying' ELSE 'Queued' END FROM outbox o WHERE o.reference=s.reference AND o.superseded_at IS NULL AND (action='requested' OR action='quoted' OR action LIKE 'quoted:%' OR action LIKE 'offer-declined:%' OR action='held') ORDER BY id DESC LIMIT 1) AS delivery,
  b.revision,b.reason,b.starts_at AS start,b.ends_at AS "end", b.hold_until AS deadline,b.quote_kobo::text AS kobo,b.quote_note AS note,
  ARRAY(SELECT usher_id FROM assignments a WHERE a.reference=s.reference) AS assigned
  FROM submissions s LEFT JOIN bookings b USING(reference)
@@ -33,6 +33,35 @@ export async function operate(
   op: Operation,
   actor: string,
 ) {
+  if (op.action === "decide") {
+    if (op.decision === "accept") {
+      const { rows } = await db.execute<{ amount: string }>(
+        sql`SELECT counter_kobo::text AS amount FROM bookings WHERE reference=${op.reference} AND revision=${op.version}`,
+      );
+      if (!rows[0]?.amount) throw new ApiError(409, "booking_changed");
+      return placeHold(db, config, op.reference, {
+        actor,
+        kobo: Number(rows[0].amount),
+        counterVersion: op.version,
+      });
+    }
+    if (!op.reason.trim()) throw new ApiError(422, "reason_required");
+    const reopen = op.decision === "original";
+    return db.transaction(async (tx) => {
+      const updated = await tx.execute(
+        sql`UPDATE bookings SET status=${reopen ? "quoted" : "declined"},reason=${reopen ? null : op.reason},quote_note=${op.reason},client_reply=NULL,quote_token=gen_random_uuid(),revision=revision+1 WHERE reference=${op.reference} AND status='requested' AND client_reply='countered' AND revision=${op.version} AND change_request IS NULL AND starts_at>now()`,
+      );
+      if (!updated.rowCount) throw new ApiError(409, "booking_changed");
+      const notice =
+        (reopen ? "quoted:" : "offer-declined:") + crypto.randomUUID();
+      await tx.execute(
+        sql`INSERT INTO history(reference,action,actor,detail) VALUES(${op.reference},${reopen ? "original price retained" : "counteroffer declined"},${actor},${JSON.stringify({ notice, reason: op.reason })}::jsonb)`,
+      );
+      await tx.execute(
+        sql`INSERT INTO outbox(reference,action) VALUES(${op.reference},${notice})`,
+      );
+    });
+  }
   if ("revision" in op) return changeBooking(db, config, op, actor);
   if (op.action === "hold")
     return placeHold(db, config, op.reference, { actor, kobo: op.kobo });

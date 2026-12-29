@@ -22,6 +22,7 @@ const config = z
     GMAIL_USER: z.email().or(z.literal("")).optional(),
     GMAIL_APP_PASSWORD: z.string().optional(),
     MAIL_RELAY_SECRET: z.string().min(48).or(z.literal("")).optional(),
+    MAIL_WORKER_ORIGIN: z.url({ protocol: /^https$/ }).optional(),
     OWNER_EMAIL: z.email().or(z.literal("")).optional(),
     STAFF_URL: z
       .url({ protocol: /^https$/ })
