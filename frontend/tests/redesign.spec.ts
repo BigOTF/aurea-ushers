@@ -105,10 +105,17 @@ test("wordmark hover and tall service panel", async ({ page }) => {
     .poll(async () => (await card.boundingBox())!.height)
     .toBeGreaterThanOrEqual(590);
   await page.screenshot({ path: ".next/panel.jpg" });
-  const label = page
-    .locator("footer span")
-    .filter({ hasText: /^Ushers$/ })
-    .last();
-  await label.hover();
-  await expect(label).toHaveCSS("color", "rgb(250, 250, 250)");
+  const letters = page.locator("footer div[aria-hidden] > span > span");
+  await expect(letters).toHaveCount(11);
+  const a = letters.first();
+  const u = letters.nth(1);
+  const idle = await u
+    .locator("span")
+    .evaluate((el) => getComputedStyle(el).color);
+  await a.hover();
+  await expect(a.locator("span")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(u.locator("span")).toHaveCSS("color", idle);
+  await u.hover();
+  await expect(u.locator("span")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(a.locator("span")).toHaveCSS("color", idle);
 });

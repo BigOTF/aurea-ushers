@@ -275,21 +275,39 @@ export function Footer() {
         className="mt-5 -mb-[.12em] flex justify-center gap-[.18em] text-[15.25vw] leading-[.94] font-extrabold tracking-[-.07em] whitespace-nowrap text-white/[.085]"
       >
         {["Auréa", "Ushers"].map((word) => (
-          <motion.span
-            key={word}
-            className="inline-block origin-bottom select-none"
-            whileHover={
-              reduced
-                ? { color: "#fff" }
-                : { color: "#fafafa", y: "-5%", skewX: -7 }
-            }
-            transition={{
-              duration: reduced ? 0 : 0.55,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            {word}
-          </motion.span>
+          <span key={word} className="flex select-none">
+            {Array.from(word, (letter, index) => (
+              <motion.span
+                key={index}
+                initial="rest"
+                whileHover="lit"
+                whileTap="lit"
+                tabIndex={-1}
+              >
+                <motion.span
+                  className="pointer-events-none block origin-bottom"
+                  variants={{
+                    rest: {
+                      color: "rgba(255,255,255,0.085)",
+                      y: "0%",
+                      skewX: 0,
+                    },
+                    lit: {
+                      color: "#fafafa",
+                      y: reduced ? "0%" : "-5%",
+                      skewX: reduced ? 0 : -7,
+                    },
+                  }}
+                  transition={{
+                    duration: reduced ? 0 : 0.55,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  {letter}
+                </motion.span>
+              </motion.span>
+            ))}
+          </span>
         ))}
       </div>
     </footer>
