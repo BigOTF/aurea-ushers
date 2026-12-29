@@ -1,4 +1,5 @@
 "use client";
+import { ContactDetails } from "./contact-details";
 import { displayReference } from "@/utils/reference";
 import { useRef, useState, useTransition } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -141,12 +142,7 @@ export function Management({
                   <p>
                     Applied {displayTime(created)} · {p.location}
                   </p>
-                  <p>
-                    <a className="underline" href={"mailto:" + p.email}>
-                      {p.email}
-                    </a>{" "}
-                    · {p.phone}
-                  </p>
+                  <ContactDetails email={p.email} phone={p.phone} />
                   <p>Availability · {p.availability}</p>
                   <p className="whitespace-pre-wrap">{p.message}</p>
                   <h3 className="font-bold">Internal decision</h3>

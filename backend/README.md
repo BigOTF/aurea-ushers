@@ -64,3 +64,6 @@ Booking changes use the current status and revision. Moving preserves duration, 
 GET /api/v1/staff/activity requires the access permission. It returns the latest 200 workflow events with actor IDs, references, timestamps and queue status. Email status Sent means the provider accepted the request. It does not prove delivery to an inbox. Cancellation and later date changes supersede older pending notices when applicable. A message already in flight cannot be recalled.
 
 Run npm test for the permission matrix and an end-to-end test through Express, temporary PostgreSQL, the outbox and a simulated Resend transport. Run npm run test:workspace after building frontend for the mobile activity log and administration workflows. No test requires hosted accounts or real mail delivery. For a live delivery check, use a separate test branch, verified sender and approved recipients. Check the queue before enabling the worker.
+
+### Delivery
+Set RESEND_API_KEY and MAIL_FROM together for customer emails. Set OWNER_EMAIL for independent new submission alerts and STAFF_URL to the HTTPS dashboard URL. Configure a monitored reply address. Existing queued customer messages may be sent when delivery starts. The activity log shows provider acceptance, retries and failures. Quote notes can contain the fee breakdown. No browser push subscription is required.

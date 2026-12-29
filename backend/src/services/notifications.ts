@@ -8,6 +8,16 @@ type Job = {
   action: string;
   recipient: string;
   kind: string;
+  payload?: {
+    name: string;
+    service?: string;
+    hours?: number;
+    venue?: string;
+    guests?: number;
+    ushers?: number;
+    dress?: string;
+  };
+  start?: Date;
   attempts: number;
   kobo?: string;
   note?: string;
@@ -20,11 +30,11 @@ export async function dispatch(db: DB, send: (job: Job) => Promise<void>) {
 SELECT j.id FROM outbox j WHERE j.delivered_at IS NULL AND j.superseded_at IS NULL
 AND j.next_attempt<=now() AND j.attempts<7 AND NOT EXISTS (
 SELECT 1 FROM outbox prior WHERE prior.reference=j.reference AND prior.id<j.id
-AND prior.delivered_at IS NULL AND prior.superseded_at IS NULL AND prior.attempts<7)
+AND (prior.action='owner')=(j.action='owner') AND prior.delivered_at IS NULL AND prior.superseded_at IS NULL AND prior.attempts<7)
 ORDER BY j.next_attempt,j.id LIMIT 1 FOR UPDATE SKIP LOCKED)
 UPDATE outbox o SET attempts=o.attempts+1,next_attempt=now()+interval '1 minute'
 FROM claim,submissions s LEFT JOIN bookings b ON b.reference=s.reference WHERE o.id=claim.id AND s.reference=o.reference
-RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload->>'email' AS recipient,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
+RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
   const job = result.rows[0];
   if (!job) return false;
   if (
@@ -52,34 +62,86 @@ RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload->>'em
 }
 export function mailer(config: Settings, transport: typeof fetch = fetch) {
   return async (job: Job) => {
-    const text = job.action.startsWith("cancelled:")
-      ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
-      : job.action.startsWith("rescheduled:")
-        ? "Your event has been moved to " +
-          new Date(job.snapshot!.to!).toLocaleString("en-GB", {
-            timeZone: "Africa/Lagos",
-          }) +
-          " Lagos time."
-        : job.action === "quoted"
-          ? "Your staffing quote is " +
-            new Intl.NumberFormat("en-NG", {
-              style: "currency",
-              currency: "NGN",
-            }).format(Number(job.kobo) / 100) +
-            ". " +
-            (job.note || "") +
-            " Contact the agency to accept. Your date is not yet reserved."
-          : job.action === "held"
-            ? "Your temporary hold ends at " +
-              new Date(job.deadline!).toLocaleString("en-GB", {
+    const owner = job.action === "owner";
+    const recipient = owner ? config.OWNER_EMAIL : job.recipient;
+    if (!recipient) throw Error("Missing mail recipient");
+    const code = displayReference(job.reference);
+    const title = owner
+      ? job.kind === "bookings"
+        ? "New quote request"
+        : job.kind === "applications"
+          ? "New usher application"
+          : "New contact message"
+      : job.action === "quoted"
+        ? "Your staffing quote"
+        : "Request update";
+    const p = job.payload;
+    const services: Record<string, string> = {
+      conference: "Corporate events",
+      live: "Live shows",
+      vip: "VIP hospitality",
+      dinner: "Private celebrations",
+      wedding: "Wedding ushering",
+    };
+    const details =
+      job.kind === "bookings" &&
+      p &&
+      job.start &&
+      (owner || job.action === "quoted")
+        ? [
+            "Service: " + services[p.service!],
+            "Start: " +
+              new Date(job.start).toLocaleString("en-GB", {
                 timeZone: "Africa/Lagos",
               }) +
-              " Lagos time."
-            : job.kind === "bookings"
-              ? "We received your staffing request for review. No staff are reserved yet."
-              : job.kind === "contacts"
-                ? "We received your message."
-                : "We received your application.";
+              " WAT",
+            "Duration: " + p.hours + " hours",
+            "Venue: " + p.venue,
+            "Guests: " + p.guests,
+            "Ushers: " + p.ushers,
+            p.dress ? "Dress code: " + p.dress : "",
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : "";
+    const text = owner
+      ? [
+          title,
+          p?.name,
+          config.STAFF_URL
+            ? config.STAFF_URL +
+              (job.kind === "applications" ? "?view=recruitment" : "")
+            : "Open the staff dashboard to review.",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : job.action.startsWith("cancelled:")
+        ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
+        : job.action.startsWith("rescheduled:")
+          ? "Your event has been moved to " +
+            new Date(job.snapshot!.to!).toLocaleString("en-GB", {
+              timeZone: "Africa/Lagos",
+            }) +
+            " Lagos time."
+          : job.action === "quoted"
+            ? "Staffing total: " +
+              new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN",
+              }).format(Number(job.kobo) / 100) +
+              (job.note ? "\n\nQuote details\n" + job.note : "") +
+              "\n\nReply to accept or ask a question. Your date is not yet reserved."
+            : job.action === "held"
+              ? "Your temporary hold ends at " +
+                new Date(job.deadline!).toLocaleString("en-GB", {
+                  timeZone: "Africa/Lagos",
+                }) +
+                " Lagos time."
+              : job.kind === "bookings"
+                ? "We received your staffing request for review. No staff are reserved yet."
+                : job.kind === "contacts"
+                  ? "We received your message."
+                  : "We received your application.";
     const reply = await transport("https://api.resend.com/emails", {
       method: "POST",
       signal: AbortSignal.timeout(8000),
@@ -90,9 +152,14 @@ export function mailer(config: Settings, transport: typeof fetch = fetch) {
       },
       body: JSON.stringify({
         from: config.MAIL_FROM,
-        to: [job.recipient],
-        subject: "Auréa Ushers · Request update",
-        text: text + "\nReference: " + displayReference(job.reference),
+        to: [recipient],
+        reply_to: owner
+          ? job.recipient
+          : config.OWNER_EMAIL || config.MAIL_FROM,
+        subject: "Auréa Ushers · " + title + " · " + code,
+        text: [text, details, "Reference: " + code]
+          .filter(Boolean)
+          .join("\n\n"),
       }),
     });
     if (!reply.ok) throw Error("Delivery failed");

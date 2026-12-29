@@ -34,6 +34,10 @@ VALUES(${key},${kind},${payload}::jsonb) ON CONFLICT(request_key) DO NOTHING RET
       );
     }
     await record(tx, row.reference, status);
+    if (config.OWNER_EMAIL)
+      await tx.execute(
+        sql`INSERT INTO outbox(reference,action) VALUES(${row.reference},'owner') ON CONFLICT DO NOTHING`,
+      );
     return { ...row, status };
   });
 }

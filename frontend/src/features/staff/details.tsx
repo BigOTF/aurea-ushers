@@ -1,3 +1,4 @@
+import { ContactDetails } from "./contact-details";
 import { Changes } from "./changes";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -59,10 +60,7 @@ export function Details({
     <div className="space-y-6 wrap-anywhere">
       <header>
         <h2 className="text-2xl font-extrabold tracking-tight">{p.name}</h2>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm underline underline-offset-4">
-          <a href={"mailto:" + p.email}>{p.email}</a>
-          <a href={"tel:" + p.phone}>{p.phone}</a>
-        </div>
+        <ContactDetails email={p.email} phone={p.phone} />
       </header>
       {e.kind === "contacts" ? (
         <>
@@ -125,8 +123,8 @@ export function Details({
                   <h3 className="text-2xl font-bold">{money(String(kobo))}</h3>
                   <p className="whitespace-pre-wrap">{note}</p>
                   <p className="text-sm">
-                    Saving queues the client’s quote for email delivery. It does
-                    not reserve staff.
+                    Saving queues an email with the event details, total and
+                    note. It does not reserve staff.
                   </p>
                   <button
                     type="button"

@@ -25,6 +25,8 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
     NEON_AUTH_JWKS_URL: issuer + "/jwks",
     RESEND_API_KEY: "fixture",
     MAIL_FROM: "test@example.org",
+    OWNER_EMAIL: "owner@example.org",
+    STAFF_URL: "https://staff.invalid/staff",
   });
   const folder = mkdtempSync(join(tmpdir(), "aurea-audit-"));
   const { db, close } = await connect(config, folder, 55438);
@@ -129,10 +131,15 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   await write("recruitment", decision, recruiter).expect(409);
   const delivered: string[] = [],
     keysUsed: string[] = [];
+  const alerts: string[] = [];
   const transport: typeof fetch = async (url, options) => {
     assert.equal(String(url), "https://api.resend.com/emails");
     const message = JSON.parse(String(options?.body));
     assert.ok(message.to[0].includes("@"));
+    if (message.to[0] === "owner@example.org") {
+      alerts.push(message.text);
+      return Response.json({ id: randomUUID() });
+    }
     keysUsed.push(new Headers(options?.headers).get("Idempotency-Key")!);
     if (keysUsed.length === 1) return new Response("", { status: 503 });
     delivered.push(message.text);
@@ -144,6 +151,9 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   };
   await flush();
   assert.equal(delivered.length, 1);
+  assert.equal(alerts.length, 2);
+  assert.ok(alerts.some((m) => m.includes("New quote request")));
+  assert.ok(alerts.some((m) => m.includes("?view=recruitment")));
   await db.execute(sql`UPDATE outbox SET next_attempt=now()`);
   await flush();
   assert.equal(keysUsed[0], keysUsed[2]);
@@ -153,6 +163,7 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   await op({ action: "quote", kobo, note: "Agency quote" });
   await flush();
   assert.ok(delivered.at(-1)?.includes("12,500.50"));
+  assert.match(delivered.at(-1)!, /Agency quote[\s\S]*Venue:[\s\S]*Ushers: 2/);
   await op({ action: "hold", accepted: true, kobo });
   await flush();
   assert.ok(delivered.at(-1)?.includes("temporary hold"));
@@ -172,7 +183,7 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   assert.ok(delivered.at(-1)?.includes("cancelled"));
   assert.ok(!delivered.join("").includes("Internal reason"));
   const log = (await read("activity")).body;
-  assert.equal(log.filter((e: any) => e.delivery === "Sent").length, 6);
+  assert.equal(log.filter((e: any) => e.delivery === "Sent").length, 8);
   assert.equal(log.filter((e: any) => e.delivery === "Superseded").length, 1);
   assert.ok(
     log.some(

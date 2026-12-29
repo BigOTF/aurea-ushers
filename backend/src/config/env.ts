@@ -20,6 +20,11 @@ const config = z
       .or(z.literal(""))
       .optional(),
     RESEND_API_KEY: z.string().optional(),
+    OWNER_EMAIL: z.email().or(z.literal("")).optional(),
+    STAFF_URL: z
+      .url({ protocol: /^https$/ })
+      .or(z.literal(""))
+      .optional(),
     MAIL_FROM: z.email().or(z.literal("")).optional(),
     NODE_ENV: z
       .enum(["development", "production", "test"])
