@@ -8,9 +8,9 @@ import { placeHold, record } from "./scheduling.js";
 
 export async function overview(db: DB, config: Settings) {
   const rows = await db.execute(sql`
- SELECT s.reference,s.kind,s.created_at AS created,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload || jsonb_build_object('date',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','YYYY-MM-DD'),'time',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','HH24:MI')) END AS payload,s.reviewed_at AS reviewed,
+ SELECT s.reference,s.kind,s.created_at AS created,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload || jsonb_build_object('guests',coalesce(b.current_guests,(s.payload->>'guests')::int),'ushers',b.ushers,'date',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','YYYY-MM-DD'),'time',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','HH24:MI')) END AS payload,s.reviewed_at AS reviewed,
  CASE WHEN b.status='held' AND b.hold_until<=now() THEN 'expired' ELSE coalesce(b.status,'received') END AS status,
- b.client_reply AS reply,b.counter_kobo::text AS counter,b.client_note AS "clientNote",b.replied_at AS "repliedAt",
+ b.change_request AS change,b.client_reply AS reply,b.counter_kobo::text AS counter,b.client_note AS "clientNote",b.replied_at AS "repliedAt",
  (SELECT CASE WHEN delivered_at IS NOT NULL THEN 'Sent to Gmail' WHEN attempts>=7 THEN 'Failed' WHEN attempts>0 THEN 'Retrying' ELSE 'Queued' END FROM outbox o WHERE o.reference=s.reference AND o.superseded_at IS NULL AND (action='requested' OR action='quoted' OR action LIKE 'quoted:%') ORDER BY id DESC LIMIT 1) AS delivery,
  b.revision,b.reason,b.starts_at AS start,b.ends_at AS "end", b.hold_until AS deadline,b.quote_kobo::text AS kobo,b.quote_note AS note,
  ARRAY(SELECT usher_id FROM assignments a WHERE a.reference=s.reference) AS assigned
@@ -33,8 +33,7 @@ export async function operate(
   op: Operation,
   actor: string,
 ) {
-  if (op.action === "cancel" || op.action === "reschedule")
-    return changeBooking(db, config, op, actor);
+  if ("revision" in op) return changeBooking(db, config, op, actor);
   if (op.action === "hold")
     return placeHold(db, config, op.reference, { actor, kobo: op.kobo });
   await db.transaction(async (tx) => {
@@ -48,7 +47,7 @@ export async function operate(
     const ref = op.reference;
     if (op.action === "resend") {
       const lock = await tx.execute(
-        sql`SELECT 1 FROM bookings WHERE reference=${ref} AND status='quoted' AND starts_at>now() FOR UPDATE`,
+        sql`UPDATE bookings SET quote_token=coalesce(quote_token,gen_random_uuid()) WHERE reference=${ref} AND status='quoted' AND starts_at>now() AND change_request IS NULL`,
       );
       if (!lock.rowCount) throw new ApiError(409, "quote_closed");
       await tx.execute(
@@ -60,7 +59,7 @@ export async function operate(
     if (op.action === "quote") {
       const saved =
         await tx.execute(sql`UPDATE bookings SET quote_token=gen_random_uuid(),client_reply=NULL,client_note=NULL,counter_kobo=NULL,replied_at=NULL,quote_kobo=${op.kobo},quote_note=${op.note},quoted_at=now(),status='quoted'
- WHERE reference=${ref} AND status='requested' AND starts_at>clock_timestamp()`);
+ WHERE reference=${ref} AND status='requested' AND change_request IS NULL AND starts_at>clock_timestamp()`);
       if (!saved.rowCount) throw new ApiError(409, "quote_closed");
       const prior = await tx.execute(
         sql`SELECT 1 FROM outbox WHERE reference=${ref} AND action='quoted'`,

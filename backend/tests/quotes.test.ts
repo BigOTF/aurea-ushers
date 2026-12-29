@@ -49,6 +49,7 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         mailer(config, {
           sendMail: async (mail) => {
             text = String(mail.text);
+            assert.match(String(mail.html), /Review and respond/);
           },
         }),
       )
@@ -73,6 +74,31 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
   await post(revised, "accept", { kobo: 500000 }).expect(200);
   await post(revised, "decline").expect(409);
   assert.equal((await overview(db, config)).items[0]?.status, "held");
+  const change = { date: "2033-01-10", time: "15:00", guests: 210, ushers: 4 };
+  await post(revised, "change", change).expect(200);
+  await post(revised, "change", change).expect(409);
+  const pending = (await overview(db, config)).items[0]!;
+  assert.equal(pending.status, "held");
+  assert.deepEqual(pending.change, change);
+  await operate(
+    db,
+    config,
+    {
+      reference: ref,
+      action: "approveChange",
+      revision: Number(pending.revision),
+      status: "held",
+    },
+    "staff",
+  );
+  const updated = (await overview(db, config)).items[0]!;
+  assert.equal((updated.payload as { guests: number }).guests, 210);
+  assert.equal(updated.change, null);
+  await post(revised, "view").expect(404);
+  await api
+    .post("/api/v1/quotes")
+    .send({ action: "access", reference: view.body.reference })
+    .expect(202);
   const second = await offer(await create());
   await post(second, "decline").expect(200);
   assert.equal((await overview(db, config)).items[0]?.status, "declined");

@@ -121,8 +121,7 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await search.clear();
       await button("Requested").click();
       await page.getByLabel("Quote amount").fill("150000.50");
-      await button("Review quote").click();
-      await button("Save quote").click();
+      await button("Send quote").click();
       await page.getByRole("checkbox").click();
       await expect(button("All")).toHaveAttribute("aria-pressed", "true");
       await button("Place hold").click();

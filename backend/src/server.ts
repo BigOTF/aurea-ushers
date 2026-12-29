@@ -36,7 +36,7 @@ async function drain() {
   running = true;
   try {
     for (let n = 0; n < 12 && !stopping; n++) {
-      if (!(await dispatch(db, send))) break;
+      if (!(await dispatch(db, send, Boolean(config.OWNER_EMAIL)))) break;
     }
   } catch {
     console.error("Notification queue unavailable");

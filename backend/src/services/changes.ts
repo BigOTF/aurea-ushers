@@ -9,7 +9,7 @@ import { available } from "./scheduling.js";
 export async function changeBooking(
   db: DB,
   config: Settings,
-  op: Extract<Operation, { action: "cancel" | "reschedule" }>,
+  op: Extract<Operation, { revision: number }>,
   actor: string,
 ) {
   await db.transaction(async (tx) => {
@@ -20,7 +20,13 @@ export async function changeBooking(
       hours: number;
       ushers: number;
       status: string;
-    }>(sql`SELECT starts_at AS start,extract(epoch from ends_at-starts_at)::int/3600 as hours,ushers,status FROM bookings
+      change: {
+        date: string;
+        time: string;
+        guests: number;
+        ushers: number;
+      } | null;
+    }>(sql`SELECT change_request AS change,starts_at AS start,extract(epoch from ends_at-starts_at)::int/3600 as hours,ushers,status FROM bookings
 WHERE reference=${ref} AND revision=${op.revision} AND status=${op.status} AND starts_at>clock_timestamp()
 AND (status!='held' OR hold_until>clock_timestamp()) FOR UPDATE`);
     const b = rows[0];
@@ -30,15 +36,33 @@ AND (status!='held' OR hold_until>clock_timestamp()) FOR UPDATE`);
       from: new Date(b.start).toISOString(),
       status: b.status,
     };
-    if (op.action === "cancel") {
+    if (op.action === "rejectChange") {
+      if (!b.change) throw new ApiError(409, "booking_changed");
+      action = "change_declined";
+      await tx.execute(
+        sql`UPDATE bookings SET change_request=NULL,revision=revision+1 WHERE reference=${ref}`,
+      );
+    } else if (op.action === "cancel") {
       detail.reason = op.reason;
       await tx.execute(
-        sql`UPDATE bookings SET status='cancelled',hold_until=NULL,reason=${op.reason},revision=revision+1 WHERE reference=${ref}`,
+        sql`UPDATE bookings SET change_request=NULL,status='cancelled',hold_until=NULL,reason=${op.reason},revision=revision+1 WHERE reference=${ref}`,
       );
       await tx.execute(sql`DELETE FROM assignments WHERE reference=${ref}`);
     } else {
-      const w = windowFor({ ...op, hours: b.hours, ushers: b.ushers });
-      if (w.start === new Date(b.start).toISOString())
+      if (
+        (op.action === "reschedule" && b.change) ||
+        (op.action === "approveChange" && !b.change)
+      )
+        throw new ApiError(409, "booking_changed");
+      const slot =
+        op.action === "reschedule" ? { ...op, ushers: b.ushers } : b.change!;
+      const w = windowFor({ ...slot, hours: b.hours });
+      const assigned = await tx.execute(
+        sql`SELECT 1 FROM assignments WHERE reference=${ref}`,
+      );
+      if ((assigned.rowCount ?? 0) > w.ushers)
+        throw new ApiError(409, "too_many_assigned");
+      if (!b.change && w.start === new Date(b.start).toISOString())
         throw new ApiError(422, "same_time");
       if (!(await available(tx, config, w, ref)))
         throw new ApiError(409, "capacity_unavailable");
@@ -51,10 +75,10 @@ AND (shift.status='confirmed' OR (shift.status='held' AND shift.hold_until>clock
 AND shift.starts_at<${w.end}::timestamptz+make_interval(mins=>${pad})
 AND shift.ends_at>${w.start}::timestamptz-make_interval(mins=>${pad}) LIMIT 1`);
       if (conflicts.rowCount) throw new ApiError(409, "shift_conflict");
-      await tx.execute(sql`UPDATE bookings SET quote_token=CASE WHEN status='quoted' THEN gen_random_uuid() ELSE NULL END, starts_at=${w.start},ends_at=${w.end},revision=revision+1,
+      await tx.execute(sql`UPDATE bookings SET change_request=NULL,current_guests=coalesce(${b.change?.guests ?? null}::int,current_guests),ushers=${w.ushers},quote_token=gen_random_uuid(), starts_at=${w.start},ends_at=${w.end},revision=revision+1,
 hold_until=CASE WHEN status='held' THEN least(hold_until,${w.start}::timestamptz) ELSE hold_until END WHERE reference=${ref}`);
       detail.to = w.start;
-      action = "rescheduled";
+      action = b.change ? "change_approved" : "rescheduled";
     }
     const notice = action + ":" + (op.revision + 1);
     const snapshot = JSON.stringify({ ...detail, notice });

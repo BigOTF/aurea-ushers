@@ -48,7 +48,7 @@ export async function placeHold(
       end: string;
       ushers: number;
     }>(
-      sql`SELECT starts_at::text AS start,ends_at::text AS "end",ushers FROM bookings WHERE reference=${reference} AND status='quoted' AND (${acceptance?.token ?? null}::uuid IS NULL OR quote_token=${acceptance?.token ?? null}::uuid) AND quote_kobo IS NOT DISTINCT FROM ${acceptance?.kobo ?? null}::bigint AND starts_at>clock_timestamp() FOR UPDATE`,
+      sql`SELECT starts_at::text AS start,ends_at::text AS "end",ushers FROM bookings WHERE reference=${reference} AND status='quoted' AND change_request IS NULL AND (${acceptance?.token ?? null}::uuid IS NULL OR quote_token=${acceptance?.token ?? null}::uuid) AND quote_kobo IS NOT DISTINCT FROM ${acceptance?.kobo ?? null}::bigint AND starts_at>clock_timestamp() FOR UPDATE`,
     );
     if (!rows[0]) throw new ApiError(409, "quote_required");
     if (!(await available(tx, settings, rows[0])))

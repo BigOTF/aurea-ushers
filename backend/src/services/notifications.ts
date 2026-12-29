@@ -1,3 +1,4 @@
+import { emailHtml } from "./email.js";
 import nodemailer from "nodemailer";
 import type { SendMailOptions } from "nodemailer";
 import { displayReference } from "../utils/reference.js";
@@ -27,17 +28,21 @@ type Job = {
   deadline?: Date;
   snapshot?: { to?: string };
 };
-export async function dispatch(db: DB, send: (job: Job) => Promise<void>) {
+export async function dispatch(
+  db: DB,
+  send: (job: Job) => Promise<void>,
+  includeOwner = true,
+) {
   // Claim one job for a minute. A crashed worker leaves it eligible for retry.
   const result = await db.execute<Job>(sql`WITH claim AS (
 SELECT j.id FROM outbox j WHERE j.delivered_at IS NULL AND j.superseded_at IS NULL
-AND j.next_attempt<=now() AND j.attempts<7 AND NOT EXISTS (
+AND (${includeOwner}::boolean OR j.action NOT LIKE 'owner%') AND j.next_attempt<=now() AND j.attempts<7 AND NOT EXISTS (
 SELECT 1 FROM outbox prior WHERE prior.reference=j.reference AND prior.id<j.id
-AND (prior.action='owner')=(j.action='owner') AND prior.delivered_at IS NULL AND prior.superseded_at IS NULL AND prior.attempts<7)
+AND (prior.action LIKE 'owner%')=(j.action LIKE 'owner%') AND prior.delivered_at IS NULL AND prior.superseded_at IS NULL AND prior.attempts<7)
 ORDER BY j.next_attempt,j.id LIMIT 1 FOR UPDATE SKIP LOCKED)
 UPDATE outbox o SET attempts=o.attempts+1,next_attempt=now()+interval '1 minute'
 FROM claim,submissions s LEFT JOIN bookings b ON b.reference=s.reference WHERE o.id=claim.id AND s.reference=o.reference
-RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.quote_token AS token,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
+RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload||jsonb_build_object('guests',coalesce(b.current_guests,(s.payload->>'guests')::int),'ushers',b.ushers) END AS payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.quote_token AS token,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
   const job = result.rows[0];
   if (!job) return false;
   if (
@@ -102,21 +107,33 @@ export function mailer(
 ) {
   return async (job: Job) => {
     const quoted = job.action === "quoted" || job.action.startsWith("quoted:");
-    const owner = job.action === "owner";
+    const changeAlert = job.action.startsWith("owner-change:");
+    const owner = job.action === "owner" || changeAlert;
+    const approved = job.action.startsWith("change_approved:");
+    const rejected = job.action.startsWith("change_declined:");
+    const access = job.action.startsWith("access:");
     const recipient = owner ? config.OWNER_EMAIL : job.recipient;
     if (!recipient) throw Error("Missing mail recipient");
     const code = displayReference(job.reference);
-    const title = owner
-      ? job.kind === "bookings"
-        ? "New quote request"
-        : job.kind === "applications"
-          ? "New usher application"
-          : "New contact message"
-      : quoted
-        ? "Your staffing quote"
-        : job.action === "requested"
-          ? "Staffing request received"
-          : "Request update";
+    const title = changeAlert
+      ? "Booking change requested"
+      : approved
+        ? "Booking change approved"
+        : rejected
+          ? "Booking change declined"
+          : access
+            ? "Your private booking link"
+            : owner
+              ? job.kind === "bookings"
+                ? "New quote request"
+                : job.kind === "applications"
+                  ? "New usher application"
+                  : "New contact message"
+              : quoted
+                ? "Your staffing quote"
+                : job.action === "requested"
+                  ? "Staffing request received"
+                  : "Request update";
     const p = job.payload;
     const services: Record<string, string> = {
       conference: "Corporate events",
@@ -126,7 +143,7 @@ export function mailer(
       wedding: "Wedding ushering",
     };
     const details =
-      job.kind === "bookings" && p && job.start && (owner || quoted)
+      job.kind === "bookings" && p && job.start && (owner || quoted || approved)
         ? [
             "Service: " + services[p.service!],
             "Start: " +
@@ -143,52 +160,61 @@ export function mailer(
             .filter(Boolean)
             .join("\n")
         : "";
-    const text = owner
-      ? [
-          title,
-          p?.name,
-          config.STAFF_URL
-            ? config.STAFF_URL +
-              (job.kind === "applications" ? "?view=recruitment" : "")
-            : "Open the staff dashboard to review.",
-        ]
-          .filter(Boolean)
-          .join("\n")
-      : job.action.startsWith("cancelled:")
-        ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
-        : job.action.startsWith("rescheduled:")
-          ? "Your event has been moved to " +
-            new Date(job.snapshot!.to!).toLocaleString("en-GB", {
-              timeZone: "Africa/Lagos",
-            }) +
-            " Lagos time."
-          : quoted
-            ? "Staffing total: " +
-              new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-              }).format(Number(job.kobo) / 100) +
-              (job.note ? "\n\nQuote details\n" + job.note : "") +
-              "\n\nOpen your private quote to accept, decline or propose a different total. Your date is not yet reserved."
-            : job.action === "held"
-              ? "Your temporary hold ends at " +
-                new Date(job.deadline!).toLocaleString("en-GB", {
-                  timeZone: "Africa/Lagos",
-                }) +
-                " Lagos time."
-              : job.kind === "bookings"
-                ? "We received your staffing request for review. No staff are reserved yet."
-                : job.kind === "contacts"
-                  ? "We received your message."
-                  : "We received your application.";
-    const link =
+    const text = approved
+      ? "Your updated event details are below. Your agreed price is unchanged."
+      : rejected
+        ? "Your requested changes could not be approved. Your original event details still apply."
+        : access
+          ? "Use the private link below to review your booking or request changes."
+          : owner
+            ? [
+                title,
+                p?.name,
+                config.STAFF_URL
+                  ? config.STAFF_URL +
+                    (job.kind === "applications" ? "?view=recruitment" : "")
+                  : "Open the staff dashboard to review.",
+              ]
+                .filter(Boolean)
+                .join("\n")
+            : job.action.startsWith("cancelled:")
+              ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
+              : job.action.startsWith("rescheduled:")
+                ? "Your event has been moved to " +
+                  new Date(job.snapshot!.to!).toLocaleString("en-GB", {
+                    timeZone: "Africa/Lagos",
+                  }) +
+                  " Lagos time."
+                : quoted
+                  ? "Staffing total: " +
+                    new Intl.NumberFormat("en-NG", {
+                      style: "currency",
+                      currency: "NGN",
+                    }).format(Number(job.kobo) / 100) +
+                    (job.note ? "\n\nQuote details\n" + job.note : "") +
+                    "\n\nOpen your private quote to accept, decline or propose a different total. Your date is not yet reserved."
+                  : job.action === "held"
+                    ? "Your temporary hold ends at " +
+                      new Date(job.deadline!).toLocaleString("en-GB", {
+                        timeZone: "Africa/Lagos",
+                      }) +
+                      " Lagos time."
+                    : job.kind === "bookings"
+                      ? "We received your staffing request for review. No staff are reserved yet."
+                      : job.kind === "contacts"
+                        ? "We received your message."
+                        : "We received your application.";
+    const url =
+      !owner &&
       job.token &&
       config.STAFF_URL &&
-      (quoted || job.action.startsWith("rescheduled:"))
-        ? "Review your quote privately (do not forward):\n" +
-          new URL("/quote#" + job.token, config.STAFF_URL).href
+      !job.action.startsWith("cancelled:")
+        ? new URL("/quote#" + job.token, config.STAFF_URL).href
         : "";
+    if ((quoted || access) && !url) throw new UnconfiguredRelay();
+    const link = url ? "Private booking link (do not forward):\n" + url : "";
     await transport.sendMail({
+      html: emailHtml({ title, code, text, details, url, quoted }),
       messageId:
         "<aurea." + job.reference + "." + job.id + "@aurea-ushers.vercel.app>",
       to: [recipient],
