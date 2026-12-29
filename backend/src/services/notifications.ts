@@ -1,3 +1,4 @@
+import nodemailer, { type SendMailOptions } from "nodemailer";
 import { displayReference } from "../utils/reference.js";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
@@ -60,7 +61,33 @@ RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.sta
   );
   return true;
 }
-export function mailer(config: Settings, transport: typeof fetch = fetch) {
+function smtp(config: Settings) {
+  if (
+    !config.SMTP_HOST ||
+    !config.SMTP_USER ||
+    !config.SMTP_PASS ||
+    !config.MAIL_FROM
+  )
+    throw Error("Missing SMTP settings");
+  return nodemailer.createTransport({
+    host: config.SMTP_HOST,
+    port: config.SMTP_PORT,
+    secure: config.SMTP_PORT === 465,
+    requireTLS: true,
+    auth: { user: config.SMTP_USER, pass: config.SMTP_PASS },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 15000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+}
+export function mailer(
+  config: Settings,
+  transport: {
+    sendMail: (message: SendMailOptions) => Promise<unknown>;
+  } = smtp(config),
+) {
   return async (job: Job) => {
     const owner = job.action === "owner";
     const recipient = owner ? config.OWNER_EMAIL : job.recipient;
@@ -142,26 +169,20 @@ export function mailer(config: Settings, transport: typeof fetch = fetch) {
                 : job.kind === "contacts"
                   ? "We received your message."
                   : "We received your application.";
-    const reply = await transport("https://api.resend.com/emails", {
-      method: "POST",
-      signal: AbortSignal.timeout(8000),
-      headers: {
-        Authorization: "Bearer " + config.RESEND_API_KEY,
-        "Content-Type": "application/json",
-        "Idempotency-Key": "aurea/" + job.reference + "/" + job.action,
-      },
-      body: JSON.stringify({
-        from: config.MAIL_FROM,
-        to: [recipient],
-        reply_to: owner
-          ? job.recipient
-          : config.OWNER_EMAIL || config.MAIL_FROM,
-        subject: "Auréa Ushers · " + title + " · " + code,
-        text: [text, details, "Reference: " + code]
-          .filter(Boolean)
-          .join("\n\n"),
-      }),
+    await transport.sendMail({
+      messageId:
+        "<aurea." +
+        job.reference +
+        "." +
+        job.id +
+        "@" +
+        config.MAIL_FROM!.split("@")[1] +
+        ">",
+      from: { name: "Auréa Ushers", address: config.MAIL_FROM! },
+      to: [recipient],
+      replyTo: owner ? job.recipient : config.OWNER_EMAIL || config.MAIL_FROM,
+      subject: "Auréa Ushers · " + title + " · " + code,
+      text: [text, details, "Reference: " + code].filter(Boolean).join("\n\n"),
     });
-    if (!reply.ok) throw Error("Delivery failed");
   };
 }

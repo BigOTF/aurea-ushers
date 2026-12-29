@@ -23,7 +23,9 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   const config = settings({
     NODE_ENV: "test",
     NEON_AUTH_JWKS_URL: issuer + "/jwks",
-    RESEND_API_KEY: "fixture",
+    SMTP_HOST: "smtp.invalid",
+    SMTP_USER: "fixture",
+    SMTP_PASS: "fixture",
     MAIL_FROM: "test@example.org",
     OWNER_EMAIL: "owner@example.org",
     STAFF_URL: "https://staff.invalid/staff",
@@ -132,18 +134,26 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   const delivered: string[] = [],
     keysUsed: string[] = [];
   const alerts: string[] = [];
-  const transport: typeof fetch = async (url, options) => {
-    assert.equal(String(url), "https://api.resend.com/emails");
-    const message = JSON.parse(String(options?.body));
-    assert.ok(message.to[0].includes("@"));
-    if (message.to[0] === "owner@example.org") {
-      alerts.push(message.text);
-      return Response.json({ id: randomUUID() });
-    }
-    keysUsed.push(new Headers(options?.headers).get("Idempotency-Key")!);
-    if (keysUsed.length === 1) return new Response("", { status: 503 });
-    delivered.push(message.text);
-    return Response.json({ id: randomUUID() });
+  const transport = {
+    async sendMail(message: import("nodemailer").SendMailOptions) {
+      assert.ok(
+        Array.isArray(message.to) &&
+          typeof message.to[0] === "string" &&
+          message.to[0].includes("@"),
+      );
+      assert.ok(typeof message.text === "string");
+      assert.ok(message.messageId);
+
+      if (message.to[0] === "owner@example.org") {
+        alerts.push(message.text);
+        return;
+      }
+      keysUsed.push(message.messageId);
+      if (keysUsed.length === 1)
+        throw new Error("SMTP temporarily unavailable");
+      delivered.push(message.text);
+      return;
+    },
   };
   const send = mailer(config, transport);
   const flush = async () => {

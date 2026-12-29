@@ -20,12 +20,13 @@ const server = createApp(
   () => console.log("API listening on " + config.PORT),
 );
 let running = false;
-const timer = config.RESEND_API_KEY
+const send = config.SMTP_HOST ? mailer(config) : undefined;
+const timer = send
   ? setInterval(async () => {
       if (running) return;
       running = true;
       try {
-        await dispatch(db, mailer(config));
+        await dispatch(db, send);
       } catch {
         console.error("Notification queue unavailable");
       } finally {
