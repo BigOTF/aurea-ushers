@@ -4,7 +4,7 @@ test("home stories and questions", async ({ page }) => {
 
   await expect(page.getByRole("blockquote")).toHaveCount(6);
   await expect(page.locator("[aria-hidden=false] figcaption img")).toHaveCount(
-    3,
+    6,
   );
   const reviews = page
     .locator("figure")
@@ -12,9 +12,13 @@ test("home stories and questions", async ({ page }) => {
   const top = await reviews.first().boundingBox();
   const lower = await reviews.nth(1).boundingBox();
   expect(lower!.y - top!.y).toBeGreaterThan(30);
-  await page.getByRole("button", { name: "Pause reviews" }).click();
-  await page.getByRole("button", { name: "Play reviews" }).click();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(top!.height).toBeGreaterThanOrEqual(380);
+  await expect(
+    page.getByRole("link", { name: "Privacy policy" }),
+  ).toHaveAttribute("href", "/privacy");
+  await expect(
+    page.getByRole("link", { name: "Terms & conditions" }),
+  ).toHaveAttribute("href", "/terms");
   await page.getByRole("link", { name: "Our services", exact: true }).click();
   for (const [name, id] of [
     ["VIP hospitality", "vip"],

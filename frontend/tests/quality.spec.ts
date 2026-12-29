@@ -13,7 +13,7 @@ test("sitemap, tablet layout, accessibility and initial payload", async ({
     xml.matchAll(/<loc>(.*?)<\/loc>/g),
     (m) => new URL(m[1]).pathname,
   );
-  expect(routes.length).toBe(14);
+  expect(routes.length).toBe(16);
   const titles = new Set();
   for (const path of routes) {
     const response = await page.goto(path);

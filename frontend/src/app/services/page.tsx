@@ -133,7 +133,7 @@ export default async function Services() {
                     className="border-b text-sm font-bold"
                     href={"/portfolio/" + e.id}
                   >
-                    See sample plan
+                    View event plan
                   </Link>
                 )}
               </div>

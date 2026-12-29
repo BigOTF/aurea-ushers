@@ -7,48 +7,47 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
-import { Pause, Play, Quote } from "lucide-react";
+import { Quote } from "lucide-react";
 import Image from "next/image";
 import { wrap } from "@/components/layout/brand";
 const stories = [
   [
-    "tomi",
-    "Tomi A.",
+    "staff/desk",
     "Product launch",
-    "Our guest list changed on the morning of the launch. The team updated the desk copy and made sure our partners had somewhere to sit.",
+    "Guest registration",
+    "Our guest list keeps changing right up to the launch. Can one person handle last-minute additions while the other ushers check in our guests and show the press where to set up?",
   ],
   [
-    "chidi",
-    "Chidi O.",
-    "Conference organiser",
-    "Our speakers and delegates arrived on the same bus. The ushers split the queue at the door and got everyone to the right desk before the first session.",
+    "staff/stage",
+    "Conference",
+    "Speaker arrivals",
+    "We have two sessions running at the same time. Our speakers need a clear route to the green room, and delegates need to know which hall to go to when the first session ends.",
   ],
   [
-    "funmi",
-    "Funmi K.",
+    "nigeria/anambra",
     "Awards dinner",
-    "The ushers knew which tables the nominees were sitting at. When it was time for the group photo, everyone was ready by the stage.",
+    "Table coordination",
+    "Our nominees are sitting at different tables across the room. We need ushers who know the seating plan and can quietly bring each group to the stage before their award is announced.",
   ],
   [
-    "",
-    "Bola E.",
+    "nigeria/abuja",
     "Live show",
-    "When the gates opened, there was already a queue around the corner. The ushers walked down the line to help people find the right entrance.",
+    "Gate management",
+    "We’re expecting a rush just before the headline act. Can the team check ticket categories before people reach the doors and guide anyone with a ticket issue to the help desk?",
   ],
   [
-    "",
-    "Tunde K.",
-    "Company dinner",
-    "We needed to move two tables just before dinner. The team updated the seating list and showed our guests to the right tables.",
+    "staff/reception",
+    "Private reception",
+    "VIP hospitality",
+    "Several guests will arrive after dinner starts. We’d like someone at the entrance who can welcome them by name and walk them to their seats without interrupting the speeches.",
   ],
   [
-    "",
-    "Ada N.",
+    "staff/crowd",
     "Exhibition",
-    "The team learnt the floor plan during setup. By the time we opened, they could direct visitors straight to each exhibitor.",
+    "Floor support",
+    "Our visitors will be moving between the main exhibition floor and a series of workshops. Can we place ushers at the busiest junctions to help them find each session on time?",
   ],
 ];
-
 export function Reviews() {
   const reduced = useReducedMotion();
   const [paused, pause] = useState(false);
@@ -77,17 +76,16 @@ export function Reviews() {
   });
   return (
     <section className="overflow-hidden bg-[#f4f4f2] py-16 lg:py-24">
-      <div className={wrap + " mb-7 flex items-center justify-between gap-4"}>
-        <h2 className="text-[clamp(1.65rem,8vw,3.75rem)] font-extrabold tracking-tight">
-          What clients say
+      <div className={wrap + " mb-7"}>
+        <h2 className="text-4xl font-extrabold tracking-tight md:text-6xl">
+          What clients ask for
         </h2>
         {!reduced && (
           <button
-            className="grid size-12 shrink-0 place-items-center rounded-full border border-neutral-300 transition-colors hover:bg-black hover:text-white"
-            aria-label={paused ? "Play reviews" : "Pause reviews"}
+            className="sr-only focus:not-sr-only focus:mt-3 focus:underline"
             onClick={() => pause(!paused)}
           >
-            {paused ? <Play size={17} /> : <Pause size={17} />}
+            {paused ? "Resume cards" : "Pause cards"}
           </button>
         )}
       </div>
@@ -123,64 +121,46 @@ export function Reviews() {
                 : "flex min-w-[100vw] items-start justify-around gap-6 pl-6 sm:gap-7 sm:pl-7"
             }
           >
-            {stories.map(([portrait, name, role, quote], index) => (
+            {stories.map(([portrait, name, role, quote]) => (
               <motion.figure
                 key={name}
                 whileHover={reduced ? undefined : { y: -8 }}
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className={
-                  "flex flex-col rounded-[1.5rem] p-6 shadow-[0_9px_25px_-16px_rgba(0,0,0,.24)] sm:p-8 " +
-                  (index % 3 === 1
-                    ? "bg-neutral-950 bg-[url(/grain.png)] text-white "
-                    : "bg-white text-black ") +
+                  "flex min-h-[24rem] flex-col rounded-[1.6rem] bg-white p-6 shadow-[0_8px_30px_-24px_#0004] sm:min-h-[26rem] sm:p-8 " +
                   (reduced
                     ? ""
-                    : "w-[min(82vw,25rem)] even:mt-10 sm:even:mt-16")
+                    : "w-[min(85vw,25rem)] even:mt-10 sm:even:mt-16")
                 }
               >
-                <figcaption className="flex items-center gap-3">
-                  {portrait ? (
-                    <Image
-                      width={48}
-                      height={48}
-                      className="size-12 rounded-full object-cover grayscale"
-                      src={"/nigeria/" + portrait + ".webp"}
-                      alt=""
-                    />
-                  ) : (
-                    <span
-                      aria-hidden
-                      className="grid size-12 place-items-center rounded-full bg-neutral-200 font-bold text-neutral-900"
-                    >
-                      {name[0] + name.split(" ")[1][0]}
-                    </span>
-                  )}
+                <Quote
+                  aria-hidden
+                  className="mb-5 size-8 rotate-180 fill-current"
+                  strokeWidth={0}
+                />
+                <blockquote className="mb-9 grow text-base leading-7 text-pretty text-neutral-800">
+                  {quote}
+                </blockquote>
+                <figcaption className="flex items-center gap-3 border-t border-neutral-200 pt-5">
+                  <Image
+                    width={48}
+                    height={48}
+                    className="size-12 shrink-0 rounded-full object-cover grayscale"
+                    src={"/" + portrait + ".webp"}
+                    alt=""
+                  />
                   <span>
                     <strong>{name}</strong>
-                    <span className="mt-0.5 block text-sm opacity-75">
+                    <span className="block text-sm text-neutral-600">
                       {role}
                     </span>
                   </span>
-                  <Quote
-                    aria-hidden
-                    className="ml-auto size-8 shrink-0 rotate-180 fill-current"
-                    strokeWidth={0}
-                  />
                 </figcaption>
-                <blockquote className="mt-6 border-t border-current/15 pt-5 text-[1.015rem] leading-[1.75] text-pretty">
-                  {quote}
-                </blockquote>
               </motion.figure>
             ))}
           </div>
         ))}
       </motion.div>
-      <details className={wrap + " mt-3 text-xs text-neutral-600"}>
-        <summary className="w-fit cursor-pointer">About these reviews</summary>
-        <p className="mt-2">
-          These reviews and portraits illustrate the portfolio demo.
-        </p>
-      </details>
     </section>
   );
 }

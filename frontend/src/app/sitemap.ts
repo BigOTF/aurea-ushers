@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "contact",
     "join",
     "faq",
+    "privacy",
+    "terms",
     ...events.map((e) => "portfolio/" + e.id),
   ].map((path) => ({
     url: new URL("/" + path, process.env.SITE_URL || "http://localhost:3000")

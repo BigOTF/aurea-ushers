@@ -12,6 +12,7 @@ import {
 } from "framer-motion";
 import { ArrowUpRight, ArrowRight, Check } from "lucide-react";
 import { wrap } from "@/components/layout/brand";
+import { Stripes } from "@/components/shared/stripes";
 import { services } from "@/data/services";
 const frames = [
   ["/nigeria/show.webp", "Clout Talk Concert stage in Lagos", "object-center"],
@@ -180,7 +181,7 @@ const offers = [
     tasks: ["Family arrivals", "Seating plans", "Reception handover"],
   },
 ];
-function ServiceCard({ index }: { index: number }) {
+function ServiceCard({ index, active }: { index: number; active: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -190,6 +191,7 @@ function ServiceCard({ index }: { index: number }) {
   const scale = useTransform(scrollYProgress, [0, 0.8, 1], [0.94, 1, 1]);
   const { service, image, alt, tasks } = offers[index];
   const dark = index % 2 === 0;
+  const depth = Math.max(0, active - index);
   const cardRef = useRef<HTMLElement>(null);
   const [height, setHeight] = useState(0);
   useEffect(() => {
@@ -212,20 +214,27 @@ function ServiceCard({ index }: { index: number }) {
         id={"staff-" + service.id}
         ref={cardRef}
         style={{
-          top: "min(var(--pin), calc(100svh - " + (height + 10) + "px))",
+          top:
+            "min(calc(var(--pin) + " +
+            index +
+            " * min(1.5svh,14px)), calc(100svh - " +
+            (height + 10) +
+            "px))",
         }}
         className="sticky mb-8 last:mb-0 [--pin:200px] md:[--pin:164px]"
       >
         <motion.div
-          style={{ scale: reduced ? 1 : scale }}
+          style={{ scale: reduced ? 1 : scale, transformOrigin: "top center" }}
+          animate={{ scaleX: 1 - depth * 0.04 }}
+          transition={{ duration: 0.6, ease }}
           className={
-            "grid overflow-hidden rounded-[1.5rem] border border-black/10 shadow-[0_-10px_28px_rgba(0,0,0,0.1)] md:grid-cols-2 " +
+            "relative isolate grid overflow-hidden rounded-[1.75rem] border border-black/10 shadow-[0_-10px_28px_rgba(0,0,0,0.1)] md:grid-cols-2 " +
             (dark
               ? "bg-black bg-[url(/grain.png)] text-white"
               : "bg-neutral-100 text-black")
           }
         >
-          <div className="relative h-[clamp(110px,18svh,160px)] md:h-auto md:min-h-[min(53svh,540px)]">
+          <div className="relative h-[clamp(145px,24svh,260px)] md:h-auto md:min-h-[clamp(355px,66svh,660px)]">
             <Image
               src={"/nigeria/" + image + ".webp"}
               fill
@@ -234,14 +243,15 @@ function ServiceCard({ index }: { index: number }) {
               sizes="(min-width:768px) 45vw,100vw"
             />
           </div>
-          <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 [@media(max-height:700px)]:p-5">
-            <h3 className="text-3xl font-extrabold tracking-tight lg:text-[clamp(2rem,5svh,3rem)]">
+          <div className="relative isolate flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 [@media(max-height:700px)]:p-5">
+            <Stripes className="-z-10 opacity-[.07]" />
+            <h3 className="text-3xl font-extrabold tracking-tight lg:text-[clamp(2.2rem,4vw,4rem)]">
               {service.name}
             </h3>
-            <p className="my-4 max-w-md text-sm leading-6 opacity-90 lg:text-base lg:leading-7">
+            <p className="my-5 max-w-md text-sm leading-6 opacity-90 lg:text-base lg:leading-7">
               {service.copy}
             </p>
-            <ul className="mb-7 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+            <ul className="mb-7 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold lg:flex-col lg:gap-3 lg:text-sm [@media(max-height:740px)]:flex-row">
               {tasks.map((t) => (
                 <li className="inline-flex items-center gap-1" key={t}>
                   <Check size={14} />
@@ -340,7 +350,7 @@ export function Occasions() {
         ))}
       </div>
       {offers.map(({ service }, index) => (
-        <ServiceCard key={service.id} index={index} />
+        <ServiceCard key={service.id} index={index} active={active} />
       ))}
     </section>
   );

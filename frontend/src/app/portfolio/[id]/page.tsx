@@ -41,7 +41,7 @@ export default async function EventPlan({
         All event plans
       </Link>
       <p className={label + " mt-12 text-neutral-600"}>
-        Sample brief · {event.area}
+        Event brief · {event.area}
       </p>
       <h1 className={title + " my-5"}>{event.name}</h1>
       <p className="mb-10 max-w-2xl text-lg leading-8 text-neutral-700">

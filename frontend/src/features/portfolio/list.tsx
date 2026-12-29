@@ -20,8 +20,8 @@ export default function Portfolio({ events }: { events: Plan[] }) {
       <div className="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
         <h1 className={title}>Event portfolio.</h1>
         <p className="max-w-md text-lg leading-8 text-neutral-700 lg:justify-self-end">
-          Explore sample staffing plans from guest check-in to the final
-          handover. Photos are illustrative.
+          See how we organise arrivals, seating and guest support for different
+          venues and events.
         </p>
       </div>
       {!events.length && <p className="mt-10">No plans published yet.</p>}
@@ -50,7 +50,7 @@ export default function Portfolio({ events }: { events: Plan[] }) {
         ))}
       </div>
       <p role="status" className="sr-only">
-        {results.length} sample plans
+        {results.length} event plans
       </p>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

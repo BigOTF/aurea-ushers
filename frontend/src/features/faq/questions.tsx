@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Stripes } from "@/components/shared/stripes";
+import { wrap } from "@/components/layout/brand";
+import { Search, Plus, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 const questions = [
   [
@@ -49,7 +51,7 @@ const topics = [
   "Booking",
 ];
 export function Questions({ landing = false }: { landing?: boolean }) {
-  const [active, set] = useState<number | null>(landing ? 0 : null);
+  const [active, set] = useState<number | null>(0);
   const [term, search] = useState("");
   const [topic, choose] = useState("All");
   const rows = questions
@@ -62,127 +64,167 @@ export function Questions({ landing = false }: { landing?: boolean }) {
             .toLowerCase()
             .includes(term.trim().toLowerCase()),
     );
-  return (
-    <>
-      <div className="min-w-0">
-        {!landing && (
-          <>
-            <label className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-5 focus-within:border-black">
-              <Search size={19} />
-              <input
-                aria-label="Search questions"
-                type="search"
-                placeholder="Search questions"
-                value={term}
-                onChange={(e) => search(e.target.value)}
-                className="h-14 w-full min-w-0 outline-none placeholder:text-neutral-500"
-              />
-            </label>
-            <div className="my-6 flex flex-wrap gap-2">
-              {["All", "Booking", "Staffing", "Careers"].map((name) => (
-                <motion.button
-                  key={name}
-                  aria-pressed={topic === name}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => {
-                    choose(name);
-                    set(null);
-                  }}
-                  className="rounded-full border border-neutral-200 px-3 hover:border-black transition-colors duration-500 py-2 text-sm font-semibold aria-pressed:bg-black aria-pressed:text-white"
-                >
-                  {name}
-                </motion.button>
-              ))}
-            </div>
-            {!rows.length && (
-              <p role="status">
-                No matching questions.{" "}
-                <button
-                  className="font-bold underline"
-                  onClick={() => {
-                    search("");
-                    choose("All");
-                  }}
-                >
-                  Clear filters
-                </button>
-              </p>
-            )}
-          </>
-        )}
-        {rows.map(({ question, answer, i }) => {
-          const open = i === active;
-          return (
-            <section
-              key={question}
-              className={
-                landing
-                  ? "mb-3 rounded-2xl border border-neutral-200 bg-white transition-colors duration-500 hover:border-neutral-400 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
-                  : "mb-3 rounded-2xl border border-neutral-200 bg-white px-5 transition-colors duration-500 hover:border-neutral-400 sm:px-8 has-[[aria-expanded=true]]:bg-black has-[[aria-expanded=true]]:text-white"
-              }
-            >
-              <h2>
-                <button
-                  aria-expanded={open}
-                  aria-controls={"answer" + i}
-                  onClick={() => set(open ? null : i)}
+  const list = (
+    <div className="min-w-0">
+      {!rows.length && (
+        <p role="status" className="rounded-xl bg-neutral-100 p-6">
+          No matching questions.{" "}
+          <button
+            className="font-bold underline"
+            onClick={() => {
+              choose("All");
+              search("");
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      )}
+      {rows.map(({ question, answer, i }) => {
+        const open = active === i;
+        return (
+          <section
+            key={question}
+            className={
+              "mb-4 rounded-2xl px-5 transition-colors duration-500 sm:px-7 " +
+              (open
+                ? "bg-neutral-100"
+                : "border border-neutral-200 hover:border-neutral-400")
+            }
+          >
+            <h2>
+              <button
+                className="flex w-full items-center justify-between gap-4 py-6 text-left text-base font-bold sm:text-lg"
+                aria-expanded={open}
+                aria-controls={"answer" + i}
+                onClick={() => set(open ? null : i)}
+              >
+                {question}
+                <motion.span
+                  aria-hidden
+                  animate={{ rotate: open ? 45 : 0 }}
+                  transition={{ duration: 0.45 }}
                   className={
-                    landing
-                      ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-black"
-                      : "flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-bold md:text-xl"
+                    "grid size-8 shrink-0 place-items-center rounded-full " +
+                    (open ? "bg-black text-white" : "bg-neutral-100")
                   }
                 >
-                  <span>{question}</span>
-                  <motion.span
-                    aria-hidden
-                    initial={false}
-                    animate={{
-                      backgroundColor: open
-                        ? landing
-                          ? "#111"
-                          : "#525252"
-                        : "#aaa",
-                    }}
-                    className="flex h-7 w-12 shrink-0 items-center rounded-full p-1"
+                  <Plus size={17} />
+                </motion.span>
+              </button>
+            </h2>
+            <div id={"answer" + i}>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.45 }}
+                    className="overflow-hidden"
                   >
-                    <motion.span
-                      className="size-5 rounded-full bg-white shadow-sm"
-                      initial={false}
-                      animate={{ x: open ? 20 : 0 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 440,
-                        damping: 30,
-                      }}
-                    />
-                  </motion.span>
-                </button>
-              </h2>
-              <div id={"answer" + i}>
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-2xl pb-8 leading-7">{answer}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </section>
-          );
-        })}
-        {landing && (
+                    <p className="max-w-2xl pb-7 leading-7 text-neutral-700">
+                      {answer}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </section>
+        );
+      })}
+      {landing ? (
+        <Link
+          href="/faq"
+          className="mt-4 inline-flex items-center gap-3 rounded-full border border-black px-6 py-3 text-sm font-bold hover:bg-black hover:text-white"
+        >
+          View all questions <ArrowUpRight size={16} />
+        </Link>
+      ) : (
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-8">
+          <h2 className="text-2xl font-bold tracking-tight">
+            Still have a question?
+          </h2>
           <Link
-            className="mt-7 inline-block rounded-full border border-black px-6 py-3 text-sm font-bold hover:bg-black hover:text-white"
-            href={landing ? "/faq" : "/contact"}
+            href="/contact"
+            className="inline-flex items-center gap-3 rounded-full bg-black px-5 py-3 text-sm font-bold text-white"
           >
-            {landing ? "View all questions ↗" : "Ask a different question"}
+            Ask our team <ArrowUpRight size={16} />
           </Link>
-        )}
+        </div>
+      )}
+    </div>
+  );
+  if (landing) return list;
+  return (
+    <>
+      <section className="relative isolate overflow-hidden bg-neutral-950 bg-[url(/grain.png)] px-6 pt-40 pb-20 text-center text-white lg:pt-48 lg:pb-28">
+        <Stripes className="-z-10 text-white/[.09]" />
+        <h1 className="mx-auto max-w-4xl text-5xl font-extrabold leading-[1.04] tracking-[-.04em] text-balance sm:text-7xl lg:text-[5.5rem]">
+          Frequently asked <span className="text-neutral-400">questions</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-lg leading-7 text-pretty text-neutral-200 sm:text-lg">
+          Find out how to book ushers, plan your guest list or join our team in
+          Lagos.
+        </p>
+        <label className="mx-auto mt-9 flex max-w-xl items-center gap-4 rounded-full bg-white px-6 text-black focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-4 focus-within:ring-offset-black">
+          <Search size={19} />
+          <input
+            aria-label="Search questions"
+            type="search"
+            value={term}
+            placeholder="Search questions"
+            onChange={(e) => search(e.target.value)}
+            className="h-15 w-full min-w-0 outline-none placeholder:text-neutral-600"
+          />
+        </label>
+      </section>
+      <div
+        className={
+          wrap +
+          " grid items-start gap-8 py-14 lg:grid-cols-[1fr_3fr] lg:gap-16 lg:py-24"
+        }
+      >
+        <aside className="lg:sticky lg:top-32">
+          <h2 className="mb-4 text-xs font-bold tracking-widest text-neutral-600 uppercase">
+            Topics
+          </h2>
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+            {["All", "Booking", "Staffing", "Careers"].map((name) => (
+              <button
+                key={name}
+                onClick={() => {
+                  choose(name);
+                  set(null);
+                }}
+                aria-pressed={topic === name}
+                className="relative isolate flex items-center justify-between rounded-xl px-3 py-3 text-left text-sm font-semibold hover:bg-neutral-100 aria-pressed:text-white lg:px-5"
+              >
+                {topic === name && (
+                  <motion.span
+                    layoutId="faq-category"
+                    className="absolute inset-0 -z-10 rounded-xl bg-black"
+                    transition={{ duration: 0.5 }}
+                  />
+                )}
+                {name === "All" ? "All topics" : name}
+                <span className="text-xs">
+                  {
+                    topics.filter(
+                      (t, i) =>
+                        (name === "All" || t === name) &&
+                        questions[i]
+                          .join(" ")
+                          .toLowerCase()
+                          .includes(term.trim().toLowerCase()),
+                    ).length
+                  }
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
+        {list}
       </div>
     </>
   );

@@ -5,7 +5,7 @@ test("about team and show staffing journey", async ({ page }) => {
   await expect(page.getByText(/A named host coordinates/)).toBeVisible();
   await page.getByText("Explore services").click();
   await page.locator('a[href="#live"]').click();
-  await page.locator("#live").getByText("See sample plan").click();
+  await page.locator("#live").getByText("View event plan").click();
   await expect(
     page.getByRole("heading", { name: "Lagos live sessions" }),
   ).toBeVisible();
