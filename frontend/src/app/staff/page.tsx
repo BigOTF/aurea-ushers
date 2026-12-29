@@ -1,3 +1,6 @@
+import { Workspace } from "@/features/staff/workspace";
+import { overview } from "@/services/operations";
+import { lagosToday } from "@/utils/dates";
 import { staffSession } from "@/services/staff";
 import { Login } from "@/features/staff/login";
 import { signOut } from "@/features/staff/actions";
@@ -32,6 +35,30 @@ export default async function Staff({
   searchParams: Promise<{ signout?: string }>;
 }) {
   const access = await staffSession();
+  if (access.state === "ready" && access.permissions.includes("bookings")) {
+    const data = await overview();
+    if (data)
+      return (
+        <Workspace
+          role={access.role}
+          data={data}
+          today={lagosToday()}
+          initialTime={data.asOf}
+          failed={(await searchParams).signout === "failed"}
+        />
+      );
+    return (
+      <section className="mx-auto max-w-lg p-10">
+        <h1 className="text-2xl font-bold">Inbox unavailable</h1>
+        <a className="my-5 block underline" href="/staff">
+          Retry
+        </a>
+        <form action={signOut}>
+          <Button>Sign out</Button>
+        </form>
+      </section>
+    );
+  }
   return (
     <div className="grid min-h-svh md:grid-cols-2">
       <div className="relative hidden bg-black md:block">

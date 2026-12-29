@@ -1,0 +1,29 @@
+import type { components } from "@/types/contract";
+export type Enquiry = {
+  reference: string;
+  created: string;
+  kind: "bookings" | "contacts";
+  payload: components["schemas"]["Booking"] & { message?: string };
+  reviewed: string | null;
+  status: string;
+  start: string | null;
+  end: string | null;
+  deadline: string | null;
+  kobo: string | null;
+  note: string | null;
+  assigned: string[];
+};
+export type Overview = {
+  asOf: number;
+  items: Enquiry[];
+  roster: { id: string; name: string }[];
+  buffer: number;
+  holdHours: number;
+};
+export type Update =
+  | { action: "add"; name: string }
+  | { action: "assign" | "remove"; reference: string; usher: string }
+  | { action: "quote"; reference: string; kobo: number; note: string }
+  | { action: "hold"; reference: string; kobo: number; accepted: true }
+  | { action: "review"; reference: string };
+export type Run = (update: Update) => void;

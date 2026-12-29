@@ -12,6 +12,7 @@
     "staff:init": "tsx src/database/first-admin.ts",
     "migrate": "tsx src/database/manage.ts",
     "seed": "tsx src/database/manage.ts --seed",
+    "test:workspace": "tsx tests/workspace.ts",
     "e2e": "tsx tests/browser.ts"
   },
   "dependencies": {

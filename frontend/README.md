@@ -2,7 +2,7 @@
 
 **Current phase - 3 - Staff operations**
 
-**Completed 2.5 - connect booking, contact and recruitment forms to Express**
+**Completed 3.2 - Staff inbox, quotes, calendar, holds and assignments**
 
 **Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, scroll-stacked service cards, animated FAQ switches and three sample reviews with illustrative portraits. All 17 browser tests passed, including forward and reverse stack scrolling at 1332×588 and 375×812. [Desktop stack](previews/stack.jpg) · [Mobile stack](previews/stack-mobile.jpg). Other pages await design review.
 
@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 3.2 Staff operations workspace**
+**Next up 3.3 Rescheduling, cancellations, recruitment and portfolio management**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -64,9 +64,9 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
   - [x] Express token verification, database roles and permission checks.
   - [x] Staff sign-in, sign-out, access states and one-time admin setup.
   - [ ] Verify sign-in, sign-out and permissions with a hosted Neon branch.
-- [ ] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
+- [x] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
   - [x] 3.2.1 Protected operations API, database constraints and concurrency tests.
-  - [ ] 3.2.2 Staff workspace and browser verification.
+  - [x] 3.2.2 Staff workspace and browser verification.
 - [ ] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
 - [ ] 3.4 Test permissions, audit history and notification delivery end to end.
 
@@ -124,8 +124,14 @@ The time picker supports minute-level entry and closes without saving on outside
 
 The footer links to /staff. Set NEON_AUTH_BASE_URL and a separate high-entropy NEON_AUTH_COOKIE_SECRET of at least 32 characters in frontend/.env.local. Keep these server-side. Generate a fresh secret for each deployment. Configure the same branch in [the API](../backend/README.md#first-administrator), restart both servers and sign in using the staff account. No sign-up page is provided. Use localhost for local development and HTTPS for deployments.
 
-Verify the role and permissions list, sign out, then confirm an unassigned account sees restricted access. The staff screen displays permissions only. Operational inboxes belong to step 3.2.
+Verify the role and permissions list, sign out, then confirm an unassigned account sees restricted access. Admins and coordinators see operations. Recruiters see their permissions until the recruitment workspace is implemented.
 
 ### Neon connection verification
 
 Both migrations replayed successfully on Neon. Verified all five application tables, the public signing keys, the configured staff login form and a 20-usher availability check through Next.js. A signed-out staff session correctly returns HTTP 401. The approved administrator ID matched Neon Auth and the active admin role was verified. Interactive hosted sign-in remains to be verified by the account owner.
+
+### Phase 3.2 verification
+
+The third migration is applied on Neon. Verified the hosted inbox query and HTTP 401 when signed out. Open /staff to search requests, review messages, create a manual quote, record client acceptance and reserve staff. Calendar dates are in Lagos time. Use Team to add named ushers and check shifts. A roster entry has no login rights.
+
+After a frontend production build, run npm run test:workspace from backend to exercise a simulated coordinator session with a temporary database, isolated signing key and no outbound mail. This covers desktop quoting, holds, assignments, roster navigation, mobile calendar and removal. Six backend checks cover permissions, concurrent assignments, hold expiry and scheduling. No real client submissions were made by these tests.
