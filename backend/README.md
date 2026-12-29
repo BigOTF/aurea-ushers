@@ -32,3 +32,11 @@ Guests can request a team without an account. Staff sign in through Neon Auth. E
 - Keep payment state separate. Calculate amounts on the server in kobo. Verify payment reference, amount and currency. Handle duplicate callbacks once and flag late payments for review. Never confirm from a browser redirect.
 - Portfolio → event detail → related service → booking. Contact and recruitment submissions have separate inboxes, permissions and retention rules. Never index private submissions for AI.
 - Approved public content → chunk and embed → pgvector → retrieve relevant passages → answer with sources or offer human help. Live estimates and availability come from API tools. Route booking drafts through the same review screen. Keep forms available when AI is offline.
+
+## Phase 3.1 staff access
+
+GET /api/v1/staff/session accepts a Neon Auth bearer JWT. Supply NEON_AUTH_JWKS_URL, NEON_AUTH_ISSUER and NEON_AUTH_AUDIENCE from the trusted configuration of the same branch. The API checks the signature and required claims before looking up staff_access by exact issuer and subject. See [Neon authentication flow](https://neon.com/docs/auth/authentication-flow). No default administrator is created.
+
+Apply migration 002 with the application table owner. The server must be able to read staff_access under its row security policy. No client role is granted access. Provision approved identities in the database using their verified subject and issuer. Disable access by setting active to false. An admin has all permissions, a coordinator has bookings and contacts, and a recruiter has recruitment only. These initial roles are provisional.
+
+The session response contains only the role and permissions. Missing or invalid sessions return 401, inactive or unassigned staff return 403 and missing provider configuration returns 503 for bearer requests. Public bookings stay available independently. Staff sign-in and the operations UI remain pending.

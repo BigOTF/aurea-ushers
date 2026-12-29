@@ -1,6 +1,6 @@
 # Auréa Ushers - Development tracker
 
-**Current phase - Phase 2 implementation review**
+**Current phase - 3 - Staff operations**
 
 **Completed 2.5 - connect booking, contact and recruitment forms to Express**
 
@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up Phase 3 discussion before implementation**
+**Next up 3.1 Staff sign-in and hosted Neon verification**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -33,7 +33,7 @@ Every modal closes on an outside click, Escape or its close button. Restore focu
 
 ## Delivery rule
 
-Finish one numbered step at a time. Run relevant checks, record the outcome, check the item, review the staged diff and commit before starting the next step. If checks fail, fix them within that step. Keep credentials, personal data and generated output out of Git. Pause after Phase 2 for the Phase 3 discussion. Later phases are provisional.
+Finish one numbered step at a time. Run relevant checks, record the outcome, check the item, review the staged diff and commit before starting the next step. If checks fail, fix them within that step. Keep credentials, personal data and generated output out of Git. Later phases are provisional.
 
 
 ## Phase 1 · Public website and booking prototype
@@ -61,6 +61,8 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 ## Phase 3 · Staff operations
 
 - [ ] 3.1 Integrate Neon Auth, roles and access tests before exposing staff data.
+  - [x] Express token verification, database roles and permission checks.
+  - [ ] Staff sign-in UI and end-to-end verification with the Neon Auth branch.
 - [ ] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
 - [ ] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
 - [ ] 3.4 Test permissions, audit history and notification delivery end to end.
@@ -110,3 +112,7 @@ Both builds, frontend lint and type checks, four backend test groups and all 19 
 ### Public UI review
 
 Simplified navigation, headings, booking progress, calendar and quote review. All 19 browser tests passed, including accessibility checks on 14 routes. The production build and both focused booking tests passed again after the final review edits. Existing animation timings remain unchanged.
+
+### Booking recovery
+
+The time picker supports minute-level entry and closes without saving on outside click. The venue field requests an address. If availability is offline, visitors can retry or finish the draft. Final submission always requires the API. All 19 browser tests passed against isolated PostgreSQL, including a request for 20 ushers and 200 guests.
