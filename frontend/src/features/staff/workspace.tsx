@@ -1,4 +1,5 @@
 "use client";
+import { displayReference } from "@/utils/reference";
 import { StaffShell } from "./shell";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -118,6 +119,8 @@ export function Workspace({
         e.payload.email,
         e.payload.venue,
         e.reference,
+        displayReference(e.reference),
+        displayReference(e.reference).replaceAll("-", ""),
         serviceById(e.payload.service)?.name,
       ]
         .join(" ")
@@ -433,7 +436,7 @@ export function Workspace({
                     >
                       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-4 text-xs">
                         <span className="font-mono wrap-anywhere text-neutral-600">
-                          {selected.reference}
+                          {displayReference(selected.reference)}
                         </span>
                         <span className="rounded-md bg-black px-3 py-1.5 font-semibold text-white capitalize">
                           {status(selected)}

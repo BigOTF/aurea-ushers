@@ -7,8 +7,6 @@ import { Button } from "./button";
 import { Modal } from "./modal";
 import { fieldStyle } from "@/styles/forms";
 const two = (n: number) => String(n).padStart(2, "0");
-const hours = Array.from({ length: 12 }, (_, i) => two(i + 1));
-const minutes = Array.from({ length: 60 }, (_, i) => two(i));
 function split(value: string) {
   const [h, m] = value.split(":").map(Number);
   return [two(h % 12 || 12), two(m), h >= 12 ? "PM" : "AM"];
@@ -20,68 +18,108 @@ function Clock({
   value: string;
   onChange: (v: string) => void;
 }) {
-  const [parts, set] = useState(() => split(value || "12:00"));
+  const [initialHour, initialMinute, initialPeriod] = split(value || "12:00");
+  const [hour, setHour] = useState(initialHour);
+  const [minute, setMinute] = useState(initialMinute);
+  const [period, setPeriod] = useState(initialPeriod);
+  const valid = +hour >= 1 && +hour <= 12 && minute !== "" && +minute < 60;
+  const time =
+    two((Number(hour) % 12) + (period === "PM" ? 12 : 0)) + ":" + two(+minute);
   return (
-    <>
-      <div className="mb-3 text-center text-lg font-bold tabular-nums">
-        {parts[0]}:{parts[1]} {parts[2]}
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        {[hours, minutes, ["AM", "PM"]].map((items, i) => {
-          const name = ["Hour", "Minute", "Period"][i];
+    <div className="pt-1">
+      <div className="mb-5 text-sm font-bold">Start time</div>
+      <div className="flex items-end justify-between gap-2">
+        {[hour, minute].map((v, i) => {
+          const change = i ? setMinute : setHour;
+          const name = i ? "Minute" : "Hour";
           return (
-            <div key={name}>
-              <RadioGroup.Root
+            <label
+              key={name}
+              className="min-w-0 flex-1 text-center text-xs font-semibold text-neutral-600"
+            >
+              {name}
+              <input
                 aria-label={name}
-                value={parts[i]}
-                onValueChange={(v) =>
-                  set(parts.map((p, j) => (i === j ? v : p)))
+                aria-invalid={
+                  i ? minute === "" || +minute > 59 : +hour < 1 || +hour > 12
                 }
-                className="grid max-h-[min(35dvh,8.5rem)] gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain rounded-xl bg-neutral-100 p-1"
-              >
-                {items.map((item) => (
-                  <RadioGroup.Item key={item} value={item} asChild>
-                    <motion.button
-                      type="button"
-                      ref={(node) => {
-                        if (node && item === parts[i])
-                          node.scrollIntoView({ block: "nearest" });
-                      }}
-                      initial={false}
-                      animate={{
-                        backgroundColor:
-                          item === parts[i] ? "#111111" : "#f5f5f5",
-                        color: item === parts[i] ? "#ffffff" : "#171717",
-                      }}
-                      transition={{ duration: 0.4 }}
-                      whileTap={{ scale: 0.96 }}
-                      className="h-10 cursor-pointer rounded-lg text-sm font-semibold tabular-nums hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2"
-                    >
-                      {item}
-                    </motion.button>
-                  </RadioGroup.Item>
-                ))}
-              </RadioGroup.Root>
-            </div>
+                inputMode="numeric"
+                autoComplete="off"
+                value={v}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (/^\d{0,2}$/.test(next)) {
+                    change(next);
+                    if (!i && next.length === 2 && +next <= 12 && +next > 0)
+                      e.target
+                        .closest("[role=dialog]")
+                        ?.querySelector<HTMLInputElement>("[aria-label=Minute]")
+                        ?.focus();
+                  }
+                }}
+                onBlur={() => {
+                  change((current) => (current ? two(+current) : current));
+                }}
+                className="mt-2 h-20 w-full rounded-xl bg-neutral-100 text-center text-3xl font-bold text-black tabular-nums outline-offset-2 focus:outline-2 aria-invalid:ring-1 aria-invalid:ring-red-700"
+              />
+            </label>
           );
         })}
+        <RadioGroup.Root
+          aria-label="Period"
+          value={period}
+          onValueChange={setPeriod}
+          className="grid h-20 rounded-xl bg-neutral-100 p-1"
+        >
+          {["AM", "PM"].map((p) => (
+            <RadioGroup.Item asChild key={p} value={p}>
+              <motion.button
+                type="button"
+                animate={{
+                  backgroundColor: p === period ? "#111" : "#f5f5f5",
+                  color: p === period ? "#fff" : "#111",
+                }}
+                transition={{ duration: 0.4 }}
+                className="rounded-lg px-3 text-sm font-bold"
+              >
+                {p}
+              </motion.button>
+            </RadioGroup.Item>
+          ))}
+        </RadioGroup.Root>
       </div>
+      <div className="my-4 grid grid-cols-4 gap-2">
+        {["00", "15", "30", "45"].map((m) => (
+          <motion.button
+            key={m}
+            type="button"
+            aria-label={m + " minutes"}
+            aria-pressed={minute === m}
+            onClick={() => setMinute(m)}
+            whileTap={{ scale: 0.94 }}
+            className="rounded-lg border border-neutral-200 py-2 text-sm font-semibold aria-pressed:border-black aria-pressed:bg-neutral-100"
+          >
+            :{m}
+          </motion.button>
+        ))}
+      </div>
+      {!valid && (
+        <p role="alert" className="mb-3 text-sm text-red-700">
+          Use 1–12 for hours and 00–59 for minutes.
+        </p>
+      )}
       <Dialog.Close asChild>
         <Button
+          disabled={!valid}
           type="button"
-          className="mt-3 h-10 w-full py-2"
-          onClick={() =>
-            onChange(
-              two((Number(parts[0]) % 12) + (parts[2] === "PM" ? 12 : 0)) +
-                ":" +
-                parts[1],
-            )
-          }
+          className="w-full"
+          onClick={() => onChange(time)}
         >
           Set time
         </Button>
       </Dialog.Close>
-    </>
+    </div>
   );
 }
 export function TimePicker({

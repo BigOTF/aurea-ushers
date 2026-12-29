@@ -44,7 +44,8 @@ export default async function Services() {
         </ScrollPhoto>
         <div
           className={
-            wrap + " grid gap-10 py-16 lg:grid-cols-[1.4fr_1fr] lg:py-24"
+            wrap +
+            " grid items-center gap-10 py-16 lg:grid-cols-[1.4fr_1fr] lg:py-24"
           }
         >
           <div>

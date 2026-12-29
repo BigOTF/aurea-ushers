@@ -2,8 +2,10 @@ import { test, expect } from "@playwright/test";
 test("home stories and questions", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.locator("blockquote")).toHaveCount(3);
-  await expect(page.locator("figcaption img")).toHaveCount(3);
+  await expect(page.getByRole("blockquote")).toHaveCount(6);
+  await expect(page.locator("[aria-hidden=false] figcaption img")).toHaveCount(
+    3,
+  );
   await page.getByRole("link", { name: "Our services", exact: true }).click();
   for (const [name, id] of [
     ["VIP hospitality", "vip"],

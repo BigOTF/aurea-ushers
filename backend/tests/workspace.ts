@@ -110,6 +110,15 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await expect(
         page.getByRole("heading", { name: "Event inbox" }),
       ).toBeVisible({ timeout: 10000 });
+      const code = await page
+        .getByText(/^[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/)
+        .innerText();
+      const search = page.getByLabel("Search requests");
+      await search.fill(code);
+      await expect(
+        page.getByRole("heading", { name: "Sample Guest" }),
+      ).toBeVisible();
+      await search.clear();
       await button("Requested").click();
       await page.getByLabel("Quote amount").fill("150000.50");
       await button("Review quote").click();
@@ -189,6 +198,10 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         .toBeGreaterThan(0);
       await page.getByRole("button", { name: /Lagos live sessions/ }).click();
       await page.getByLabel("Title").fill("Edited show");
+      await page.screenshot({
+        path: "../frontend/.next/plan.png",
+        fullPage: true,
+      });
       await button("Unpublish and save").click();
       await expect(page.getByText("Draft saved")).toBeVisible();
       const publicPlans = async () =>

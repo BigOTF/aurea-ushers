@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 const questions = [
   [
@@ -24,85 +25,164 @@ const questions = [
     "Can I apply to join the team?",
     "Yes. Use the Join our team form to send us your experience, city and availability.",
   ],
+  [
+    "How do I get a quote?",
+    "Choose your event type and date, then add your venue, guest count and team size. We review those details before sending a quote.",
+  ],
+  [
+    "Can ushers manage a separate VIP entrance?",
+    "Yes. Tell us which guests need separate access and who should meet them inside the venue.",
+  ],
+  [
+    "How do I change a request?",
+    "Send us your reference and the details you want to change through the contact form. We’ll check availability again if your timing changes.",
+  ],
+];
+const topics = [
+  "Staffing",
+  "Staffing",
+  "Booking",
+  "Booking",
+  "Careers",
+  "Booking",
+  "Staffing",
+  "Booking",
 ];
 export function Questions({ landing = false }: { landing?: boolean }) {
   const [active, set] = useState<number | null>(landing ? 0 : null);
+  const [term, search] = useState("");
+  const [topic, choose] = useState("All");
+  const rows = questions
+    .map(([question, answer], i) => ({ question, answer, i }))
+    .filter(({ question, answer, i }) =>
+      landing
+        ? i < 4
+        : (topic === "All" || topics[i] === topic) &&
+          (question + " " + answer)
+            .toLowerCase()
+            .includes(term.trim().toLowerCase()),
+    );
   return (
     <>
-      <div>
-        {questions
-          .slice(0, landing ? 4 : questions.length)
-          .map(([question, answer], i) => {
-            const open = i === active;
-            return (
-              <section
-                key={question}
-                className={
-                  landing
-                    ? "mb-3 rounded-xl border border-black/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
-                    : "mb-3 rounded-xl bg-neutral-100 px-5 sm:px-8 has-[[aria-expanded=true]]:bg-black has-[[aria-expanded=true]]:text-white"
-                }
-              >
-                <h2>
-                  <button
-                    aria-expanded={open}
-                    aria-controls={"answer" + i}
-                    onClick={() => set(open ? null : i)}
-                    className={
-                      landing
-                        ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-black"
-                        : "flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-bold md:text-xl"
-                    }
+      <div className="min-w-0">
+        {!landing && (
+          <>
+            <label className="flex items-center gap-3 rounded-xl border border-neutral-300 px-5 focus-within:border-black">
+              <Search size={19} />
+              <input
+                aria-label="Search questions"
+                type="search"
+                placeholder="Search questions"
+                value={term}
+                onChange={(e) => search(e.target.value)}
+                className="h-14 w-full min-w-0 outline-none"
+              />
+            </label>
+            <div className="my-6 flex flex-wrap gap-2">
+              {["All", "Booking", "Staffing", "Careers"].map((name) => (
+                <motion.button
+                  key={name}
+                  aria-pressed={topic === name}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => {
+                    choose(name);
+                    set(null);
+                  }}
+                  className="rounded-full border border-neutral-200 px-3 py-2 text-sm font-semibold aria-pressed:bg-black aria-pressed:text-white"
+                >
+                  {name}
+                </motion.button>
+              ))}
+            </div>
+            {!rows.length && (
+              <p role="status">
+                No matching questions.{" "}
+                <button
+                  className="font-bold underline"
+                  onClick={() => {
+                    search("");
+                    choose("All");
+                  }}
+                >
+                  Clear filters
+                </button>
+              </p>
+            )}
+          </>
+        )}
+        {rows.map(({ question, answer, i }) => {
+          const open = i === active;
+          return (
+            <section
+              key={question}
+              className={
+                landing
+                  ? "mb-3 rounded-xl border border-black/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
+                  : "mb-3 rounded-xl bg-neutral-100 px-5 sm:px-8 has-[[aria-expanded=true]]:bg-black has-[[aria-expanded=true]]:text-white"
+              }
+            >
+              <h2>
+                <button
+                  aria-expanded={open}
+                  aria-controls={"answer" + i}
+                  onClick={() => set(open ? null : i)}
+                  className={
+                    landing
+                      ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-black"
+                      : "flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-bold md:text-xl"
+                  }
+                >
+                  <span>{question}</span>
+                  <motion.span
+                    aria-hidden
+                    initial={false}
+                    animate={{
+                      backgroundColor: open
+                        ? landing
+                          ? "#111"
+                          : "#525252"
+                        : "#aaa",
+                    }}
+                    className="flex h-7 w-12 shrink-0 items-center rounded-full p-1"
                   >
-                    <span>{question}</span>
                     <motion.span
-                      aria-hidden
+                      className="size-5 rounded-full bg-white shadow-sm"
                       initial={false}
-                      animate={{
-                        backgroundColor: open
-                          ? landing
-                            ? "#111"
-                            : "#525252"
-                          : "#aaa",
+                      animate={{ x: open ? 20 : 0 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 440,
+                        damping: 30,
                       }}
-                      className="flex h-7 w-12 shrink-0 items-center rounded-full p-1"
+                    />
+                  </motion.span>
+                </button>
+              </h2>
+              <div id={"answer" + i}>
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden"
                     >
-                      <motion.span
-                        className="size-5 rounded-full bg-white shadow-sm"
-                        initial={false}
-                        animate={{ x: open ? 20 : 0 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 440,
-                          damping: 30,
-                        }}
-                      />
-                    </motion.span>
-                  </button>
-                </h2>
-                <div id={"answer" + i}>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="max-w-2xl pb-8 leading-7">{answer}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </section>
-            );
-          })}
-        <Link
-          className="mt-7 inline-block rounded-full border border-black px-6 py-3 text-sm font-bold hover:bg-black hover:text-white"
-          href={landing ? "/faq" : "/contact"}
-        >
-          {landing ? "View all questions ↗" : "Ask a different question"}
-        </Link>
+                      <p className="max-w-2xl pb-8 leading-7">{answer}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </section>
+          );
+        })}
+        {landing && (
+          <Link
+            className="mt-7 inline-block rounded-full border border-black px-6 py-3 text-sm font-bold hover:bg-black hover:text-white"
+            href={landing ? "/faq" : "/contact"}
+          >
+            {landing ? "View all questions ↗" : "Ask a different question"}
+          </Link>
+        )}
       </div>
     </>
   );

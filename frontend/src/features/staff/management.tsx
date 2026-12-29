@@ -1,4 +1,5 @@
 "use client";
+import { displayReference } from "@/utils/reference";
 import { useRef, useState, useTransition } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { StaffShell } from "./shell";
@@ -133,6 +134,9 @@ export function Management({
               ?.filter((a) => a.reference === id)
               .map(({ payload: p, reference, decision, created }) => (
                 <section key={reference} className="space-y-5">
+                  <p className="font-mono text-sm">
+                    {displayReference(reference)}
+                  </p>
                   <h2 className="text-3xl font-bold">{p.name}</h2>
                   <p>
                     Applied {displayTime(created)} · {p.location}

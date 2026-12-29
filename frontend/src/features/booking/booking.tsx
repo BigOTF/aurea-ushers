@@ -15,6 +15,10 @@ import { serviceById } from "@/data/services";
 import { label } from "@/components/layout/brand";
 import Image from "next/image";
 import {
+  Pencil,
+  CalendarDays,
+  Users,
+  UserRound,
   ArrowRight,
   ArrowLeft,
   Check,
@@ -167,7 +171,7 @@ export function Booking({ initial }: { initial: string }) {
   }
   if (receipt)
     return (
-      <div className="pt-16">
+      <div className="bg-neutral-50 px-4 py-14">
         <h1 className="sr-only">Plan your event</h1>
         <Receipt receipt={receipt} />
       </div>
@@ -249,30 +253,46 @@ export function Booking({ initial }: { initial: string }) {
           >
             {step === 3 ? (
               <>
-                <p role="status">
+                <h2 className="text-3xl font-extrabold tracking-tight">
+                  Review your request
+                </h2>
+                <p role="status" className="-mt-4 text-sm text-neutral-600">
                   Requesting a quote doesn’t reserve your date.
                 </p>
                 {groups.map((fields, i) => (
-                  <section key={i} className="border-t border-black/20 pt-5">
-                    <div className="mb-4 flex items-center justify-between">
-                      <h3 className={label}>{headings[i]}</h3>
+                  <section
+                    key={i}
+                    className="overflow-hidden rounded-2xl border border-neutral-200"
+                  >
+                    <div className="flex items-center justify-between bg-neutral-100 px-5 py-3">
+                      <h3 className={label + " flex items-center gap-2"}>
+                        {
+                          [
+                            <CalendarDays key="e" size={17} />,
+                            <Users key="s" size={17} />,
+                            <UserRound key="c" size={17} />,
+                          ][i]
+                        }
+                        {headings[i]}
+                      </h3>
                       <button
                         type="button"
-                        className="text-sm font-bold underline underline-offset-4"
+                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-bold hover:shadow-sm"
                         onClick={() => go(i)}
                       >
+                        <Pencil size={14} />
                         Edit<span className="sr-only"> {headings[i]}</span>
                       </button>
                     </div>
-                    <dl>
+                    <dl className="grid gap-5 p-5 sm:grid-cols-2">
                       {fields
                         .filter((k) => data[k]?.trim())
                         .map((k) => (
                           <div
                             key={k}
-                            className="grid grid-cols-[2fr_3fr] gap-3 py-1.5 text-sm sm:text-base"
+                            className="min-w-0 space-y-1 text-sm sm:text-base"
                           >
-                            <dt className="text-neutral-600">
+                            <dt className="text-xs font-semibold text-neutral-600">
                               {labels[k].replace(" (optional)", "")}
                             </dt>
                             <dd className="font-semibold wrap-anywhere">
@@ -284,13 +304,20 @@ export function Booking({ initial }: { initial: string }) {
                                     ).toLocaleDateString("en-GB", {
                                       dateStyle: "medium",
                                     })
-                                  : data[k]}
+                                  : k === "time"
+                                    ? new Date(
+                                        "2000-01-01T" + data.time,
+                                      ).toLocaleTimeString("en-US", {
+                                        hour: "numeric",
+                                        minute: "2-digit",
+                                      })
+                                    : data[k]}
                             </dd>
                           </div>
                         ))}
                     </dl>
                     {i === 0 && (
-                      <p className="mt-3 text-sm text-neutral-600">
+                      <p className="mx-5 mb-5 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
                         Ends in Lagos on {endTime(data)}
                       </p>
                     )}

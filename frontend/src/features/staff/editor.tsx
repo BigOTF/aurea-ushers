@@ -19,7 +19,7 @@ export function Editor({
   const current = events.find((e) => e.image === photo)!;
   return (
     <form
-      className="space-y-5"
+      className="space-y-6 text-sm [&_input]:border-neutral-300 [&_textarea]:border-neutral-300 [&_textarea]:leading-6"
       onSubmit={(ev) => {
         ev.preventDefault();
         const form = new FormData(ev.currentTarget),
@@ -45,7 +45,7 @@ export function Editor({
         });
       }}
     >
-      <h2 className="text-2xl font-extrabold">
+      <h2 className="border-b border-neutral-200 pb-5 text-2xl font-extrabold tracking-tight">
         {plan ? "Edit plan" : "New plan"}
       </h2>
       <label className="block font-semibold">
@@ -58,93 +58,128 @@ export function Editor({
           className={fieldStyle}
         />
       </label>
-      <label className="block font-semibold">
-        URL ending
-        <input
-          name="id"
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          title="Use lowercase letters, digits and hyphens"
-          readOnly={!!plan}
-          placeholder="lagos-show"
-          maxLength={80}
-          defaultValue={plan?.id}
-          required
-          className={fieldStyle}
-        />
-      </label>
-      <label className="block font-semibold">
-        Location
-        <input
-          name="area"
-          maxLength={140}
-          required
-          defaultValue={plan?.area}
-          className={fieldStyle}
-        />
-      </label>
-      <div className="flex flex-wrap gap-2">
-        {services.map((s) => (
-          <motion.button
-            key={s.id}
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            aria-pressed={service === s.id}
-            onClick={() => choose(s.id)}
-            className="rounded-lg border p-3 text-sm font-bold aria-pressed:bg-black aria-pressed:text-white"
-          >
-            {s.name}
-          </motion.button>
-        ))}
+      <div className="grid gap-4 xl:grid-cols-2">
+        <label className="block font-semibold">
+          URL ending
+          <input
+            name="id"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            title="Use lowercase letters, digits and hyphens"
+            readOnly={!!plan}
+            placeholder="lagos-show"
+            maxLength={80}
+            defaultValue={plan?.id}
+            required
+            className={fieldStyle}
+          />
+        </label>
+        <label className="block font-semibold">
+          Location
+          <input
+            name="area"
+            maxLength={140}
+            required
+            defaultValue={plan?.area}
+            className={fieldStyle}
+          />
+        </label>
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        {events.map((e) => (
-          <motion.button
-            key={e.id}
-            type="button"
-            aria-pressed={photo === e.image}
-            className="aria-pressed:ring-2 aria-pressed:ring-offset-2"
-            onClick={() => pick(e.image)}
-            whileTap={{ scale: 0.96 }}
-          >
-            <Photo id={e.image} alt={e.alt} className="aspect-video" />
-          </motion.button>
-        ))}
-      </div>
+      <fieldset>
+        <legend className="mb-3 font-bold">Service</legend>
+        <div className="flex flex-wrap gap-2">
+          {services.map((s) => (
+            <motion.button
+              key={s.id}
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              aria-pressed={service === s.id}
+              onClick={() => choose(s.id)}
+              className="rounded-lg border border-neutral-200 px-3 py-2 text-sm font-bold aria-pressed:bg-black aria-pressed:text-white"
+            >
+              {s.name}
+            </motion.button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 font-bold">Cover photograph</legend>
+        <div className="grid grid-cols-3 gap-3">
+          {events.map((e) => (
+            <motion.button
+              key={e.id}
+              type="button"
+              aria-pressed={photo === e.image}
+              className="overflow-hidden rounded-lg opacity-65 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-offset-2"
+              onClick={() => pick(e.image)}
+              whileTap={{ scale: 0.96 }}
+            >
+              <Photo id={e.image} alt={e.alt} className="aspect-video" />
+            </motion.button>
+          ))}
+        </div>
+      </fieldset>
       <label className="block font-semibold">
         Brief
         <textarea
           name="brief"
+          rows={4}
+          placeholder="What does the organiser need from the team?"
           required
           maxLength={800}
           className={fieldStyle}
           defaultValue={plan?.brief}
         />
       </label>
-      {["Before", "During", "After"].map((name, i) => (
-        <div key={name} className="grid gap-3 sm:grid-cols-[1fr_2fr]">
-          <label className="font-semibold">
-            Station {i + 1}
-            <input
-              name={"station" + i}
-              required
-              maxLength={100}
-              className={fieldStyle}
-              defaultValue={plan?.stations[i]}
-            />
-          </label>
-          <label className="font-semibold">
-            {name} the event
-            <textarea
-              name={"step" + i}
-              required
-              maxLength={1000}
-              defaultValue={plan?.plan[i]}
-              className={fieldStyle}
-            />
-          </label>
+      <fieldset className="rounded-xl bg-neutral-100 p-5">
+        <h3 className="mb-4 text-lg font-bold">Staff positions</h3>
+        <div className="grid gap-3 xl:grid-cols-3">
+          {["Guest check-in", "VIP entrance", "Main hall"].map((example, i) => (
+            <label key={example} className="font-semibold">
+              Station {i + 1}
+              <input
+                name={"station" + i}
+                required
+                maxLength={100}
+                placeholder={example}
+                className={fieldStyle}
+                defaultValue={plan?.stations[i]}
+              />
+            </label>
+          ))}
         </div>
-      ))}
-      <div className="flex flex-wrap gap-4">
+      </fieldset>
+      <section>
+        <h3 className="mb-5 text-lg font-bold">Event timeline</h3>
+        {["Before", "During", "After"].map((name, i) => (
+          <div key={name} className="relative flex gap-4 pb-5 last:pb-0">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white">
+              0{i + 1}
+            </span>
+            {i < 2 && (
+              <span className="absolute top-9 bottom-1 left-4 border-l border-neutral-200" />
+            )}
+            <label className="min-w-0 flex-1 pt-1 font-bold">
+              {name} the event
+              <textarea
+                rows={3}
+                name={"step" + i}
+                required
+                maxLength={1000}
+                defaultValue={plan?.plan[i]}
+                placeholder={
+                  [
+                    "Brief the team and check the guest list",
+                    "Guide arrivals and manage seating",
+                    "Direct guests to exits and return materials",
+                  ][i]
+                }
+                className={fieldStyle}
+              />
+            </label>
+          </div>
+        ))}
+      </section>
+      <div className="flex flex-wrap justify-end gap-3 border-t border-neutral-200 pt-5">
         <Button
           value="draft"
           className="border bg-white text-black hover:bg-neutral-100"

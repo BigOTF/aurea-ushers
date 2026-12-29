@@ -1,3 +1,4 @@
+import { displayReference } from "../utils/reference.js";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
 import type { Settings } from "../config/env.js";
@@ -91,7 +92,7 @@ export function mailer(config: Settings, transport: typeof fetch = fetch) {
         from: config.MAIL_FROM,
         to: [job.recipient],
         subject: "Auréa Ushers · Request update",
-        text: text + "\nReference: " + job.reference,
+        text: text + "\nReference: " + displayReference(job.reference),
       }),
     });
     if (!reply.ok) throw Error("Delivery failed");

@@ -87,19 +87,16 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   const clock = page.getByRole("dialog", { name: "Start time" });
   await expect(clock).toHaveCSS("max-width", "304px");
   await expect(clock.getByText("Start time in Lagos")).toHaveCount(0);
-  await page
-    .getByRole("radiogroup", { name: "Minute" })
-    .getByRole("radio", { name: "14" })
-    .click();
-  await page.getByRole("radio", { name: "AM", exact: true }).click();
-  await expect(page.getByText("12:14 AM", { exact: true })).toBeVisible();
+  await clock.getByLabel("Minute", { exact: true }).fill("65");
+  await expect(clock.getByText("Set time")).toBeDisabled();
+  await clock.getByLabel("Minute", { exact: true }).fill("14");
+  await clock.getByRole("radio", { name: "AM", exact: true }).click();
+  await expect(clock.getByLabel("Minute", { exact: true })).toHaveValue("14");
   await page.mouse.click(8, 150);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await start.click();
-  await page
-    .getByRole("radiogroup", { name: "Hour" })
-    .getByRole("radio", { name: "11" })
-    .click();
+  await clock.getByLabel("Hour", { exact: true }).fill("11");
+  await page.screenshot({ path: ".next/clock.jpg" });
   await page.getByRole("button", { name: "Set time", exact: true }).click();
   await expect(start).toContainText("11:00 PM");
   await page.getByLabel("Venue address").fill("Island, Lagos");
@@ -134,12 +131,37 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await expect(page.getByText("Dress code (optional)")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit Staffing" }).click();
   await expect(page.getByLabel("Number of ushers")).toHaveValue("20");
-  if (process.env.LIVE_INTAKE) {
-    await next.click();
-    await page.getByText("Review details").click();
-    await page.getByRole("button", { name: "Request quote" }).click();
-    await expect(page.getByText("Booking request received")).toBeVisible();
-    expect(page.url()).not.toContain("guest");
+  if (!process.env.LIVE_INTAKE) {
+    await page.route("**/api/v1/bookings", (route) =>
+      route.fulfill({
+        json: {
+          status: "requested",
+          reference: "5a6bf12f-ee33-475f-b6d7-75cbd1492aac",
+        },
+      }),
+    );
+    await page
+      .context()
+      .grantPermissions(["clipboard-write", "clipboard-read"]);
+  }
+  await next.click();
+  await page.getByText("Review details").click();
+  await page.getByRole("button", { name: "Request quote" }).click();
+  await expect(page.getByText("Booking request received")).toBeVisible();
+  expect(page.url()).not.toContain("guest");
+  if (!process.env.LIVE_INTAKE) {
+    await expect(page.getByText("5A6B-F12F-EE33")).toBeInViewport();
+    await expect(page.getByText("Booking request received")).toBeFocused();
+    await page.screenshot({ path: ".next/receipt.jpg" });
+    await page.getByRole("button", { name: "Copy", exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe("5A6B-F12F-EE33");
+    const download = page.waitForEvent("download");
+    await page.getByText("Download").click();
+    expect((await download).suggestedFilename()).toBe(
+      "Aurea-5A6B-F12F-EE33.txt",
+    );
   }
 });
 test("FAQ opens and closes", async ({ page }) => {

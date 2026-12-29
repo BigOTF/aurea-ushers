@@ -1,3 +1,4 @@
+import { Reviews } from "@/features/home/reviews";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -16,26 +17,6 @@ const duties = [
   [Armchair, "Seating support"],
   [ContactRound, "VIP protocol"],
 ] as const;
-const stories = [
-  [
-    "tomi",
-    "Tomi A.",
-    "Product launch",
-    "Our guest list changed on the morning of the launch. The team updated the desk copy and made sure our partners had somewhere to sit.",
-  ],
-  [
-    "chidi",
-    "Chidi O.",
-    "Conference organiser",
-    "Our speakers and delegates arrived on the same bus. The ushers split the queue at the door and got everyone to the right desk before the first session.",
-  ],
-  [
-    "funmi",
-    "Funmi K.",
-    "Awards dinner",
-    "The ushers knew which tables the nominees were sitting at. When it was time for the group photo, everyone was ready by the stage.",
-  ],
-];
 const heading =
   "text-4xl font-extrabold leading-[1.05] tracking-[-.05em] md:text-6xl";
 export default function Home() {
@@ -109,49 +90,7 @@ export default function Home() {
         </div>
       </section>
       <Arrival>
-        <section className="bg-neutral-100 py-20 lg:py-28">
-          <div className={wrap}>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-              <h2 className={heading}>What clients say</h2>
-              <p className="text-sm text-neutral-600">
-                Sample reviews · Illustrative portraits
-              </p>
-            </div>
-            <div className="grid gap-5 lg:grid-cols-3">
-              {stories.map(([portrait, name, role, quote]) => (
-                <figure
-                  key={name}
-                  className="flex flex-col rounded-2xl bg-white p-6 md:p-8"
-                >
-                  <span
-                    aria-hidden
-                    className="h-12 text-7xl font-extrabold leading-none"
-                  >
-                    “
-                  </span>
-                  <blockquote className="mt-2 mb-8 grow text-lg leading-8">
-                    {quote}
-                  </blockquote>
-                  <figcaption className="flex items-center gap-3 border-t border-black/15 pt-5">
-                    <Image
-                      width={48}
-                      height={48}
-                      className="size-12 shrink-0 rounded-full object-cover grayscale"
-                      src={"/nigeria/" + portrait + ".webp"}
-                      alt=""
-                    />
-                    <span>
-                      <strong>{name}</strong>
-                      <span className="block text-sm text-neutral-600">
-                        {role}
-                      </span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Reviews />
       </Arrival>
       <section
         className={
