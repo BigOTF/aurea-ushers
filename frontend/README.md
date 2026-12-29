@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 3.1 First administrator and authenticated sign-in verification**
+**Next up 3.2 Staff operations workspace**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -60,7 +60,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 
 ## Phase 3 · Staff operations
 
-- [ ] 3.1 Integrate Neon Auth, roles and access tests before exposing staff data.
+- [x] 3.1 Integrate Neon Auth, roles and access tests before exposing staff data.
   - [x] Express token verification, database roles and permission checks.
   - [x] Staff sign-in, sign-out, access states and one-time admin setup.
   - [ ] Verify sign-in, sign-out and permissions with a hosted Neon branch.
@@ -126,4 +126,4 @@ Verify the role and permissions list, sign out, then confirm an unassigned accou
 
 ### Neon connection verification
 
-Both migrations replayed successfully on Neon. Verified all five application tables, the public signing keys, the configured staff login form and a 20-usher availability check through Next.js. A signed-out staff session correctly returns HTTP 401. Authenticated verification awaits an approved user.
+Both migrations replayed successfully on Neon. Verified all five application tables, the public signing keys, the configured staff login form and a 20-usher availability check through Next.js. A signed-out staff session correctly returns HTTP 401. The approved administrator ID matched Neon Auth and the active admin role was verified. Interactive hosted sign-in remains to be verified by the account owner.
