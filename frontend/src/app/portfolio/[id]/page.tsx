@@ -35,7 +35,7 @@ export default async function EventPlan({
     <div className={wrap + " pt-10 pb-20"}>
       <Link
         href="/portfolio"
-        className="inline-flex items-center gap-2 text-sm font-bold"
+        className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-3 text-sm font-bold hover:bg-neutral-100"
       >
         <ArrowLeft size={16} />
         All event plans
@@ -44,14 +44,16 @@ export default async function EventPlan({
         Sample brief · {event.area}
       </p>
       <h1 className={title + " my-5"}>{event.name}</h1>
-      <p className="mb-10 max-w-2xl text-xl leading-8">{event.brief}</p>
+      <p className="mb-10 max-w-2xl text-lg leading-8 text-neutral-700">
+        {event.brief}
+      </p>
       <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
         <Modal
           wide
           title={event.name}
           trigger={
             <button
-              className="relative min-h-64 overflow-hidden rounded-xl md:min-h-96"
+              className="group relative min-h-64 overflow-hidden rounded-xl md:min-h-96"
               aria-label="Enlarge photograph"
             >
               <Image
@@ -60,7 +62,7 @@ export default async function EventPlan({
                 sizes="(min-width:1024px) 60vw,100vw"
                 src={"/" + event.image + ".webp"}
                 alt={event.alt}
-                className="object-cover grayscale"
+                className="object-cover grayscale motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105"
               />
               <Expand
                 className="absolute right-4 bottom-4 rounded-md bg-white p-3"

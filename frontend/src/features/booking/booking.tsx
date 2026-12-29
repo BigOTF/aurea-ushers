@@ -173,8 +173,8 @@ export function Booking({ initial }: { initial: string }) {
       </div>
     );
   return (
-    <div className="mx-auto grid max-w-[1680px] lg:grid-cols-[31%_minmax(0,1fr)]">
-      <aside className="relative isolate flex min-h-36 items-end overflow-hidden bg-black text-white lg:min-h-[calc(100svh-5.5rem)]">
+    <div className="mx-auto grid max-w-[1600px] items-start gap-5 px-4 py-5 sm:px-8 lg:grid-cols-[32%_minmax(0,1fr)] lg:gap-10 lg:py-8">
+      <aside className="relative isolate flex min-h-36 items-end overflow-hidden rounded-2xl bg-black text-white lg:sticky lg:top-28 lg:min-h-[calc(100svh-9rem)]">
         <Image
           src="/staff/crowd.webp"
           fill
@@ -184,7 +184,7 @@ export function Booking({ initial }: { initial: string }) {
           className="-z-20 object-cover grayscale"
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/55 to-black/10" />
-        <div className="w-full px-6 py-7 sm:px-10 lg:sticky lg:bottom-0 lg:px-[3vw] lg:py-14">
+        <div className="w-full px-6 py-7 sm:px-10 lg:px-[2.5vw] lg:py-10">
           <h1 className="text-[clamp(2rem,4.4vw,4.8rem)] font-extrabold leading-[1.03] tracking-[-.045em] text-balance">
             Plan your event
           </h1>
@@ -199,13 +199,13 @@ export function Booking({ initial }: { initial: string }) {
           e.preventDefault();
           void next();
         }}
-        className="mx-auto w-full max-w-[960px] min-w-0 px-5 py-8 sm:px-10 lg:px-[4vw] lg:py-12"
+        className="mx-auto w-full max-w-[960px] min-w-0 px-1 py-4 sm:px-5 lg:px-[2vw] lg:py-5"
       >
         <ol
           ref={heading}
           tabIndex={-1}
           aria-label="Quote progress"
-          className="mb-8 grid scroll-mt-28 grid-cols-4 gap-2 focus:outline-none sm:mb-10 sm:gap-4"
+          className="mb-8 grid scroll-mt-28 rounded-xl bg-neutral-100 p-4 sm:p-6 grid-cols-4 gap-2 focus:outline-none sm:mb-10 sm:gap-4"
         >
           {headings.map((h, i) => (
             <li

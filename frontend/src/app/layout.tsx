@@ -19,7 +19,7 @@ export default function RootLayout({
       lang="en"
       className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-pt-22"
     >
-      <body className="bg-white text-black antialiased">
+      <body className="bg-white text-black antialiased [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden [&_button:enabled]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_a[href]]:cursor-pointer [&_[role=button]:not([aria-disabled=true])]:cursor-pointer [&_label:has(input:is([type=radio],[type=checkbox]):enabled)]:cursor-pointer [&_input:is([type=checkbox],[type=radio]):enabled]:cursor-pointer">
         <MotionProvider>
           <Header />
           <main id="content" tabIndex={-1}>

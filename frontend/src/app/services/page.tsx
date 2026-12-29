@@ -1,3 +1,5 @@
+import { ScrollPhoto } from "@/components/shared/scroll-photo";
+import Image from "next/image";
 import { publishedPlans } from "@/services/portfolio";
 import { wrap, title } from "@/components/layout/brand";
 import { Photo, sectionTitle } from "@/components/shared/editorial";
@@ -29,7 +31,17 @@ export default async function Services() {
 
   return (
     <>
-      <header className="bg-black bg-[url(/grain.png)] text-white">
+      <header className="relative isolate overflow-hidden bg-black text-white">
+        <ScrollPhoto className="absolute! inset-0 -z-10">
+          <Image
+            fill
+            preload
+            sizes="100vw"
+            className="object-cover grayscale opacity-35"
+            src="/staff/stage.webp"
+            alt=""
+          />
+        </ScrollPhoto>
         <div
           className={
             wrap + " grid gap-10 py-16 lg:grid-cols-[1.4fr_1fr] lg:py-24"
@@ -37,21 +49,24 @@ export default async function Services() {
         >
           <div>
             <h1 className={title}>
-              Event staffing
+              Staffing for
               <br />
-              in Lagos
+              your event.
             </h1>
             <p className="mt-7 max-w-lg text-lg leading-8 text-neutral-300">
               From the registration desk to the front row, we guide guests
               through your venue.
             </p>
           </div>
-          <nav aria-label="Service directory">
+          <nav
+            aria-label="Service directory"
+            className="rounded-2xl border border-white/20 bg-black/50 px-6 py-3 backdrop-blur-md"
+          >
             {directory.map(({ service: s }) => (
               <Link
                 key={s.id}
                 href={"#" + s.id}
-                className="group flex items-center gap-5 border-b border-white/30 py-4 text-lg font-bold"
+                className="group flex items-center gap-5 border-b border-white/30 py-4 last:border-0 text-lg font-bold"
               >
                 {s.name}
                 <ArrowUpRight
@@ -74,12 +89,15 @@ export default async function Services() {
               <Arrival>
                 <Photo
                   id={e.image}
-                  className="aspect-[5/4] rounded-xl"
+                  className="aspect-[5/4] rounded-2xl"
                   alt={e.alt}
                 />
               </Arrival>
             </div>
             <div>
+              <span className="mb-5 flex items-center gap-3 text-sm font-bold tabular-nums">
+                <span className="w-9 border-t" />0{i + 1}
+              </span>
               <h2
                 className={
                   sectionTitle + " lg:text-[clamp(2.5rem,3.8vw,3.6rem)]"

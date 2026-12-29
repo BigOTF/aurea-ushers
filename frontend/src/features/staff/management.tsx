@@ -1,6 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState, useTransition } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { StaffShell } from "./shell";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/shared/form-error";
@@ -17,6 +17,10 @@ export function Management({
   applications?: Applicant[];
   admin: boolean;
 }) {
+  const list = useRef<HTMLDivElement>(null);
+  const { scrollYProgress, scrollY } = useScroll({ container: list });
+  const topFade = useTransform(scrollY, [0, 36], [0, 1]);
+  const bottomFade = useTransform(scrollYProgress, [0.85, 1], [1, 0]);
   const [id, select] = useState("");
   const [message, report] = useState("");
   const [success, say] = useState("");
@@ -50,10 +54,10 @@ export function Management({
         disabled={pending}
         className="grid min-w-0 items-start gap-5 md:grid-cols-[1fr_2fr] [&>div]:rounded-2xl [&>div]:bg-white [&>div]:p-5 [&>div]:shadow-sm"
       >
-        <aside className="max-h-72 overflow-y-auto rounded-2xl bg-white p-3 shadow-sm md:max-h-[70vh]">
+        <aside className="rounded-2xl bg-white p-3 shadow-sm">
           {articles && (
             <Button
-              className="mb-4"
+              className="mb-3 w-full"
               onClick={() => {
                 select("");
                 report("");
@@ -63,35 +67,59 @@ export function Management({
               New plan
             </Button>
           )}
-          {!articles && !applications?.length && <p>No applications yet.</p>}
-          {(
-            articles?.map((a) => ({
-              key: a.content.id,
-              name: a.content.name,
-              status: a.published ? "Published" : "Draft",
-            })) ??
-            applications?.map((a) => ({
-              key: a.reference,
-              name: a.payload.name,
-              status: a.decision,
-            })) ??
-            []
-          ).map((row) => (
-            <motion.button
-              key={row.key}
-              whileTap={{ scale: 0.98 }}
-              aria-pressed={id === row.key}
-              className="block w-full cursor-pointer rounded-xl p-4 hover:bg-neutral-100 text-left wrap-anywhere aria-pressed:bg-black aria-pressed:text-white"
-              onClick={() => {
-                select(row.key);
-                report("");
-                say("");
-              }}
+          <div className="relative">
+            <motion.div
+              aria-hidden
+              style={{ opacity: topFade }}
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-7 bg-linear-to-b from-white to-transparent"
+            />
+            <div
+              tabIndex={0}
+              aria-label={articles ? "Event plans" : "Candidates"}
+              role="region"
+              ref={list}
+              className="max-h-64 overflow-y-auto rounded-lg pb-5 md:max-h-[62vh]"
             >
-              <strong>{row.name}</strong>
-              <span className="block text-sm capitalize">{row.status}</span>
-            </motion.button>
-          ))}
+              {!articles && !applications?.length && (
+                <p>No applications yet.</p>
+              )}
+              {(
+                articles?.map((a) => ({
+                  key: a.content.id,
+                  name: a.content.name,
+                  status: a.published ? "Published" : "Draft",
+                })) ??
+                applications?.map((a) => ({
+                  key: a.reference,
+                  name: a.payload.name,
+                  status: a.decision,
+                })) ??
+                []
+              ).map((row) => (
+                <motion.button
+                  key={row.key}
+                  whileTap={{ scale: 0.98 }}
+                  aria-pressed={id === row.key}
+                  className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border-b border-neutral-100 px-3 py-4 text-sm hover:bg-neutral-100 text-left wrap-anywhere aria-pressed:bg-black aria-pressed:text-white"
+                  onClick={() => {
+                    select(row.key);
+                    report("");
+                    say("");
+                  }}
+                >
+                  <strong>{row.name}</strong>
+                  <span className="block text-xs capitalize opacity-80">
+                    {row.status}
+                  </span>
+                </motion.button>
+              ))}
+            </div>
+            <motion.div
+              aria-hidden
+              style={{ opacity: bottomFade }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-linear-to-t from-white to-transparent"
+            />
+          </div>
         </aside>
         <div className="min-w-0 wrap-anywhere">
           {articles ? (

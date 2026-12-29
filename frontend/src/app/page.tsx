@@ -42,7 +42,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <div className="border-b border-neutral-200">
+      <div className="border-b border-neutral-200 bg-neutral-50">
         <ul
           className={
             wrap + " grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4 md:py-10"
@@ -71,7 +71,7 @@ export default function Home() {
               Explore event plans <ArrowUpRight size={18} />
             </Link>
           </div>
-          <div className="grid gap-9 md:grid-cols-3">
+          <div className="grid gap-9 md:grid-cols-[1.35fr_1fr_1fr]">
             {[
               [
                 "group",
@@ -121,7 +121,7 @@ export default function Home() {
               {stories.map(([portrait, name, role, quote]) => (
                 <figure
                   key={name}
-                  className="flex flex-col rounded-3xl bg-white p-6 md:p-8"
+                  className="flex flex-col rounded-2xl bg-white p-6 md:p-8"
                 >
                   <span
                     aria-hidden
@@ -129,7 +129,7 @@ export default function Home() {
                   >
                     “
                   </span>
-                  <blockquote className="mt-2 mb-8 grow leading-7">
+                  <blockquote className="mt-2 mb-8 grow text-lg leading-8">
                     {quote}
                   </blockquote>
                   <figcaption className="flex items-center gap-3 border-t border-black/15 pt-5">

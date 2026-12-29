@@ -179,6 +179,14 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await expect(page.getByText("Decision saved")).toBeVisible();
       await button("Toggle navigation").click();
       await page.getByRole("link", { name: "Portfolio" }).click();
+      const plans = page.getByRole("region", { name: "Event plans" });
+      await expect(plans).toHaveCSS("scrollbar-width", "none");
+      await expect(button("New plan")).toHaveCSS("cursor", "pointer");
+      await plans.focus();
+      await page.keyboard.press("End");
+      await expect
+        .poll(() => plans.evaluate((node) => node.scrollTop))
+        .toBeGreaterThan(0);
       await page.getByRole("button", { name: /Lagos live sessions/ }).click();
       await page.getByLabel("Title").fill("Edited show");
       await button("Unpublish and save").click();

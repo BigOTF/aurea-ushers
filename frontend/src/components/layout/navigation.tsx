@@ -1,4 +1,5 @@
 "use client";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -33,9 +34,16 @@ function Links({ mobile = false }) {
             aria-current={
               path === href || path.startsWith(href + "/") ? "page" : undefined
             }
-            className="py-3 text-sm font-semibold decoration-current underline-offset-8 hover:underline aria-[current=page]:underline"
+            className="relative py-3 text-sm font-semibold hover:text-neutral-600 max-lg:border-b max-lg:border-neutral-200 max-lg:py-5 max-lg:text-2xl"
           >
             {text}
+            {!mobile && (path === href || path.startsWith(href + "/")) && (
+              <motion.span
+                layoutId="public-current"
+                transition={{ duration: 0.55, ease: "easeOut" }}
+                className="absolute inset-x-0 bottom-1 h-0.5 bg-black"
+              />
+            )}
           </Link>
         );
         return mobile ? (
@@ -54,7 +62,7 @@ export function Header() {
   if (path === "/staff" || path.startsWith("/staff/")) return null;
   const booking = path === "/book";
   return (
-    <header className="sticky top-0 z-30 border-b border-black/10 bg-white text-black">
+    <header className="sticky top-0 z-30 border-b border-black/10 bg-white/95 text-black backdrop-blur-xl">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-black focus:p-4 focus:text-white"
@@ -70,7 +78,7 @@ export function Header() {
           {!booking && (
             <Button
               asChild
-              className="rounded-md px-4 py-3 hover:bg-neutral-700"
+              className="rounded-full px-5 py-3 hover:bg-neutral-700"
             >
               <Link href="/book">Book staff</Link>
             </Button>
@@ -96,12 +104,12 @@ export function Footer() {
   const booking = path === "/book";
   return (
     <footer className="bg-black bg-[url(/grain.png)] text-white">
-      <div className={wrap + " py-12 md:py-16"}>
+      <div className={wrap + " py-14 md:py-20"}>
         <div className="flex flex-wrap items-center justify-between gap-8">
           <Link
             href="/"
             aria-label="Auréa Ushers home"
-            className="text-4xl font-extrabold tracking-tight md:text-6xl"
+            className="text-[clamp(2.75rem,8vw,8rem)] font-extrabold leading-none tracking-[-.055em]"
           >
             Auréa Ushers
           </Link>
@@ -112,23 +120,22 @@ export function Footer() {
             {booking ? "Contact us" : "Book staff"} <span aria-hidden>↗</span>
           </Link>
         </div>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-8 border-t border-white/25 pt-7">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-8 border-t border-white/25 pt-7">
           <nav
             aria-label="Footer"
             className="flex flex-wrap gap-x-7 gap-y-4 text-sm"
           >
-            {[
-              ...links.slice(1),
-              ["/join", "Join our team"],
-            ].map(([href, name]) => (
-              <Link
-                className="underline-offset-4 hover:underline"
-                href={href}
-                key={href}
-              >
-                {name}
-              </Link>
-            ))}
+            {[...links.slice(1), ["/join", "Join our team"]].map(
+              ([href, name]) => (
+                <Link
+                  className="underline-offset-4 hover:underline"
+                  href={href}
+                  key={href}
+                >
+                  {name}
+                </Link>
+              ),
+            )}
           </nav>
           <small className="text-white/80">
             © Auréa Ushers · Lagos, Nigeria

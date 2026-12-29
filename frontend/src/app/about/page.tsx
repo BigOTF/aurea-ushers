@@ -21,9 +21,9 @@ const process = [
 export default function About() {
   return (
     <>
-      <div className={wrap + " pt-14 lg:pt-20"}>
-        <div className="mb-12 grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
-          <h1 className={title}>
+      <div className={wrap + " pt-12 lg:pt-16"}>
+        <div className="mb-10 grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
+          <h1 className={title + " lg:text-[6vw]!"}>
             The team behind
             <br />
             the guest desk.
@@ -38,11 +38,13 @@ export default function About() {
           priority
           id="staff/crowd"
           alt="A group of attendees at a Nigerian tech gathering"
-          className="aspect-[4/3] md:aspect-[2.65]"
+          className="aspect-[4/3] rounded-2xl md:aspect-[2.4]"
         />
         <Arrival>
-          <section className="grid gap-7 py-16 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-24">
-            <h2 className={sectionTitle}>Why we focus on the front of house</h2>
+          <section className="grid items-start gap-7 py-16 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-24">
+            <h2 className={sectionTitle + " lg:sticky lg:top-32"}>
+              Why arrivals matter
+            </h2>
             <div className="space-y-5 leading-8 text-neutral-700">
               <p>
                 A guest arrives at a conference in Victoria Island with a ticket
@@ -73,7 +75,9 @@ export default function About() {
             {process.map(([h, p], i) => (
               <Arrival key={h}>
                 <article className="border-t border-white/40 pt-6">
-                  <span className="text-sm text-neutral-300">0{i + 1}</span>
+                  <span className="text-5xl font-extrabold tracking-tight text-neutral-400">
+                    0{i + 1}
+                  </span>
                   <h3 className="mt-6 mb-4 text-2xl font-bold tracking-tight">
                     {h}
                   </h3>

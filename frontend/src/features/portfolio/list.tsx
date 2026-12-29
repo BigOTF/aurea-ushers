@@ -18,12 +18,8 @@ export default function Portfolio({ events }: { events: Plan[] }) {
   return (
     <div className={wrap + " py-14 md:py-20"}>
       <div className="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <h1 className={title}>
-          Inside the
-          <br />
-          event plan.
-        </h1>
-        <p className="max-w-lg leading-7 text-neutral-700">
+        <h1 className={title}>Event portfolio.</h1>
+        <p className="max-w-md text-lg leading-8 text-neutral-700 lg:justify-self-end">
           Sample staffing plans for Nigerian events. Photos are illustrative.
         </p>
       </div>
@@ -31,13 +27,13 @@ export default function Portfolio({ events }: { events: Plan[] }) {
       <div
         role="group"
         aria-label="Filter events"
-        className="my-10 flex flex-wrap gap-2 border-y border-neutral-200 py-5"
+        className="mt-8 mb-10 flex flex-wrap gap-2 border-t border-neutral-200 pt-6"
       >
         {filters.map((id) => (
           <motion.button
             key={id}
             whileTap={{ scale: 0.96 }}
-            className="relative isolate rounded-md px-3 py-3 text-sm font-bold text-black hover:bg-neutral-100 aria-pressed:text-white md:px-5"
+            className="relative isolate rounded-full bg-neutral-100 px-3 py-3 text-sm font-bold text-black hover:bg-neutral-100 aria-pressed:text-white md:px-5"
             aria-pressed={filter === id}
             onClick={() => set(id)}
           >
@@ -45,7 +41,7 @@ export default function Portfolio({ events }: { events: Plan[] }) {
               <motion.span
                 layoutId="selected-category"
                 transition={{ duration: reduced ? 0 : 0.22 }}
-                className="absolute inset-0 -z-10 rounded-md bg-black"
+                className="absolute inset-0 -z-10 rounded-full bg-black"
               />
             )}
             {serviceById(id)?.name ?? "All events"}
@@ -67,13 +63,16 @@ export default function Portfolio({ events }: { events: Plan[] }) {
             <Link
               href={"/portfolio/" + e.id}
               key={e.id}
-              className="group block"
+              className={"group block " + (i === 0 ? "md:col-span-2" : "")}
             >
               <Photo
                 id={e.image}
                 priority={i < 2}
                 alt={e.alt}
-                className="aspect-[3/2] rounded-xl motion-safe:transition-transform group-hover:-translate-y-1"
+                className={
+                  "aspect-[3/2] rounded-2xl " +
+                  (i === 0 ? "md:aspect-[2.5]" : "")
+                }
               />
               <div className="mt-5 flex flex-wrap justify-between gap-2 text-xs font-bold uppercase tracking-wider text-neutral-600">
                 <span>{serviceById(e.service)?.name}</span>
@@ -83,7 +82,7 @@ export default function Portfolio({ events }: { events: Plan[] }) {
                 <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">
                   {e.name}
                 </h2>
-                <ArrowUpRight className="size-8 shrink-0" />
+                <ArrowUpRight className="size-10 shrink-0 rounded-full border p-2 transition-colors group-hover:bg-black group-hover:text-white" />
               </div>
               <p className="mt-3 max-w-lg leading-7 text-neutral-700">
                 {e.brief}

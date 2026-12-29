@@ -22,8 +22,8 @@ const frames = [
   ],
   ["/nigeria/abuja.webp", "Concert crowd in Abuja", "object-center"],
   [
-    "/venue.webp",
-    "Wedding chairs arranged around a floral reception table",
+    "/staff/crowd.webp",
+    "Guests at a Nigerian tech event",
     "object-[center_70%]",
   ],
 ];
@@ -53,17 +53,19 @@ export function Hero() {
       className="relative isolate overflow-hidden bg-black bg-[url(/grain.png)] text-white"
     >
       <div
-        className={
-          wrap + " flex items-center lg:min-h-[clamp(580px,77svh,800px)]"
-        }
+        className={wrap + " flex min-h-[clamp(550px,79svh,880px)] items-end"}
       >
         <motion.div
-          className="relative z-10 py-14 sm:py-20 lg:w-[54%]"
+          className="relative z-10 w-full pt-28 pb-14 sm:pb-20"
           initial={{ y: 18 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.8, ease }}
         >
-          <h1 className="text-[clamp(3rem,12vw,6rem)] font-extrabold leading-[1.02] tracking-[-.065em] lg:text-[clamp(4rem,6.7vw,6rem)]">
+          <div className="mb-6 flex items-center gap-3 text-xs font-bold tracking-[.16em] uppercase">
+            <span className="h-px w-10 bg-white" />
+            Event staffing agency
+          </div>
+          <h1 className="text-[clamp(3rem,12vw,6rem)] font-extrabold leading-[1.02] tracking-[-.065em] lg:text-[clamp(5rem,8.3vw,8rem)]">
             Event ushers
             <br />
             in Lagos.
@@ -74,22 +76,25 @@ export function Hero() {
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
-              className="inline-flex items-center gap-2 rounded-md bg-white px-3 sm:px-5 py-4 text-sm font-extrabold text-black hover:bg-neutral-200"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 sm:px-6 py-4 text-sm font-extrabold text-black hover:bg-neutral-200"
               href="/book"
             >
               Plan your event <ArrowUpRight size={18} />
             </Link>
             <Link
               href="#services"
-              className="inline-flex items-center gap-2 rounded-md border border-white px-3 py-[15px] text-sm font-bold hover:bg-white hover:text-black sm:px-5"
+              className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-black/30 px-4 py-[15px] text-sm font-bold hover:bg-white hover:text-black sm:px-5"
             >
               Our services <ArrowRight size={16} />
             </Link>
           </div>
         </motion.div>
       </div>
-      <div className="relative aspect-[1.4] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:w-[48%] lg:aspect-auto">
-        <motion.div style={{ y: reduced ? 0 : y }} className="absolute inset-0">
+      <div className="absolute inset-0 -z-10 overflow-hidden after:absolute after:inset-0 after:bg-linear-to-r after:from-black/85 after:via-black/55 after:to-black/15 max-sm:after:bg-linear-to-t">
+        <motion.div
+          style={{ y: reduced ? 0 : y }}
+          className="absolute inset-x-0 -top-[12%] bottom-0"
+        >
           <AnimatePresence initial={false}>
             <motion.div
               key={src}
@@ -102,7 +107,7 @@ export function Hero() {
               <Image
                 fill
                 preload
-                sizes="(min-width:1024px) 48vw,100vw"
+                sizes="100vw"
                 src={src}
                 alt={alt}
                 className={"object-cover grayscale " + crop}

@@ -1,3 +1,4 @@
+import { ScrollPhoto } from "./scroll-photo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -15,16 +16,16 @@ export function Photo({
   priority?: boolean;
 }) {
   return (
-    <div className={"relative overflow-hidden bg-neutral-200 " + className}>
+    <ScrollPhoto className={"bg-neutral-200 " + className}>
       <Image
         fill
         preload={priority}
         src={"/" + id + ".webp"}
         alt={alt}
         sizes="(min-width:1024px) 60vw,100vw"
-        className="object-cover grayscale"
+        className="object-cover grayscale motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105"
       />
-    </div>
+    </ScrollPhoto>
   );
 }
 export function Action({

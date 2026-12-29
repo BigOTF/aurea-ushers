@@ -40,7 +40,7 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                 className={
                   landing
                     ? "mb-3 rounded-xl border border-black/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
-                    : "border-t border-black/20"
+                    : "mb-3 rounded-xl bg-neutral-100 px-5 sm:px-8 has-[[aria-expanded=true]]:bg-black has-[[aria-expanded=true]]:text-white"
                 }
               >
                 <h2>
@@ -51,14 +51,20 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                     className={
                       landing
                         ? "flex w-full items-center justify-between gap-4 py-5 text-left font-semibold text-black"
-                        : "flex w-full items-center justify-between gap-4 py-6 text-left text-2xl font-semibold md:text-3xl"
+                        : "flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-bold md:text-xl"
                     }
                   >
                     <span>{question}</span>
                     <motion.span
                       aria-hidden
                       initial={false}
-                      animate={{ backgroundColor: open ? "#111" : "#d4d4d4" }}
+                      animate={{
+                        backgroundColor: open
+                          ? landing
+                            ? "#111"
+                            : "#525252"
+                          : "#aaa",
+                      }}
                       className="flex h-7 w-12 shrink-0 items-center rounded-full p-1"
                     >
                       <motion.span
@@ -92,7 +98,7 @@ export function Questions({ landing = false }: { landing?: boolean }) {
             );
           })}
         <Link
-          className="mt-10 inline-block underline underline-offset-4"
+          className="mt-7 inline-block rounded-full border border-black px-6 py-3 text-sm font-bold hover:bg-black hover:text-white"
           href={landing ? "/faq" : "/contact"}
         >
           {landing ? "View all questions ↗" : "Ask a different question"}

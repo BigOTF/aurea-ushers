@@ -11,7 +11,6 @@ import { wrap } from "@/components/layout/brand";
 import { FormError } from "@/components/shared/form-error";
 import { fieldStyle } from "@/styles/forms";
 import { enquirySchema } from "@/validations/enquiry";
-import { Photo } from "@/components/shared/editorial";
 import Link from "next/link";
 export function Enquiry({ hiring = false }: { hiring?: boolean }) {
   const { submit, pending, error, setError, receipt } = useSubmission();
@@ -48,10 +47,12 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
   if (receipt) return <Receipt receipt={receipt} />;
   return (
     <div
-      className={wrap + " mb-24 grid items-start gap-12 lg:grid-cols-[1fr_2fr]"}
+      className={
+        wrap +
+        " mb-24 grid items-start gap-12 lg:grid-cols-[1fr_1.8fr] lg:gap-20"
+      }
     >
-      <aside>
-        <Photo id={hiring ? "circle" : "roses"} className="mb-6 aspect-[3/2]" />
+      <aside className="border-t-2 pt-6 lg:sticky lg:top-32">
         <h2 className="mb-4 font-bold text-3xl">
           {hiring ? "What we look for" : "Planning an event?"}
         </h2>
@@ -61,13 +62,16 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
             days and times you can work in Lagos.
           </p>
         ) : (
-          <Link className="underline underline-offset-4" href="/book">
+          <Link
+            className="mt-2 inline-flex rounded-full bg-black px-5 py-3 text-sm font-bold text-white"
+            href="/book"
+          >
             Request a staffing quote
           </Link>
         )}
       </aside>
       <form
-        className="min-w-0"
+        className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-9"
         noValidate
         onSubmit={handleSubmit(() => set(true))}
       >
