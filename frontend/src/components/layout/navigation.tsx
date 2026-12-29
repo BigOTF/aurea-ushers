@@ -50,7 +50,9 @@ function Links({ mobile = false }) {
   );
 }
 export function Header() {
-  const booking = usePathname() === "/book";
+  const path = usePathname();
+  if (path === "/staff" || path.startsWith("/staff/")) return null;
+  const booking = path === "/book";
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white text-black">
       <a
@@ -89,7 +91,9 @@ export function Header() {
   );
 }
 export function Footer() {
-  const booking = usePathname() === "/book";
+  const path = usePathname();
+  if (path === "/staff" || path.startsWith("/staff/")) return null;
+  const booking = path === "/book";
   return (
     <footer className="bg-black bg-[url(/grain.png)] text-white">
       <div className={wrap + " py-12 md:py-16"}>
@@ -113,17 +117,19 @@ export function Footer() {
             aria-label="Footer"
             className="flex flex-wrap gap-x-7 gap-y-4 text-sm"
           >
-            {[...links.slice(1), ["/join", "Join our team"]].map(
-              ([href, name]) => (
-                <Link
-                  className="underline-offset-4 hover:underline"
-                  href={href}
-                  key={href}
-                >
-                  {name}
-                </Link>
-              ),
-            )}
+            {[
+              ...links.slice(1),
+              ["/join", "Join our team"],
+              ["/staff", "Staff sign-in"],
+            ].map(([href, name]) => (
+              <Link
+                className="underline-offset-4 hover:underline"
+                href={href}
+                key={href}
+              >
+                {name}
+              </Link>
+            ))}
           </nav>
           <small className="text-white/80">
             © Auréa Ushers · Lagos, Nigeria

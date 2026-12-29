@@ -1,3 +1,4 @@
+import { firstAdmin, staffRole } from "../src/services/staff.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from "jose";
@@ -29,6 +30,11 @@ test("staff endpoints verify identity, permissions and revocation", async (t) =>
   );
   t.after(close);
   await migrate(db);
+  await firstAdmin(db, issuer, "first");
+  assert.equal(await staffRole(db, issuer, "first"), "admin");
+  await assert.rejects(firstAdmin(db, issuer, "another"), /already exists/);
+  assert.equal(await staffRole(db, issuer, "another"), undefined);
+
   const disabled = request(createApp(staff(db, settings({})), () => {}));
   await disabled.get("/api/v1/session").expect(401);
   await disabled

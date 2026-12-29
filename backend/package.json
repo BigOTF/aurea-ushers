@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "types": "openapi-typescript openapi.json -o src/types/contract.d.ts && node -e \"require('fs').copyFileSync('src/types/contract.d.ts','../frontend/src/types/contract.d.ts')\"",
+    "staff:init": "tsx src/database/first-admin.ts",
     "migrate": "tsx src/database/manage.ts",
     "seed": "tsx src/database/manage.ts --seed",
     "e2e": "tsx tests/browser.ts"

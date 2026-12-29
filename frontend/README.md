@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 3.1 Staff sign-in and hosted Neon verification**
+**Next up 3.1 Hosted Neon verification**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -62,7 +62,8 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 
 - [ ] 3.1 Integrate Neon Auth, roles and access tests before exposing staff data.
   - [x] Express token verification, database roles and permission checks.
-  - [ ] Staff sign-in UI and end-to-end verification with the Neon Auth branch.
+  - [x] Staff sign-in, sign-out, access states and one-time admin setup.
+  - [ ] Verify sign-in, sign-out and permissions with a hosted Neon branch.
 - [ ] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
 - [ ] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
 - [ ] 3.4 Test permissions, audit history and notification delivery end to end.
@@ -116,3 +117,9 @@ Simplified navigation, headings, booking progress, calendar and quote review. Al
 ### Booking recovery
 
 The time picker supports minute-level entry and closes without saving on outside click. The venue field requests an address. If availability is offline, visitors can retry or finish the draft. Final submission always requires the API. All 19 browser tests passed against isolated PostgreSQL, including a request for 20 ushers and 200 guests.
+
+### Staff sign-in
+
+The footer links to /staff. Set NEON_AUTH_BASE_URL and a separate high-entropy NEON_AUTH_COOKIE_SECRET of at least 32 characters in frontend/.env.local. Keep these server-side. Generate a fresh secret for each deployment. Configure the same branch in [the API](../backend/README.md#first-administrator), restart both servers and sign in using the staff account. No sign-up page is provided. Use localhost for local development and HTTPS for deployments.
+
+Verify the role and permissions list, sign out, then confirm an unassigned account sees restricted access. The staff screen displays permissions only. Operational inboxes belong to step 3.2.

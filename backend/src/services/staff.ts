@@ -13,3 +13,15 @@ export async function staffRole(db: DB, issuer: string, subject: string) {
   );
   return result.rows[0]?.role;
 }
+
+export async function firstAdmin(db: DB, issuer: string, subject: string) {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`LOCK TABLE staff_access IN SHARE ROW EXCLUSIVE MODE`);
+    const existing = await tx.execute(sql`SELECT 1 FROM staff_access LIMIT 1`);
+    if (existing.rowCount)
+      throw Error("Staff access already exists. Initial setup is disabled.");
+    await tx.execute(
+      sql`INSERT INTO staff_access(issuer,subject,role) VALUES (${issuer},${subject},'admin')`,
+    );
+  });
+}

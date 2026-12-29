@@ -40,3 +40,9 @@ GET /api/v1/staff/session accepts a Neon Auth bearer JWT. Supply NEON_AUTH_JWKS_
 Apply migration 002 with the application table owner. The server must be able to read staff_access under its row security policy. No client role is granted access. Provision approved identities in the database using their verified subject and issuer. Disable access by setting active to false. An admin has all permissions, a coordinator has bookings and contacts, and a recruiter has recruitment only. These initial roles are provisional.
 
 The session response contains only the role and permissions. Missing or invalid sessions return 401, inactive or unassigned staff return 403 and missing provider configuration returns 503 for bearer requests. Public bookings stay available independently. Staff sign-in and the operations UI remain pending.
+
+### First administrator
+
+Use the same development branch for PostgreSQL and Neon Auth. Enable email/password login and provision the intended staff account in the Neon console. Set DATABASE_URL, NEON_AUTH_JWKS_URL, NEON_AUTH_ISSUER and NEON_AUTH_AUDIENCE in backend/.env. Use the exact issuer and audience of the branch's access tokens. FIRST_ADMIN_USER_ID must be the approved account's ID, not an email. Double-check it against the branch before running setup. The API never promotes users at sign-in.
+
+From backend, run npm run migrate followed by npm run staff:init once. Remove FIRST_ADMIN_USER_ID afterwards. The command requires a database connection string and refuses to modify a nonempty staff_access table. Keep both commands out of automated startup. Start or restart the API after configuration changes.
