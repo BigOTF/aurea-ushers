@@ -2,6 +2,8 @@ import type { components } from "@/types/contract";
 export type Enquiry = {
   reference: string;
   created: string;
+  revision: number;
+  reason: string | null;
   kind: "bookings" | "contacts";
   payload: components["schemas"]["Booking"] & { message?: string };
   reviewed: string | null;
@@ -21,6 +23,10 @@ export type Overview = {
   holdHours: number;
 };
 export type Update =
+  | ({ reference: string; status: string; revision: number } & (
+      | { action: "cancel"; reason: string }
+      | { action: "reschedule"; date: string; time: string }
+    ))
   | { action: "add"; name: string }
   | { action: "assign" | "remove"; reference: string; usher: string }
   | { action: "quote"; reference: string; kobo: number; note: string }

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -69,7 +70,10 @@ export function Workspace({
         report(problem);
         if (
           !problem &&
-          (update.action === "quote" || update.action === "hold")
+          (update.action === "quote" ||
+            update.action === "hold" ||
+            update.action === "cancel" ||
+            update.action === "reschedule")
         ) {
           if (tab === "Inbox") setFilter("All");
           select(update.reference);
@@ -77,6 +81,8 @@ export function Workspace({
         if (!problem)
           say(
             {
+              cancel: "Booking cancelled",
+              reschedule: "Event moved",
               add: "Usher added",
               assign: "Usher assigned",
               remove: "Assignment removed",
@@ -191,6 +197,12 @@ export function Workspace({
             />
           </button>
         </nav>
+        {role === "admin" && (
+          <div className="mb-6 flex gap-6 text-sm font-bold underline underline-offset-4">
+            <Link href="/staff?view=recruitment">Recruitment</Link>
+            <Link href="/staff?view=portfolio">Portfolio</Link>
+          </div>
+        )}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
             {tab === "Inbox"
@@ -333,6 +345,7 @@ export function Workspace({
                             "Held",
                             "Confirmed",
                             "Expired",
+                            "Cancelled",
                             "Messages",
                           ].map((name) => (
                             <motion.button

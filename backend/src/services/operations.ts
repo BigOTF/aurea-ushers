@@ -1,3 +1,4 @@
+import { changeBooking } from "./changes.js";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
 import type { Settings } from "../config/env.js";
@@ -7,9 +8,9 @@ import { placeHold, record } from "./scheduling.js";
 
 export async function overview(db: DB, config: Settings) {
   const rows = await db.execute(sql`
- SELECT s.reference,s.kind,s.created_at AS created,s.payload,s.reviewed_at AS reviewed,
+ SELECT s.reference,s.kind,s.created_at AS created,CASE WHEN b.reference IS NULL THEN s.payload ELSE s.payload || jsonb_build_object('date',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','YYYY-MM-DD'),'time',to_char(b.starts_at AT TIME ZONE 'Africa/Lagos','HH24:MI')) END AS payload,s.reviewed_at AS reviewed,
  CASE WHEN b.status='held' AND b.hold_until<=now() THEN 'expired' ELSE coalesce(b.status,'received') END AS status,
- b.starts_at AS start,b.ends_at AS "end", b.hold_until AS deadline,b.quote_kobo::text AS kobo,b.quote_note AS note,
+ b.revision,b.reason,b.starts_at AS start,b.ends_at AS "end", b.hold_until AS deadline,b.quote_kobo::text AS kobo,b.quote_note AS note,
  ARRAY(SELECT usher_id FROM assignments a WHERE a.reference=s.reference) AS assigned
  FROM submissions s LEFT JOIN bookings b USING(reference)
  WHERE s.kind IN ('contacts','bookings') ORDER BY s.created_at DESC,s.reference`);
@@ -30,6 +31,8 @@ export async function operate(
   op: Operation,
   actor: string,
 ) {
+  if (op.action === "cancel" || op.action === "reschedule")
+    return changeBooking(db, config, op, actor);
   if (op.action === "hold")
     return placeHold(db, config, op.reference, { actor, kobo: op.kobo });
   await db.transaction(async (tx) => {

@@ -1,4 +1,4 @@
-import { events } from "@/data/events";
+import { publishedPlans } from "@/services/portfolio";
 import { serviceById } from "@/data/services";
 import { wrap, label, title } from "@/components/layout/brand";
 import { Action, Photo } from "@/components/shared/editorial";
@@ -14,19 +14,20 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const events = await publishedPlans();
   const event = events.find((e) => e.id === id);
   return {
     title: (event?.name ?? "Event plan") + " | Auréa Ushers",
     description: event?.brief,
   };
 }
-export const generateStaticParams = () => events.map(({ id }) => ({ id }));
 export default async function EventPlan({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const events = await publishedPlans();
   const event = events.find((e) => e.id === id);
   if (!event) notFound();
   const next = events[(events.indexOf(event) + 1) % events.length];

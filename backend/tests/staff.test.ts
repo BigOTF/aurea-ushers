@@ -156,6 +156,43 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,${star
         sql`UPDATE bookings SET hold_until=now()-interval '1 minute' WHERE reference=${first}`,
       );
       await assign(second).expect(200);
+      const third = await quote("2099-01-03T10:00Z");
+      await assign(third).expect(200);
+      const change = {
+        action: "reschedule",
+        status: "held",
+        revision: 0,
+        reference: third,
+        time: "11:00",
+        date: "2099-01-01",
+      };
+      await post(change).expect(409);
+      const fetchThird = async () =>
+        (await list()).body.items.find(
+          (e: { reference: string }) => e.reference === third,
+        );
+      assert.equal(
+        new Date((await fetchThird()).start).toISOString(),
+        "2099-01-03T10:00:00.000Z",
+      );
+      await post({ ...change, date: "2099-01-04", time: "23:00" }).expect(200);
+      assert.equal(
+        new Date((await fetchThird()).end).toISOString(),
+        "2099-01-05T00:00:00.000Z",
+      );
+      assert.equal((await fetchThird()).assigned.length, 1);
+      const cancel = {
+        action: "cancel",
+        reference: third,
+        status: "held",
+        revision: 0,
+        reason: "Venue closed",
+      };
+      await post(cancel).expect(409);
+      await post({ ...cancel, revision: 1, reason: " " }).expect(422);
+      await post({ ...cancel, revision: 1 }).expect(200);
+      assert.equal((await fetchThird()).assigned.length, 0);
+      assert.equal((await fetchThird()).status, "cancelled");
       assert.ok(
         (await list()).body.items.some(
           (i: { status: string }) => i.status === "expired",

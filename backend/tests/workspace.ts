@@ -1,3 +1,4 @@
+import { management, publicPortfolio } from "../src/routers/management.js";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -48,10 +49,10 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
   );
   routes.get("/session", (_, res) => res.json(res.locals.staff));
   routes.use("/operations", operations(db, config));
-  const api = createApp(Router().use("/staff", routes)).listen(
-    4021,
-    "127.0.0.1",
-  );
+  routes.use(management(db));
+  const api = createApp(
+    Router().use("/staff", routes).use(publicPortfolio(db)),
+  ).listen(4021, "127.0.0.1");
   await once(api, "listening");
   const next = spawn(
     process.execPath,
@@ -142,6 +143,54 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         (await db.execute(sql`select count(*) from assignments`)).rows[0].count,
         "0",
       );
+
+      await button("Reschedule").click();
+      await page.getByRole("button", { name: /next month/i }).click();
+      await page
+        .getByRole("gridcell")
+        .filter({ hasText: /^12$/ })
+        .getByRole("button")
+        .click();
+      await button("Save new time").click();
+      await expect(page.getByText(/Event moved/)).toBeVisible();
+      await button("Cancel booking").click();
+      await page
+        .getByLabel("Cancellation reason")
+        .fill("Requested by organiser");
+      await button("Confirm cancellation").click();
+      await expect(
+        page.getByText(/Cancelled · Requested by organiser/),
+      ).toBeVisible();
+      await db.execute(
+        sql`UPDATE staff_access SET role='admin' WHERE subject='tester'`,
+      );
+      await db.execute(
+        sql`INSERT INTO submissions(kind,request_key,payload) VALUES('applications',gen_random_uuid(),'{"name":"Sample Applicant","email":"sample@example.org","location":"Lagos","phone":"08000000000","availability":"Weekends","message":"Guest registration"}')`,
+      );
+      await page.reload();
+      await page.getByRole("link", { name: "Recruitment" }).click();
+      await page.getByRole("button", { name: /Sample Applicant/ }).click();
+      await page.getByRole("button", { name: /^shortlisted$/i }).click();
+      await expect(page.getByText("Decision saved")).toBeVisible();
+      await page.getByRole("link", { name: "Portfolio" }).click();
+      await page.getByRole("button", { name: /Lagos live sessions/ }).click();
+      await page.getByLabel("Title").fill("Edited show");
+      await button("Unpublish and save").click();
+      await expect(page.getByText("Draft saved")).toBeVisible();
+      const publicPlans = async () =>
+        JSON.stringify(
+          await (await fetch("http://127.0.0.1:4021/api/v1/portfolio")).json(),
+        );
+      assert.ok(!(await publicPlans()).includes("Edited show"));
+      await button("Publish plan").click();
+      await expect(
+        page.getByText("Published", { exact: true }).last(),
+      ).toBeVisible();
+      await expect.poll(publicPlans).toContain("Edited show");
+      await page.goto("http://localhost:3229/portfolio/concert");
+      await expect(
+        page.getByRole("heading", { name: "Edited show" }),
+      ).toBeVisible();
       console.log("Staff workspace flow passed");
     } finally {
       await browser.close();

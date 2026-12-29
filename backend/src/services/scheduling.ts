@@ -8,6 +8,7 @@ export async function available(
   db: Query,
   settings: Settings,
   w: ReturnType<typeof windowFor>,
+  exclude?: string,
 ) {
   const buffer = settings.BUFFER_MINUTES;
   const { rows } = await db.execute<{ peak: number }>(sql`
@@ -15,7 +16,7 @@ WITH span AS (SELECT ${w.start}::timestamptz - make_interval(mins=>${buffer}) AS
 ${w.end}::timestamptz + make_interval(mins=>${buffer}) AS hi),
 busy AS (SELECT greatest(starts_at - make_interval(mins=>${buffer}),lo) AS a, ends_at + make_interval(mins=>${buffer}) AS b, ushers FROM bookings CROSS JOIN span
 WHERE (status='confirmed' OR (status='held' AND hold_until>clock_timestamp()))
-AND starts_at<hi + make_interval(mins=>${buffer}) AND ends_at>lo - make_interval(mins=>${buffer})),
+AND reference IS DISTINCT FROM ${exclude ?? null}::uuid AND starts_at<hi + make_interval(mins=>${buffer}) AND ends_at>lo - make_interval(mins=>${buffer})),
 edges AS (SELECT a AS point,ushers AS delta FROM busy UNION ALL SELECT b,-ushers FROM busy),
 totals AS (SELECT sum(delta) OVER (ORDER BY point) AS used FROM edges)
 SELECT coalesce(max(used),0)::int AS peak FROM totals`);

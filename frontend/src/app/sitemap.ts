@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
-import { events } from "@/data/events";
-export default function sitemap(): MetadataRoute.Sitemap {
+import { publishedPlans } from "@/services/portfolio";
+export const dynamic = "force-dynamic";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const events = await publishedPlans();
   return [
     "",
     "about",

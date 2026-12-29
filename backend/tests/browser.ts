@@ -1,3 +1,5 @@
+import { Router } from "express";
+import { publicPortfolio } from "../src/routers/management.js";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -26,7 +28,9 @@ const directory = mkdtempSync(join(tmpdir(), "aurea-e2e-"));
 const { db, close } = await connect(config, directory, 55435);
 try {
   await migrate(db);
-  const server = createApp(intake(db, config)).listen(4019, "127.0.0.1");
+  const server = createApp(
+    Router().use(publicPortfolio(db)).use(intake(db, config)),
+  ).listen(4019, "127.0.0.1");
   await once(server, "listening");
   try {
     const child = spawn(

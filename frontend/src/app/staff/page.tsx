@@ -1,3 +1,5 @@
+import { Management } from "@/features/staff/management";
+import { operationsRequest } from "@/services/operations";
 import { Workspace } from "@/features/staff/workspace";
 import { overview } from "@/services/operations";
 import { lagosToday } from "@/utils/dates";
@@ -32,9 +34,34 @@ const messages = {
 export default async function Staff({
   searchParams,
 }: {
-  searchParams: Promise<{ signout?: string }>;
+  searchParams: Promise<{ signout?: string; view?: string }>;
 }) {
   const access = await staffSession();
+  const view = (await searchParams).view;
+  if (
+    access.state === "ready" &&
+    (view === "portfolio" ||
+      view === "recruitment" ||
+      access.role === "recruiter")
+  ) {
+    const section = view === "portfolio" ? "portfolio" : "recruitment";
+    if (!access.permissions.includes(section))
+      return <Link href="/staff">Access restricted · Return to staff</Link>;
+    const response = await operationsRequest(undefined, section).catch(
+      () => null,
+    );
+    if (!response?.ok)
+      return <Link href="/staff">Unable to load records. Return to staff</Link>;
+    const rows = await response.json();
+    return (
+      <Management
+        key={section}
+        admin={access.role === "admin"}
+        articles={section === "portfolio" ? rows : undefined}
+        applications={section === "recruitment" ? rows : undefined}
+      />
+    );
+  }
   if (access.state === "ready" && access.permissions.includes("bookings")) {
     const data = await overview();
     if (data)

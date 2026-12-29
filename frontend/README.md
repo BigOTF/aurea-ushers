@@ -2,7 +2,7 @@
 
 **Current phase - 3 - Staff operations**
 
-**Completed 3.2 - Staff inbox, quotes, calendar, holds and assignments**
+**Completed 3.3 - Booking changes, recruitment and portfolio management**
 
 **Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, scroll-stacked service cards, animated FAQ switches and three sample reviews with illustrative portraits. All 17 browser tests passed, including forward and reverse stack scrolling at 1332×588 and 375×812. [Desktop stack](previews/stack.jpg) · [Mobile stack](previews/stack-mobile.jpg). Other pages await design review.
 
@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 3.3 Rescheduling, cancellations, recruitment and portfolio management**
+**Next up 3.4 Permissions, audit and notification tests**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -67,7 +67,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 - [x] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
   - [x] 3.2.1 Protected operations API, database constraints and concurrency tests.
   - [x] 3.2.2 Staff workspace and browser verification.
-- [ ] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
+- [x] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
 - [ ] 3.4 Test permissions, audit history and notification delivery end to end.
 
 ## Phase 4 · AI concierge
@@ -135,3 +135,7 @@ Both migrations replayed successfully on Neon. Verified all five application tab
 The third migration is applied on Neon. Verified the hosted inbox query and HTTP 401 when signed out. Open /staff to search requests, review messages, create a manual quote, record client acceptance and reserve staff. Calendar dates are in Lagos time. Use Team to add named ushers and check shifts. A roster entry has no login rights.
 
 After a frontend production build, run npm run test:workspace from backend to exercise a simulated coordinator session with a temporary database, isolated signing key and no outbound mail. This covers desktop quoting, holds, assignments, roster navigation, mobile calendar and removal. Six backend checks cover permissions, concurrent assignments, hold expiry and scheduling. No real client submissions were made by these tests.
+
+### Phase 3.3 verification
+
+The mobile test covered rescheduling, cancellation, applicant review, draft visibility and publishing to the public event page. Migration 004 imported the six existing sample plans on Neon. Start the API alongside Next.js for the portfolio, service examples and sitemap.

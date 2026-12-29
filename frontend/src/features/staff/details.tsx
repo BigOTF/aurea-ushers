@@ -1,3 +1,4 @@
+import { Changes } from "./changes";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Plus, Minus } from "lucide-react";
@@ -51,7 +52,8 @@ export function Details({
   const p = e.payload,
     reference = e.reference;
   const kobo = Math.round(Number(amount) * 100);
-  const upcoming = !!e.start && Date.parse(e.start) > now;
+  const upcoming =
+    e.status !== "cancelled" && !!e.start && Date.parse(e.start) > now;
   const staffed = active(e, now);
   return (
     <div className="space-y-6 wrap-anywhere">
@@ -93,7 +95,14 @@ export function Details({
               <p className="whitespace-pre-wrap">{e.note}</p>
             </section>
           )}
-          {!upcoming && <p>This shift has started or ended.</p>}
+          {e.status === "cancelled" && <p>Cancelled · {e.reason}</p>}
+          {upcoming &&
+            ["requested", "quoted", "held", "confirmed"].includes(e.status) && (
+              <Changes key={e.revision} item={e} run={run} />
+            )}
+          {!upcoming && e.status !== "cancelled" && (
+            <p>This shift has started or ended.</p>
+          )}
           {upcoming && e.status === "requested" && (
             <form
               className="space-y-4"

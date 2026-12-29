@@ -1,3 +1,4 @@
+import { publishedPlans } from "@/services/portfolio";
 import { wrap, title } from "@/components/layout/brand";
 import { Photo, sectionTitle } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
@@ -15,13 +16,17 @@ const briefs: Record<string, string> = {
   wedding:
     "Include both families’ seating preferences, the running order and transport arrangements.",
 };
-const directory = ["conference", "live", "vip", "dinner", "wedding"].map(
-  (id) => ({
-    service: services.find((s) => s.id === id)!,
-    example: events.find((e) => e.service === id)!,
-  }),
-);
-export default function Services() {
+export default async function Services() {
+  const live = await publishedPlans();
+  const directory = ["conference", "live", "vip", "dinner", "wedding"].map(
+    (id) => ({
+      service: services.find((s) => s.id === id)!,
+      example:
+        live.find((e) => e.service === id) ??
+        events.find((e) => e.service === id)!,
+    }),
+  );
+
   return (
     <>
       <header className="bg-black bg-[url(/grain.png)] text-white">
@@ -102,12 +107,14 @@ export default function Services() {
                 >
                   Book {s.name} <ArrowUpRight size={17} />
                 </Link>
-                <Link
-                  className="border-b text-sm font-bold"
-                  href={"/portfolio/" + e.id}
-                >
-                  See sample plan
-                </Link>
+                {live.includes(e) && (
+                  <Link
+                    className="border-b text-sm font-bold"
+                    href={"/portfolio/" + e.id}
+                  >
+                    See sample plan
+                  </Link>
+                )}
               </div>
             </div>
           </article>

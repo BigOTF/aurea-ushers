@@ -1,7 +1,10 @@
 import "server-only";
 import { staffAuth } from "./staff";
 import type { Overview, Update } from "@/types/operations";
-export async function operationsRequest(update?: Update) {
+export async function operationsRequest(
+  update?: Update | object,
+  section: "operations" | "recruitment" | "portfolio" = "operations",
+) {
   const auth = staffAuth();
   if (!auth) throw Error("setup");
   const result = await auth.token();
@@ -9,7 +12,8 @@ export async function operationsRequest(update?: Update) {
   if (!token) throw Error("session");
   return fetch(
     (process.env.API_ORIGIN || "http://127.0.0.1:4018") +
-      "/api/v1/staff/operations",
+      "/api/v1/staff/" +
+      section,
     {
       method: update ? "POST" : "GET",
       headers: {

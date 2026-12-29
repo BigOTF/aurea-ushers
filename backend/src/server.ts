@@ -1,3 +1,4 @@
+import { publicPortfolio } from "./routers/management.js";
 import { Router } from "express";
 import { staff } from "./routers/staff.js";
 import { settings } from "./config/env.js";
@@ -9,7 +10,10 @@ const config = settings();
 const { db, close } = await connect(config);
 if (!config.DATABASE_URL) await migrate(db);
 const server = createApp(
-  Router().use("/staff", staff(db, config)).use(intake(db, config)),
+  Router()
+    .use("/staff", staff(db, config))
+    .use(publicPortfolio(db))
+    .use(intake(db, config)),
 ).listen(
   config.PORT,
   config.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1",

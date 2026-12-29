@@ -3,6 +3,11 @@ import { operationsRequest } from "@/services/operations";
 import type { Update } from "@/types/operations";
 import { revalidatePath } from "next/cache";
 const issues: Record<string, string> = {
+  same_time: "Choose a different date or time.",
+  booking_changed: "This booking changed. Refresh before trying again.",
+  shift_conflict:
+    "An assigned usher has an overlapping shift. The original booking is unchanged.",
+  future_start_required: "Choose a future time in Lagos.",
   assignment_conflict:
     "That usher is busy or this team is full. Refresh to see the latest assignments.",
   assignment_changed:

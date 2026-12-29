@@ -4,7 +4,23 @@ const text = z
   .string()
   .trim()
   .refine((s) => !s.includes("\0"));
+const change = {
+  reference,
+  revision: z.number().int().nonnegative(),
+  status: z.enum(["requested", "quoted", "held", "confirmed"]),
+};
 export const operation = z.discriminatedUnion("action", [
+  z.strictObject({
+    ...change,
+    action: z.literal("cancel"),
+    reason: text.min(3).max(500),
+  }),
+  z.strictObject({
+    ...change,
+    action: z.literal("reschedule"),
+    date: z.iso.date(),
+    time: z.iso.time({ precision: -1 }),
+  }),
   z.strictObject({
     action: z.literal("quote"),
     reference,

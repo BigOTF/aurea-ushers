@@ -1,3 +1,4 @@
+import { management } from "./management.js";
 import { operations } from "./operations.js";
 import { Router } from "express";
 import type { DB } from "../database/connection.js";
@@ -11,5 +12,6 @@ export function staff(db: DB, config: Settings) {
     res.json({ role, permissions });
   });
   router.use("/operations", operations(db, config));
+  router.use(management(db));
   return router;
 }

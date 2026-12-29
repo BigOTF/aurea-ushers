@@ -52,3 +52,9 @@ From backend, run npm run migrate followed by npm run staff:init once. Remove FI
 GET /api/v1/staff/operations returns booking and contact requests, roster, buffer and hold duration for staff with both bookings and contacts permissions. Applications are excluded. POST to the same endpoint takes a strict action from src/validations/operations.ts. Every request rechecks identity and role.
 
 Quotes are in integer kobo. Record client acceptance at the quoted amount before placing a hold. Holds end at the earlier of the configured deadline or event start. Only a live hold or confirmed future event can receive assignments. The shared scheduling lock serialises checks for overlapping assignments and team size. Expired holds no longer block shifts. Roster names must be distinct. Adding an usher creates no login. Quote and hold notices use the existing notification queue. No payment or confirmation occurs at this step.
+
+### Staff management
+
+Migration 004 imports the six existing public plans. GET /api/v1/portfolio lists published plans only. Staff portfolio edits require the portfolio permission. A version check protects edits and URLs stay stable. Unpublishing retains the plan for later editing. Images come from the existing curated set. Recruitment reviewers can see applications and record internal decisions. Acceptance grants no login or roster entry.
+
+Booking changes use the current status and revision. Moving preserves duration, quote, team and the original hold deadline (capped by the new start). The transaction checks capacity and individual assignments before updating. Cancellation releases the team and requires an internal reason. Neither operation processes payments. The original intake payload is preserved for retry safety.
