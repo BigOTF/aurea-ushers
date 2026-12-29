@@ -1,8 +1,18 @@
 # Auréa Ushers
 
-*Grace in Every Detail.*
+[Live website](https://aurea-ushers.vercel.app/) | [Booking workflow](backend/src/routers/quotes.ts)
 
-See the [development tracker](frontend/README.md) for the current step and [system architecture](backend/README.md) for application flows.
+Auréa Ushers is an event staffing and booking platform for a Lagos agency. Clients can browse past events, request a quote, negotiate pricing and propose schedule changes.
+
+## From enquiry to event
+
+- **Clients** share event details and review the agency’s quote.
+- **Staff** manage bookings, assign ushers, review applications and update the gallery.
+- **The API** validates change requests, records booking history and queues email notifications.
+
+The frontend uses Next.js, TypeScript, Tailwind CSS and Framer Motion. The backend uses Express.js, Neon PostgreSQL, Neon Auth and Nodemailer.
+
+See the [development tracker](frontend/README.md) and [backend architecture](backend/README.md) for implementation details.
 
 ## Project phases
 
