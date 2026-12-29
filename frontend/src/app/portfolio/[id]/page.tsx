@@ -1,15 +1,15 @@
-import { Cover, Media } from "@/components/shared/plan-media";
+import { Cover } from "@/components/shared/plan-media";
 import { pageMetadata } from "@/utils/metadata";
 import { publishedPlans } from "@/services/portfolio";
 import { serviceById } from "@/data/services";
 import { wrap, label, title } from "@/components/layout/brand";
 import { Action } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
-import { Modal } from "@/components/ui/modal";
+
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { Expand, ArrowLeft } from "lucide-react";
+import { Album } from "@/features/portfolio/album";
+import { MapPin, ArrowLeft } from "lucide-react";
 export async function generateMetadata({
   params,
 }: {
@@ -45,119 +45,54 @@ export default async function EventPlan({
         <ArrowLeft size={16} />
         All event plans
       </Link>
-      <p className={label + " mt-12 text-neutral-600"}>
-        Event brief · {event.area}
-      </p>
-      <h1 className={title + " my-5"}>{event.name}</h1>
-      <p className="mb-10 max-w-2xl text-lg leading-8 text-neutral-700">
-        {event.brief}
-      </p>
-      <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
-        {event.media?.length ? (
-          event.media[0].mime.startsWith("video/") ? (
-            <div className="relative min-h-64 overflow-hidden rounded-2xl bg-black md:min-h-96">
-              <Media item={event.media[0]} controls contain />
-            </div>
-          ) : (
-            <Modal
-              wide
-              title={event.media[0].alt}
-              trigger={
-                <button
-                  className="relative min-h-64 overflow-hidden rounded-2xl bg-black md:min-h-96"
-                  aria-label="Enlarge photograph"
-                >
-                  <Media item={event.media[0]} />
-                  <Expand
-                    className="absolute right-4 bottom-4 rounded-md bg-white p-3"
-                    size={44}
-                  />
-                </button>
-              }
-            >
-              <div className="relative h-[65svh] bg-black">
-                <Media item={event.media[0]} contain />
-              </div>
-            </Modal>
-          )
-        ) : (
-          <Modal
-            wide
-            title={event.name}
-            trigger={
-              <button
-                className="group relative min-h-64 overflow-hidden rounded-xl md:min-h-96"
-                aria-label="Enlarge photograph"
-              >
-                <Image
-                  fill
-                  preload
-                  sizes="(min-width:1024px) 60vw,100vw"
-                  src={"/" + event.image + ".webp"}
-                  alt={event.alt}
-                  className="object-cover grayscale motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105"
-                />
-                <Expand
-                  className="absolute right-4 bottom-4 rounded-md bg-white p-3"
-                  size={44}
-                />
-              </button>
-            }
-          >
-            <Image
-              width={1600}
-              height={1100}
-              src={"/" + event.image + ".webp"}
-              alt={event.alt}
-              className="max-h-[70svh] w-full object-contain grayscale"
-            />
-          </Modal>
-        )}
-        <aside className="rounded-xl bg-neutral-100 p-7 md:p-10">
-          <p className={label}>{serviceById(event.service)?.name}</p>
-          <h2 className="mt-6 text-3xl font-bold">Staff stations</h2>
-          <ul className="my-7">
-            {event.stations.map((s, i) => (
+
+      <header className="my-8 flex flex-wrap items-end justify-between gap-6 md:my-12">
+        <div className="min-w-0">
+          <p className={label + " text-neutral-600"}>
+            {serviceById(event.service)?.name}
+          </p>
+          <h1 className={title + " mt-3 max-w-[20ch] wrap-anywhere"}>
+            {event.name}
+          </h1>
+          <p className="mt-5 flex items-center gap-2 font-medium text-neutral-600 wrap-anywhere">
+            <MapPin size={18} className="shrink-0" />
+            {event.area}
+          </p>
+        </div>
+        <Action href={"/book?service=" + event.service}>
+          Plan a similar event
+        </Action>
+      </header>
+      <Album event={event} />
+      <section className="mt-14 grid items-start gap-10 border-b border-neutral-200 pb-16 md:mt-20 md:grid-cols-[1.45fr_1fr] md:gap-16">
+        <div>
+          <h2 className="mb-5 text-4xl font-extrabold tracking-tight md:text-5xl">
+            Event brief
+          </h2>
+          <p className="max-w-xl text-lg leading-relaxed whitespace-pre-line text-neutral-700 wrap-anywhere md:text-xl">
+            {event.brief}
+          </p>
+        </div>
+        <aside className="rounded-3xl bg-neutral-950 p-7 text-white md:p-9">
+          <h2 className="mb-6 text-2xl font-bold tracking-tight">
+            Staff stations
+          </h2>
+          <ol>
+            {event.stations.map((station, i) => (
               <li
-                className="flex gap-5 border-t border-black/15 py-3 font-semibold"
-                key={s}
+                key={i}
+                className="flex items-baseline gap-6 border-t border-white/20 py-4 font-semibold wrap-anywhere last:pb-0"
               >
-                <span className="text-neutral-600">0{i + 1}</span>
-                {s}
+                <span className="text-sm text-neutral-400">0{i + 1}</span>
+                {station}
               </li>
             ))}
-          </ul>
-          <Action href={"/book?service=" + event.service}>
-            Plan a similar event
-          </Action>
+          </ol>
         </aside>
-      </div>
-      {event.media && event.media.length > 1 && (
-        <section className="mt-10 grid gap-5 sm:grid-cols-2">
-          {event.media.slice(1).map((item) => (
-            <Modal
-              key={item.id}
-              wide
-              title={item.alt}
-              trigger={
-                <button
-                  className="relative aspect-video overflow-hidden rounded-2xl bg-black"
-                  aria-label={"Open " + item.alt}
-                >
-                  <Media item={item} />
-                </button>
-              }
-            >
-              <div className="relative h-[65svh] bg-black">
-                <Media item={item} controls contain />
-              </div>
-            </Modal>
-          ))}
-        </section>
-      )}
-      <section className="my-20">
+      </section>
+      <section className="my-16">
         <h2 className="mb-10 text-4xl font-extrabold tracking-tight">
-          How the shift runs
+          Event timeline
         </h2>
         <div className="grid gap-8 md:grid-cols-3">
           {event.plan.map((p, i) => (
@@ -165,7 +100,9 @@ export default async function EventPlan({
               <h3 className="mb-3 border-t border-black pt-6 text-xl font-bold">
                 {["Before opening", "During the event", "At close"][i]}
               </h3>
-              <p className="leading-7 text-neutral-700">{p}</p>
+              <p className="leading-7 whitespace-pre-line text-neutral-700 wrap-anywhere">
+                {p}
+              </p>
             </Arrival>
           ))}
         </div>
@@ -181,7 +118,9 @@ export default async function EventPlan({
           />
           <div>
             <span className={label}>Next plan</span>
-            <p className="mt-2 text-xl font-bold md:text-3xl">{next.name} ↗</p>
+            <p className="mt-2 wrap-anywhere text-xl font-bold md:text-3xl">
+              {next.name} ↗
+            </p>
           </div>
         </Link>
       )}

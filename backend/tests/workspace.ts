@@ -249,6 +249,12 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         buffer: Buffer.from(bytes),
       });
       await expect(page.getByLabel("Description")).toHaveCount(2);
+      await upload.setInputFiles(Array(8).fill("../frontend/public/staff/desk.webp"));
+      await expect(page.getByText("10 files")).toBeVisible({timeout:30000});
+      await button("Previous").click();
+      await expect(page.getByLabel("Description")).toHaveCount(8);
+      await button("Next").click();
+      await expect(page.getByLabel("Description")).toHaveCount(2);
       await page.getByLabel("Title").fill("Edited show");
       await page.screenshot({
         path: "../frontend/.next/plan.png",
