@@ -36,6 +36,13 @@ export type Update =
     ))
   | { action: "add"; name: string }
   | { action: "assign" | "remove"; reference: string; usher: string }
+  | {
+      action: "decide";
+      reference: string;
+      version: number;
+      decision: "accept" | "decline" | "original";
+      reason: string;
+    }
   | { action: "resend"; reference: string }
   | { action: "quote"; reference: string; kobo: number; note: string }
   | { action: "hold"; reference: string; kobo: number; accepted: true }

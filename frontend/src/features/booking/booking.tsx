@@ -13,6 +13,7 @@ import { TimePicker } from "@/components/ui/time-picker";
 import { Calendar } from "@/components/ui/calendar";
 import { serviceById } from "@/data/services";
 import { label } from "@/components/layout/brand";
+import Link from "next/link";
 import Image from "next/image";
 import {
   Pencil,
@@ -195,6 +196,12 @@ export function Booking({ initial }: { initial: string }) {
           <p className="mt-3 max-w-sm text-sm leading-6 text-neutral-200 lg:mt-6 lg:text-base">
             We’ll review your staffing needs and send a quote.
           </p>
+          <Link
+            className="mt-5 inline-block rounded-full border border-white/60 px-5 py-3 text-sm font-bold hover:bg-white hover:text-black"
+            href="/quote"
+          >
+            Reschedule an existing booking ↗
+          </Link>
         </div>
       </aside>
       <form
@@ -209,31 +216,42 @@ export function Booking({ initial }: { initial: string }) {
           ref={heading}
           tabIndex={-1}
           aria-label="Quote progress"
-          className="mb-8 grid scroll-mt-28 rounded-2xl bg-neutral-100 p-4 sm:p-6 grid-cols-4 gap-2 focus:outline-none sm:mb-10 sm:gap-4"
+          className="mb-8 grid scroll-mt-28 grid-cols-4 gap-1.5 focus:outline-none sm:mb-10 sm:gap-3"
         >
           {headings.map((h, i) => (
             <li
               key={h}
               aria-current={step === i ? "step" : undefined}
-              className="text-neutral-600 aria-[current=step]:text-black"
+              className="text-neutral-600"
             >
-              <div className="mb-3 h-1 overflow-hidden rounded-full bg-neutral-200">
-                <motion.div
-                  initial={false}
-                  animate={{ scaleX: i <= step ? 1 : 0 }}
-                  transition={{ duration: 0.55 }}
-                  className="h-full origin-left bg-black"
-                />
-              </div>
               <button
                 type="button"
                 disabled={i >= step || pending || checking}
                 onClick={() => go(i)}
-                className="flex items-center gap-1 text-xs font-bold enabled:cursor-pointer enabled:hover:underline sm:text-sm"
+                className={
+                  "relative flex w-full flex-col items-center gap-2 overflow-hidden rounded-2xl border py-3 text-xs font-bold sm:flex-row sm:justify-center sm:gap-3 sm:py-5 sm:text-sm " +
+                  (step === i
+                    ? "border-black bg-black text-white"
+                    : i < step
+                      ? "border-neutral-200 bg-neutral-100 text-black hover:bg-neutral-200"
+                      : "border-neutral-200")
+                }
               >
-                {i < step && (
-                  <Check size={14} aria-hidden className="hidden sm:block" />
-                )}
+                <motion.span
+                  animate={{ scale: step === i ? 1.08 : 1 }}
+                  transition={{ duration: 0.55 }}
+                  className={
+                    "grid size-6 place-items-center rounded-full text-xs " +
+                    (i < step
+                      ? "bg-black text-white"
+                      : step === i
+                        ? "bg-white text-black"
+                        : "bg-neutral-100")
+                  }
+                  aria-hidden
+                >
+                  {i < step ? <Check size={14} /> : i + 1}
+                </motion.span>
                 {["Event", "Staffing", "Contact", "Review"][i]}
               </button>
             </li>
@@ -266,7 +284,7 @@ export function Booking({ initial }: { initial: string }) {
                     className={
                       i === 0
                         ? "overflow-hidden rounded-3xl bg-black bg-[url(/grain.png)] p-6 text-white sm:p-8"
-                        : "border-b border-neutral-200 pb-7"
+                        : "rounded-3xl border border-neutral-200 bg-white p-6 shadow-[0_5px_18px_-12px_#0003] sm:p-8"
                     }
                   >
                     <div className="flex items-center justify-between gap-4">
@@ -294,7 +312,7 @@ export function Booking({ initial }: { initial: string }) {
                         {serviceById(data.service)?.name}
                       </h4>
                     )}
-                    <dl className="mt-5 grid grid-cols-2 gap-5">
+                    <dl className="mt-5 grid grid-cols-2 gap-5 border-t border-current/15 pt-5">
                       {fields
                         .filter((k) => k !== "service" && data[k]?.trim())
                         .map((k) => (

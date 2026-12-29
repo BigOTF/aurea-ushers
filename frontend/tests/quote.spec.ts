@@ -38,7 +38,7 @@ for (const [action, label, confirm, result] of [
             ushers: 6,
           },
           reply: status === "requested" ? "countered" : status,
-          counter: "3500000",
+          counter: status === "requested" ? "3500000" : null,
           deadline: "2030-01-02T10:00:00Z",
         },
       });

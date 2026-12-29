@@ -82,6 +82,14 @@ export function Receipt({ receipt }: { receipt: Confirmation }) {
           {notice}
         </p>
       </div>
+      {booking && (
+        <Link
+          className="mb-5 block font-semibold underline underline-offset-4"
+          href="/quote"
+        >
+          Reschedule or update staffing
+        </Link>
+      )}
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm font-bold"

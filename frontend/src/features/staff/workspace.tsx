@@ -1,7 +1,7 @@
 "use client";
 import { displayReference } from "@/utils/reference";
 import { StaffShell } from "./shell";
-import { useEffect, useState, useTransition } from "react";
+import { useRef, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { DayPicker } from "react-day-picker";
@@ -56,13 +56,47 @@ export function Workspace({
     const timeout = setTimeout(() => say(""), 3500);
     return () => clearTimeout(timeout);
   }, [notice]);
+  const previous = useRef(data.items);
+  const [alerts, setAlerts] = useState<string[]>([]);
   useEffect(() => {
-    if (tab !== "Inbox") return;
-    const timer = setInterval(() => {
-      if (!document.hidden && !pending) router.refresh();
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [tab, data.items, pending, router]);
+    const prior = new Map(previous.current.map((row) => [row.reference, row]));
+    previous.current = data.items;
+    const incoming = data.items
+      .filter((row) => {
+        const before = prior.get(row.reference);
+        return (
+          !before ||
+          (row.change && !before.change) ||
+          (row.repliedAt &&
+            row.repliedAt !== before.repliedAt &&
+            before.reply !== "countered")
+        );
+      })
+      .map((row) => row.reference);
+    if (incoming.length) {
+      const timer = setTimeout(
+        () => setAlerts((old) => Array.from(new Set([...incoming, ...old]))),
+        0,
+      );
+      return () => clearTimeout(timer);
+    }
+  }, [data.items]);
+  const nextAlert = data.items.find((row) => alerts.includes(row.reference));
+  useEffect(() => {
+    if (pending) return;
+    const refresh = () => {
+      if (!document.hidden) router.refresh();
+    };
+    const timer = setInterval(refresh, 10000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [pending, router]);
+
   const run: Run = (update) => {
     report("");
     say("");
@@ -72,7 +106,8 @@ export function Workspace({
         report(problem);
         if (
           !problem &&
-          (update.action === "quote" ||
+          (update.action === "decide" ||
+            update.action === "quote" ||
             update.action === "hold" ||
             update.action === "cancel" ||
             update.action === "reschedule")
@@ -80,6 +115,8 @@ export function Workspace({
           if (tab === "Inbox") setFilter("All");
           select(update.reference);
         }
+        if (!problem && "reference" in update)
+          setAlerts((old) => old.filter((ref) => ref !== update.reference));
         if (!problem)
           say(
             {
@@ -88,6 +125,7 @@ export function Workspace({
               add: "Usher added",
               assign: "Usher assigned",
               remove: "Assignment removed",
+              decide: "Decision saved · client email queued",
               quote: "Quote queued for delivery",
               approveChange: "Booking updated",
               rejectChange: "Change declined",
@@ -202,6 +240,31 @@ export function Workspace({
         window.scrollTo(0, 0);
       }}
     >
+      {nextAlert && (
+        <div
+          role="status"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black px-5 py-4 text-sm text-white"
+        >
+          <span>
+            {alerts.length} new {alerts.length === 1 ? "update" : "updates"} ·{" "}
+            {nextAlert.payload.name} · {badge(nextAlert)}
+          </span>
+          <button
+            className="font-bold underline"
+            onClick={() => {
+              change("Inbox");
+              find("");
+              setFilter("All");
+              select(nextAlert.reference);
+              setAlerts((old) =>
+                old.filter((id) => id !== nextAlert.reference),
+              );
+            }}
+          >
+            View in inbox
+          </button>
+        </div>
+      )}
       <div
         className={
           (id && selected ? "hidden lg:grid" : "grid") +
@@ -452,6 +515,9 @@ export function Workspace({
                       Back to {tab.toLowerCase()}
                     </button>
                     <motion.div
+                      onFocusCapture={() => {
+                        if (!id) select(selected.reference);
+                      }}
                       key={
                         selected.reference + selected.status + selected.revision
                       }

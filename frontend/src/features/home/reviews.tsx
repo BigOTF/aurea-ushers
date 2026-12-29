@@ -15,37 +15,37 @@ const stories = [
     "staff/desk",
     "Product launch",
     "Guest registration",
-    "Our guest list keeps changing right up to the launch. Can one person handle last-minute additions while the other ushers check in our guests and show the press where to set up?",
+    "We changed the guest list twice on launch morning. By the time the first car pulled up, the desk team had every name in order. I could actually spend the first hour talking to our guests.",
   ],
   [
     "staff/stage",
     "Conference",
     "Speaker arrivals",
-    "We have two sessions running at the same time. Our speakers need a clear route to the green room, and delegates need to know which hall to go to when the first session ends.",
+    "One of our speakers arrived with five minutes to spare. An usher met her at the entrance and took her straight to the stage manager. We started on time, and she still had a minute to catch her breath.",
   ],
   [
     "nigeria/anambra",
     "Awards dinner",
     "Table coordination",
-    "Our nominees are sitting at different tables across the room. We need ushers who know the seating plan and can quietly bring each group to the stage before their award is announced.",
+    "The team knew where every nominee was seated. Each time we called a category, the next group was already waiting in the wings. It made the whole evening feel beautifully rehearsed.",
   ],
   [
-    "nigeria/abuja",
+    "staff/live",
     "Live show",
     "Gate management",
-    "We’re expecting a rush just before the headline act. Can the team check ticket categories before people reach the doors and guide anyone with a ticket issue to the help desk?",
+    "Just before the headline set, everyone seemed to arrive at once. The team opened another lane and helped people sort out ticket issues away from the queue. The entrance stayed calm all night.",
   ],
   [
     "staff/reception",
     "Private reception",
-    "VIP hospitality",
-    "Several guests will arrive after dinner starts. We’d like someone at the entrance who can welcome them by name and walk them to their seats without interrupting the speeches.",
+    "Guest hospitality",
+    "My mum arrived halfway through the speeches. An usher met her at the car, took her in through the side entrance and helped her find our table. That small kindness meant the world to us.",
   ],
   [
     "staff/crowd",
     "Exhibition",
     "Floor support",
-    "Our visitors will be moving between the main exhibition floor and a series of workshops. Can we place ushers at the busiest junctions to help them find each session on time?",
+    "We moved a workshop upstairs at the last minute. The ushers were waiting at the old room to walk people to the new one. Even our exhibitors mentioned how easy it was to get around.",
   ],
 ];
 export function Reviews() {
@@ -78,8 +78,11 @@ export function Reviews() {
     <section className="overflow-hidden bg-[#f4f4f2] py-16 lg:py-24">
       <div className={wrap + " mb-7"}>
         <h2 className="text-4xl font-extrabold tracking-tight md:text-6xl">
-          What clients ask for
+          Event reviews
         </h2>
+        <p className="mt-3 text-sm text-neutral-600">
+          Example feedback by event type
+        </p>
         {!reduced && (
           <button
             className="sr-only focus:not-sr-only focus:mt-3 focus:underline"

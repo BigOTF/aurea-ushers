@@ -112,27 +112,44 @@ export function Quote() {
               </p>
             )}
           </section>
-          <dl className="grid gap-5 rounded-2xl border p-6 sm:grid-cols-2">
-            {[
-              ["Prepared for", e.name],
-              ["Venue", e.venue],
-              ["Starts · WAT", displayTime(offer.start)],
-              ["Ends · WAT", displayTime(offer.end)],
-              ["Guests", e.guests],
-              ["Ushers", e.ushers],
-              ["Dress code", e.dress],
-              ["Special requests", e.notes],
-            ].map(([key, value]) =>
-              value ? (
-                <div key={key}>
-                  <dt className="text-sm text-neutral-600">{key}</dt>
-                  <dd className="font-semibold whitespace-pre-wrap wrap-anywhere">
-                    {value}
-                  </dd>
-                </div>
-              ) : null,
-            )}
-          </dl>
+          <section className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="mb-6 border-b border-neutral-200 pb-4 text-xl font-bold">
+              Event details
+            </h2>
+            <dl className="grid grid-cols-2 gap-6">
+              {[
+                ["Prepared for", e.name],
+                ["Venue", e.venue],
+                ["Starts · WAT", displayTime(offer.start)],
+                ["Ends · WAT", displayTime(offer.end)],
+                ["Guests", e.guests],
+                ["Ushers", e.ushers],
+                ["Dress code", e.dress],
+                ["Special requests", e.notes],
+              ].map(([key, value]) =>
+                value ? (
+                  <div
+                    key={key}
+                    className={
+                      [
+                        "Special requests",
+                        "Dress code",
+                        "Venue",
+                        "Prepared for",
+                      ].includes(String(key))
+                        ? "col-span-2 sm:col-span-1"
+                        : ""
+                    }
+                  >
+                    <dt className="text-sm text-neutral-600">{key}</dt>
+                    <dd className="font-semibold whitespace-pre-wrap wrap-anywhere">
+                      {value}
+                    </dd>
+                  </div>
+                ) : null,
+              )}
+            </dl>
+          </section>
           {offer.change ? (
             <aside className="rounded-2xl bg-neutral-100 p-6">
               <h2 className="text-xl font-bold">Changes awaiting review</h2>
@@ -151,24 +168,30 @@ export function Quote() {
                 Our team will confirm the booking separately.
               </p>
               <div className="flex flex-wrap gap-3">
-                {["accept", "counter", "decline"].map((action, i) => (
-                  <Button
-                    key={action}
-                    disabled={busy}
-                    aria-pressed={choice === action}
-                    className={
-                      choice === action || (!choice && !i)
-                        ? ""
-                        : "border bg-white text-black hover:bg-neutral-100"
-                    }
-                    onClick={() => {
-                      choose(action);
-                      report("");
-                    }}
-                  >
-                    {["Accept quote", "Suggest a price", "Decline"][i]}
-                  </Button>
-                ))}
+                {["accept", "counter", "decline"]
+                  .filter((a) => a !== "counter" || !offer.counter)
+                  .map((action, i) => (
+                    <Button
+                      key={action}
+                      disabled={busy}
+                      aria-pressed={choice === action}
+                      className={
+                        choice === action || (!choice && !i)
+                          ? ""
+                          : "border bg-white text-black hover:bg-neutral-100"
+                      }
+                      onClick={() => {
+                        choose(action);
+                        report("");
+                      }}
+                    >
+                      {action === "accept"
+                        ? "Accept quote"
+                        : action === "decline"
+                          ? "Decline"
+                          : "Suggest a price"}
+                    </Button>
+                  ))}
               </div>
               {choice && (
                 <motion.form
@@ -254,23 +277,25 @@ export function Quote() {
               role="status"
               className="rounded-xl bg-neutral-100 p-6 font-semibold"
             >
-              {offer.status === "requested" && !offer.reply
-                ? "We’ll email your quote after review."
-                : offer.status === "cancelled"
-                  ? "Booking cancelled"
-                  : offer.status === "confirmed"
-                    ? "Booking confirmed"
-                    : offer.reply === "countered"
-                      ? "Your offer of " +
-                        money(offer.counter) +
-                        " is with our team."
-                      : offer.reply === "declined"
-                        ? "You declined this quote."
-                        : offer.deadline && Date.parse(offer.deadline) > now
-                          ? "Quote accepted. Staff held until " +
-                            displayTime(offer.deadline) +
-                            " WAT."
-                          : "This quote is closed."}
+              {offer.status === "declined" && !offer.reply
+                ? "The agency declined your offer. This request is closed."
+                : offer.status === "requested" && !offer.reply
+                  ? "We’ll email your quote after review."
+                  : offer.status === "cancelled"
+                    ? "Booking cancelled"
+                    : offer.status === "confirmed"
+                      ? "Booking confirmed"
+                      : offer.reply === "countered"
+                        ? "Your offer of " +
+                          money(offer.counter) +
+                          " is with our team."
+                        : offer.reply === "declined"
+                          ? "You declined this quote."
+                          : offer.deadline && Date.parse(offer.deadline) > now
+                            ? "Quote accepted. Staff held until " +
+                              displayTime(offer.deadline) +
+                              " WAT."
+                            : "This quote is closed."}
             </p>
           )}
           {!offer.change &&
@@ -295,12 +320,14 @@ export function Quote() {
           </a>
         </p>
       )}
-      <Link
-        href="/contact"
-        className="inline-block underline underline-offset-4"
-      >
-        Contact the team
-      </Link>
+      <div className="mt-7 border-t border-neutral-200 pt-6">
+        <Link
+          href="/contact"
+          className="block w-fit text-sm font-semibold underline underline-offset-4"
+        >
+          Contact the team
+        </Link>
+      </div>
     </div>
   );
 }
@@ -311,8 +338,8 @@ function Lookup() {
     <div className="mx-auto max-w-xl px-6 py-24">
       <h1 className="text-5xl font-extrabold tracking-tight">Manage booking</h1>
       <p className="my-6 text-neutral-600">
-        Enter your reference to get a private link at the email address you
-        booked with.
+        Reschedule your event or adjust guest and usher numbers. Enter your
+        reference to get a private link at the email address you booked with.
       </p>
       <form
         className="space-y-5"
@@ -375,10 +402,10 @@ function ChangeForm({
   if (!open)
     return (
       <button
-        className="font-bold underline underline-offset-4"
+        className="block w-full rounded-2xl border border-neutral-300 px-5 py-4 text-left font-bold hover:bg-neutral-100"
         onClick={() => toggle(true)}
       >
-        Request changes
+        Request changes · Reschedule or update staffing ↗
       </button>
     );
   return (

@@ -47,6 +47,9 @@ export function Details({
   now: number;
 }) {
   const [accepted, setAccepted] = useState(false);
+  const [decision, decide] = useState<"accept" | "decline" | "original" | null>(
+    null,
+  );
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
 
@@ -187,8 +190,86 @@ export function Details({
           {!e.change &&
           upcoming &&
           e.status === "requested" &&
-          e.kobo &&
-          !e.reply ? (
+          e.reply === "countered" ? (
+            <section className="space-y-4 border-t pt-6">
+              <h3 className="text-lg font-bold">Respond to the offer</h3>
+              <div className="flex flex-wrap gap-2">
+                {(["accept", "original", "decline"] as const).map((option) => (
+                  <motion.button
+                    type="button"
+                    key={option}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => decide(option)}
+                    aria-pressed={decision === option}
+                    className="rounded-full border px-4 py-3 text-sm font-semibold aria-pressed:bg-black aria-pressed:text-white"
+                  >
+                    {option === "accept"
+                      ? "Accept offer"
+                      : option === "original"
+                        ? "Keep original price"
+                        : "Decline offer"}
+                  </motion.button>
+                ))}
+              </div>
+              {decision && (
+                <motion.form
+                  key={decision}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55 }}
+                  className="space-y-4 rounded-xl bg-neutral-100 p-5"
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    run({
+                      action: "decide",
+                      reference,
+                      decision,
+                      reason: note.trim(),
+                      version: e.revision,
+                    });
+                  }}
+                >
+                  {decision === "accept" ? (
+                    <p>
+                      Accept {money(e.counter!)} and hold staff for up to{" "}
+                      {data.holdHours} hours, subject to availability.
+                    </p>
+                  ) : (
+                    <>
+                      <p>
+                        {decision === "original"
+                          ? "The client can accept or decline " +
+                            money(e.kobo!) +
+                            "."
+                          : "This closes the request and emails the client."}
+                      </p>
+                      <label className="block font-bold">
+                        Reason for the client
+                        <textarea
+                          required
+                          className={fieldStyle}
+                          value={note}
+                          onChange={(ev) => setNote(ev.target.value)}
+                          maxLength={1000}
+                        />
+                      </label>
+                    </>
+                  )}
+                  <Button disabled={decision !== "accept" && !note.trim()}>
+                    {decision === "accept"
+                      ? "Accept and place hold"
+                      : decision === "original"
+                        ? "Send original price"
+                        : "Decline and close"}
+                  </Button>
+                </motion.form>
+              )}
+            </section>
+          ) : !e.change &&
+            upcoming &&
+            e.status === "requested" &&
+            e.kobo &&
+            !e.reply ? (
             <p role="alert">
               The API did not return the client response. Update the backend
               before sending another quote.
@@ -206,9 +287,7 @@ export function Details({
               >
                 <>
                   <label className="block text-sm font-bold">
-                    {e.reply === "countered"
-                      ? "Revised quote (₦)"
-                      : "Quote amount (₦)"}
+                    Quote amount (₦)
                     <input
                       className={fieldStyle}
                       type="number"
@@ -231,11 +310,7 @@ export function Details({
                     />
                   </label>
                 </>
-                <Button>
-                  {e.reply === "countered"
-                    ? "Send revised quote"
-                    : "Send quote"}
-                </Button>
+                <Button>Send quote</Button>
               </form>
             )
           )}

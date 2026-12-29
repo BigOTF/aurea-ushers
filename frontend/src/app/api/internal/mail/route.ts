@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 
@@ -45,6 +47,17 @@ export async function POST(request: Request) {
   try {
     await transport.sendMail({
       ...parsed.data,
+      attachments: parsed.data.html?.includes("cid:brand@aurea")
+        ? [
+            {
+              filename: "aurea.png",
+              cid: "brand@aurea",
+              content: await readFile(
+                join(process.cwd(), "public", "mail-logo.png"),
+              ),
+            },
+          ]
+        : [],
       from: { name: "Auréa Ushers", address: user },
     });
     return new Response(null, { status: 204 });

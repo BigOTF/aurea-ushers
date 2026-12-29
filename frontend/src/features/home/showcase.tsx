@@ -118,6 +118,12 @@ export function Hero() {
               Our services <ArrowRight size={16} />
             </Link>
           </div>
+          <Link
+            href="/quote"
+            className="mt-6 inline-flex items-center gap-2 border-b border-white/60 pb-1 text-sm font-semibold hover:border-white"
+          >
+            Reschedule an event <ArrowUpRight size={16} />
+          </Link>
         </motion.div>
       </div>
       <div className="absolute inset-0 -z-10 overflow-hidden after:absolute after:inset-0 after:bg-linear-to-r after:from-black/90 after:via-black/45 after:to-black/10 max-sm:after:bg-linear-to-t max-sm:after:from-black max-sm:after:via-black/60 max-sm:after:to-black/25">

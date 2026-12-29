@@ -82,6 +82,12 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
             >
               Request a staffing quote <ArrowUpRight size={16} />
             </Link>
+            <Link
+              className="mt-5 block text-sm font-semibold underline underline-offset-4"
+              href="/quote"
+            >
+              Reschedule or change staffing
+            </Link>
           </div>
         </aside>
       ) : (
