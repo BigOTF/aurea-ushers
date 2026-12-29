@@ -8,14 +8,17 @@ type Job = {
   recipient: string;
   kind: string;
   attempts: number;
+  kobo?: string;
+  note?: string;
+  deadline?: Date;
 };
 export async function dispatch(db: DB, send: (job: Job) => Promise<void>) {
   // Claim one job for a minute. A crashed worker leaves it eligible for retry.
   const result = await db.execute<Job>(sql`WITH claim AS (
 SELECT id FROM outbox WHERE delivered_at IS NULL AND next_attempt<=now() AND attempts<7 ORDER BY next_attempt,id LIMIT 1 FOR UPDATE SKIP LOCKED)
 UPDATE outbox o SET attempts=o.attempts+1,next_attempt=now()+interval '1 minute'
-FROM claim,submissions s WHERE o.id=claim.id AND s.reference=o.reference
-RETURNING o.id,o.reference,o.action,o.attempts,s.kind,s.payload->>'email' AS recipient`);
+FROM claim,submissions s LEFT JOIN bookings b ON b.reference=s.reference WHERE o.id=claim.id AND s.reference=o.reference
+RETURNING o.id,o.reference,o.action,o.attempts,s.kind,s.payload->>'email' AS recipient,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
   const job = result.rows[0];
   if (!job) return false;
   try {
@@ -34,13 +37,26 @@ RETURNING o.id,o.reference,o.action,o.attempts,s.kind,s.payload->>'email' AS rec
 export function mailer(config: Settings) {
   return async (job: Job) => {
     const text =
-      job.action === "held"
-        ? "A temporary staffing hold has been placed."
-        : job.kind === "bookings"
-          ? "We received your staffing request for review. No staff are reserved yet."
-          : job.kind === "contacts"
-            ? "We received your message."
-            : "We received your application.";
+      job.action === "quoted"
+        ? "Your staffing quote is " +
+          new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: "NGN",
+          }).format(Number(job.kobo) / 100) +
+          ". " +
+          (job.note || "") +
+          " Contact the agency to accept. Your date is not yet reserved."
+        : job.action === "held"
+          ? "Your temporary hold ends at " +
+            job.deadline?.toLocaleString("en-GB", {
+              timeZone: "Africa/Lagos",
+            }) +
+            " Lagos time."
+          : job.kind === "bookings"
+            ? "We received your staffing request for review. No staff are reserved yet."
+            : job.kind === "contacts"
+              ? "We received your message."
+              : "We received your application.";
     const reply = await fetch("https://api.resend.com/emails", {
       method: "POST",
       signal: AbortSignal.timeout(8000),

@@ -65,6 +65,8 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
   - [x] Staff sign-in, sign-out, access states and one-time admin setup.
   - [ ] Verify sign-in, sign-out and permissions with a hosted Neon branch.
 - [ ] 3.2 Build inbox, quotes, calendar, holds, staff assignments and conflict handling.
+  - [x] 3.2.1 Protected operations API, database constraints and concurrency tests.
+  - [ ] 3.2.2 Staff workspace and browser verification.
 - [ ] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
 - [ ] 3.4 Test permissions, audit history and notification delivery end to end.
 

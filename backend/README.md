@@ -46,3 +46,9 @@ The session response contains only the role and permissions. Missing or invalid 
 Use the same development branch for PostgreSQL and Neon Auth. Enable email/password login and provision the intended staff account in the Neon console. Set DATABASE_URL and NEON_AUTH_JWKS_URL in backend/.env. Only override NEON_AUTH_ISSUER or NEON_AUTH_AUDIENCE for custom claims. FIRST_ADMIN_USER_ID must be the approved account's ID, not an email. The setup command checks the user ID against neon_auth.user on the configured branch. The API never promotes users at sign-in.
 
 From backend, run npm run migrate followed by npm run staff:init once. Remove FIRST_ADMIN_USER_ID afterwards. The command requires a database connection string and refuses to modify a nonempty staff_access table. Keep both commands out of automated startup. Start or restart the API after configuration changes.
+
+## Phase 3.2 operations
+
+GET /api/v1/staff/operations returns booking and contact requests, roster, buffer and hold duration for staff with both bookings and contacts permissions. Applications are excluded. POST to the same endpoint takes a strict action from src/validations/operations.ts. Every request rechecks identity and role.
+
+Quotes are in integer kobo. Record client acceptance at the quoted amount before placing a hold. Holds end at the earlier of the configured deadline or event start. Only a live hold or confirmed future event can receive assignments. The shared scheduling lock serialises checks for overlapping assignments and team size. Expired holds no longer block shifts. Roster names must be distinct. Adding an usher creates no login. Quote and hold notices use the existing notification queue. No payment or confirmation occurs at this step.

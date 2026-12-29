@@ -21,16 +21,25 @@ totals AS (SELECT sum(delta) OVER (ORDER BY point) AS used FROM edges)
 SELECT coalesce(max(used),0)::int AS peak FROM totals`);
   return rows[0]!.peak + w.ushers <= settings.CAPACITY;
 }
-export async function record(tx: Query, reference: string, action: string) {
+export async function record(
+  tx: Query,
+  reference: string,
+  action: string,
+  actor?: string,
+) {
   await tx.execute(
-    sql`INSERT INTO history(reference,action) VALUES(${reference},${action})`,
+    sql`INSERT INTO history(reference,action,actor) VALUES(${reference},${action},${actor ?? null})`,
   );
   await tx.execute(
     sql`INSERT INTO outbox(reference,action) VALUES(${reference},${action}) ON CONFLICT DO NOTHING`,
   );
 }
-// Internal only. Staff authorization and quote acceptance belong to the next phase.
-export async function placeHold(db: DB, settings: Settings, reference: string) {
+export async function placeHold(
+  db: DB,
+  settings: Settings,
+  reference: string,
+  acceptance?: { actor: string; kobo: number },
+) {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(731081)`);
     const { rows } = await tx.execute<{
@@ -38,14 +47,14 @@ export async function placeHold(db: DB, settings: Settings, reference: string) {
       end: string;
       ushers: number;
     }>(
-      sql`SELECT starts_at::text AS start,ends_at::text AS "end",ushers FROM bookings WHERE reference=${reference} AND status='quoted' AND starts_at>clock_timestamp() FOR UPDATE`,
+      sql`SELECT starts_at::text AS start,ends_at::text AS "end",ushers FROM bookings WHERE reference=${reference} AND status='quoted' AND quote_kobo IS NOT DISTINCT FROM ${acceptance?.kobo ?? null}::bigint AND starts_at>clock_timestamp() FOR UPDATE`,
     );
     if (!rows[0]) throw new ApiError(409, "quote_required");
     if (!(await available(tx, settings, rows[0])))
       throw new ApiError(409, "capacity_unavailable");
     await tx.execute(
-      sql`UPDATE bookings SET status='held',hold_until=clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS}) WHERE reference=${reference}`,
+      sql`UPDATE bookings SET status='held',accepted_at=clock_timestamp(),hold_until=least(starts_at,clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS})) WHERE reference=${reference}`,
     );
-    await record(tx, reference, "held");
+    await record(tx, reference, "held", acceptance?.actor);
   });
 }
