@@ -1,3 +1,4 @@
+import { Activity } from "@/features/staff/activity";
 import { Management } from "@/features/staff/management";
 import { operationsRequest } from "@/services/operations";
 import { Workspace } from "@/features/staff/workspace";
@@ -38,6 +39,20 @@ export default async function Staff({
 }) {
   const access = await staffSession();
   const view = (await searchParams).view;
+  if (
+    access.state === "ready" &&
+    view === "activity" &&
+    access.permissions.includes("access")
+  ) {
+    const response = await operationsRequest(undefined, "activity").catch(
+      () => null,
+    );
+    return response?.ok ? (
+      <Activity rows={await response.json()} />
+    ) : (
+      <Link href="/staff">Activity unavailable. Return to staff</Link>
+    );
+  }
   if (
     access.state === "ready" &&
     (view === "portfolio" ||

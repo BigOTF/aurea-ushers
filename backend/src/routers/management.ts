@@ -1,3 +1,4 @@
+import { recentActivity } from "../services/audit.js";
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
@@ -16,6 +17,9 @@ export function publicPortfolio(db: DB) {
 }
 export function management(db: DB) {
   const router = Router();
+  router.get("/activity", requirePermission("access"), async (_, res) => {
+    res.json(await recentActivity(db));
+  });
   router.get(
     "/recruitment",
     requirePermission("recruitment"),

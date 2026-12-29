@@ -201,6 +201,7 @@ export function Workspace({
           <div className="mb-6 flex gap-6 text-sm font-bold underline underline-offset-4">
             <Link href="/staff?view=recruitment">Recruitment</Link>
             <Link href="/staff?view=portfolio">Portfolio</Link>
+            <Link href="/staff?view=activity">Activity log</Link>
           </div>
         )}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

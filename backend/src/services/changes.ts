@@ -56,12 +56,16 @@ hold_until=CASE WHEN status='held' THEN least(hold_until,${w.start}::timestamptz
       detail.to = w.start;
       action = "rescheduled";
     }
-    const snapshot = JSON.stringify(detail);
+    const notice = action + ":" + (op.revision + 1);
+    const snapshot = JSON.stringify({ ...detail, notice });
+    await tx.execute(
+      sql`UPDATE outbox SET superseded_at=now() WHERE reference=${ref} AND delivered_at IS NULL AND superseded_at IS NULL AND (${op.action === "cancel"} OR action LIKE 'rescheduled:%')`,
+    );
     await tx.execute(
       sql`INSERT INTO history(reference,action,actor,detail) VALUES(${ref},${action},${actor},${snapshot}::jsonb)`,
     );
     await tx.execute(
-      sql`INSERT INTO outbox(reference,action,snapshot) VALUES(${ref},${action + ":" + (op.revision + 1)},${snapshot}::jsonb)`,
+      sql`INSERT INTO outbox(reference,action,snapshot) VALUES(${ref},${notice},${snapshot}::jsonb)`,
     );
   });
 }

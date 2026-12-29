@@ -56,6 +56,9 @@ export async function placeHold(
     await tx.execute(
       sql`UPDATE bookings SET status='held',accepted_at=clock_timestamp(),hold_until=least(starts_at,clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS})) WHERE reference=${reference}`,
     );
+    await tx.execute(
+      sql`UPDATE outbox SET superseded_at=now() WHERE reference=${reference} AND action IN ('requested','quoted') AND delivered_at IS NULL AND superseded_at IS NULL`,
+    );
     await record(tx, reference, "held", acceptance?.actor);
   });
 }

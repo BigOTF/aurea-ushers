@@ -16,12 +16,26 @@ type Job = {
 export async function dispatch(db: DB, send: (job: Job) => Promise<void>) {
   // Claim one job for a minute. A crashed worker leaves it eligible for retry.
   const result = await db.execute<Job>(sql`WITH claim AS (
-SELECT id FROM outbox WHERE delivered_at IS NULL AND next_attempt<=now() AND attempts<7 ORDER BY next_attempt,id LIMIT 1 FOR UPDATE SKIP LOCKED)
+SELECT j.id FROM outbox j WHERE j.delivered_at IS NULL AND j.superseded_at IS NULL
+AND j.next_attempt<=now() AND j.attempts<7 AND NOT EXISTS (
+SELECT 1 FROM outbox prior WHERE prior.reference=j.reference AND prior.id<j.id
+AND prior.delivered_at IS NULL AND prior.superseded_at IS NULL AND prior.attempts<7)
+ORDER BY j.next_attempt,j.id LIMIT 1 FOR UPDATE SKIP LOCKED)
 UPDATE outbox o SET attempts=o.attempts+1,next_attempt=now()+interval '1 minute'
 FROM claim,submissions s LEFT JOIN bookings b ON b.reference=s.reference WHERE o.id=claim.id AND s.reference=o.reference
 RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload->>'email' AS recipient,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
   const job = result.rows[0];
   if (!job) return false;
+  if (
+    job.action === "held" &&
+    job.deadline &&
+    new Date(job.deadline).getTime() <= Date.now()
+  ) {
+    await db.execute(
+      sql`UPDATE outbox SET superseded_at=now() WHERE id=${job.id}`,
+    );
+    return true;
+  }
   try {
     await send(job);
   } catch {
@@ -35,7 +49,7 @@ RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload->>'em
   );
   return true;
 }
-export function mailer(config: Settings) {
+export function mailer(config: Settings, transport: typeof fetch = fetch) {
   return async (job: Job) => {
     const text = job.action.startsWith("cancelled:")
       ? "Your event staffing booking has been cancelled. Contact us if you have any questions."
@@ -65,7 +79,7 @@ export function mailer(config: Settings) {
               : job.kind === "contacts"
                 ? "We received your message."
                 : "We received your application.";
-    const reply = await fetch("https://api.resend.com/emails", {
+    const reply = await transport("https://api.resend.com/emails", {
       method: "POST",
       signal: AbortSignal.timeout(8000),
       headers: {

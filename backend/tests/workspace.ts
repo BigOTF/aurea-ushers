@@ -191,6 +191,15 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
       await expect(
         page.getByRole("heading", { name: "Edited show" }),
       ).toBeVisible();
+      await page.goto("http://localhost:3229/staff");
+      await page.getByRole("link", { name: "Activity log" }).click();
+      await expect(page.getByText("Requested by organiser")).toBeVisible();
+      await expect(page.getByText("Email · Queued").first()).toBeVisible();
+      await expect(page.getByText("Email · Superseded").first()).toBeVisible();
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        375,
+      );
       console.log("Staff workspace flow passed");
     } finally {
       await browser.close();

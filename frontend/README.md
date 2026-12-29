@@ -2,7 +2,7 @@
 
 **Current phase - 3 - Staff operations**
 
-**Completed 3.3 - Booking changes, recruitment and portfolio management**
+**Completed 3.4 - Permission matrix, activity log and notification tests**
 
 **Landing page review** — [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg). The homepage uses an automatic slideshow without visible controls and a sticky header, native scrolling and Framer Motion, scroll-stacked service cards, animated FAQ switches and three sample reviews with illustrative portraits. All 17 browser tests passed, including forward and reverse stack scrolling at 1332×588 and 375×812. [Desktop stack](previews/stack.jpg) · [Mobile stack](previews/stack-mobile.jpg). Other pages await design review.
 
@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 3.4 Permissions, audit and notification tests**
+**Next up Phase 4 discussion**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -68,7 +68,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
   - [x] 3.2.1 Protected operations API, database constraints and concurrency tests.
   - [x] 3.2.2 Staff workspace and browser verification.
 - [x] 3.3 Add rescheduling, cancellations, recruitment review and portfolio management.
-- [ ] 3.4 Test permissions, audit history and notification delivery end to end.
+- [x] 3.4 Test permissions, audit history and notification delivery end to end with a simulated mail provider.
 
 ## Phase 4 · AI concierge
 
@@ -139,3 +139,7 @@ After a frontend production build, run npm run test:workspace from backend to ex
 ### Phase 3.3 verification
 
 The mobile test covered rescheduling, cancellation, applicant review, draft visibility and publishing to the public event page. Migration 004 imported the six existing sample plans on Neon. Start the API alongside Next.js for the portfolio, service examples and sitemap.
+
+### Phase 3.4 verification
+
+Admins can review /staff?view=activity. The hosted audit query passed and five migrations are applied. Seven backend tests passed, including the complete access matrix and a simulated delivery failure with idempotent retry. The isolated mobile staff flow verified cancellation reasons and superseded notices. Live provider delivery remains unverified because sender configuration is absent. The owner’s interactive hosted login is tracked separately from the automated token and role checks.

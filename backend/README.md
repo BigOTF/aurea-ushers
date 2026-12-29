@@ -58,3 +58,9 @@ Quotes are in integer kobo. Record client acceptance at the quoted amount before
 Migration 004 imports the six existing public plans. GET /api/v1/portfolio lists published plans only. Staff portfolio edits require the portfolio permission. A version check protects edits and URLs stay stable. Unpublishing retains the plan for later editing. Images come from the existing curated set. Recruitment reviewers can see applications and record internal decisions. Acceptance grants no login or roster entry.
 
 Booking changes use the current status and revision. Moving preserves duration, quote, team and the original hold deadline (capped by the new start). The transaction checks capacity and individual assignments before updating. Cancellation releases the team and requires an internal reason. Neither operation processes payments. The original intake payload is preserved for retry safety.
+
+### Phase 3.4 verification
+
+GET /api/v1/staff/activity requires the access permission. It returns the latest 200 workflow events with actor IDs, references, timestamps and queue status. Email status Sent means the provider accepted the request. It does not prove delivery to an inbox. Cancellation and later date changes supersede older pending notices when applicable. A message already in flight cannot be recalled.
+
+Run npm test for the permission matrix and an end-to-end test through Express, temporary PostgreSQL, the outbox and a simulated Resend transport. Run npm run test:workspace after building frontend for the mobile activity log and administration workflows. No test requires hosted accounts or real mail delivery. For a live delivery check, use a separate test branch, verified sender and approved recipients. Check the queue before enabling the worker.

@@ -38,7 +38,7 @@ export async function operate(
   await db.transaction(async (tx) => {
     if (op.action === "add") {
       const added = await tx.execute(
-        sql`INSERT INTO ushers(name) VALUES(${op.name}) ON CONFLICT DO NOTHING`,
+        sql`INSERT INTO ushers(name,created_by,created_at) VALUES(${op.name},${actor},now()) ON CONFLICT DO NOTHING`,
       );
       if (!added.rowCount) throw new ApiError(409, "duplicate_name");
       return;

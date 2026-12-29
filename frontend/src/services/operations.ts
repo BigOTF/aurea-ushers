@@ -3,7 +3,8 @@ import { staffAuth } from "./staff";
 import type { Overview, Update } from "@/types/operations";
 export async function operationsRequest(
   update?: Update | object,
-  section: "operations" | "recruitment" | "portfolio" = "operations",
+  section:
+    "operations" | "recruitment" | "portfolio" | "activity" = "operations",
 ) {
   const auth = staffAuth();
   if (!auth) throw Error("setup");
