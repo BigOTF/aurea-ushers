@@ -92,6 +92,41 @@ export function Details({
             {p.dress && <p>Dress code · {p.dress}</p>}
             {p.notes && <p className="whitespace-pre-wrap">{p.notes}</p>}
           </div>
+          {e.reply && (
+            <aside className="space-y-2 rounded-xl bg-black p-5 text-white">
+              <h3 className="text-lg font-bold">
+                {e.reply === "countered"
+                  ? "Counteroffer · " + money(e.counter!)
+                  : e.reply === "accepted"
+                    ? "Quote accepted"
+                    : "Quote declined"}
+              </h3>
+              {e.clientNote && (
+                <p className="whitespace-pre-wrap">{e.clientNote}</p>
+              )}
+              {e.repliedAt && (
+                <p className="text-sm text-neutral-300">
+                  {displayTime(e.repliedAt)}
+                </p>
+              )}
+            </aside>
+          )}
+          {e.delivery && (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <span>
+                {e.kobo ? "Quote" : "Reference"} email · {e.delivery}
+              </span>
+              {upcoming && e.status === "quoted" && (
+                <button
+                  type="button"
+                  className="font-bold underline underline-offset-4"
+                  onClick={() => run({ action: "resend", reference })}
+                >
+                  Resend quote
+                </button>
+              )}
+            </div>
+          )}
           {e.kobo && (
             <section>
               <h3 className="text-2xl font-bold">{money(e.kobo)}</h3>
@@ -137,7 +172,9 @@ export function Details({
               ) : (
                 <>
                   <label className="block text-sm font-bold">
-                    Quote amount (₦)
+                    {e.reply === "countered"
+                      ? "Revised quote (₦)"
+                      : "Quote amount (₦)"}
                     <input
                       className={fieldStyle}
                       type="number"
@@ -182,7 +219,7 @@ export function Details({
                 >
                   {accepted && <Check color="white" size={16} />}
                 </motion.span>
-                The client accepted this quote
+                Client accepted outside the website
               </motion.button>
               <p className="text-sm">
                 The hold ends after {data.holdHours} hours or at the start of

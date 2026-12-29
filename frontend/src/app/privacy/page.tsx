@@ -1,9 +1,11 @@
+import { pageMetadata } from "@/utils/metadata";
+export const metadata = pageMetadata(
+  "/privacy",
+  "Privacy policy | Auréa Ushers",
+  "How Auréa Ushers handles your information and how to exercise your rights.",
+);
 import { Policy } from "@/components/shared/policy";
-export const metadata = {
-  title: "Privacy policy",
-  description:
-    "How Auréa Ushers handles your information and how to exercise your rights.",
-};
+
 export default function Page() {
   return (
     <Policy

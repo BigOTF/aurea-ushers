@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/utils/metadata";
 import { publishedPlans } from "@/services/portfolio";
 import { serviceById } from "@/data/services";
 import { wrap, label, title } from "@/components/layout/brand";
@@ -16,10 +17,13 @@ export async function generateMetadata({
   const { id } = await params;
   const events = await publishedPlans();
   const event = events.find((e) => e.id === id);
-  return {
-    title: (event?.name ?? "Event plan") + " | Auréa Ushers",
-    description: event?.brief,
-  };
+  return event
+    ? pageMetadata(
+        "/portfolio/" + encodeURIComponent(id),
+        event.name + " | Auréa Ushers",
+        event.brief.slice(0, 160),
+      )
+    : { robots: { index: false } };
 }
 export default async function EventPlan({
   params,

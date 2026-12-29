@@ -253,18 +253,23 @@ export function Booking({ initial }: { initial: string }) {
           >
             {step === 3 ? (
               <>
-                <h2 className="text-3xl font-extrabold tracking-tight">
+                <h2 className="text-4xl font-extrabold tracking-[-.05em] sm:text-5xl">
                   Review your request
                 </h2>
-                <p role="status" className="-mt-4 text-sm text-neutral-600">
-                  Requesting a quote doesn’t reserve your date.
+                <p className="-mt-3 text-neutral-600">
+                  We’ll email your reference and send a quote after review. Your
+                  date stays open until confirmed.
                 </p>
                 {groups.map((fields, i) => (
                   <section
                     key={i}
-                    className="overflow-hidden rounded-2xl border border-neutral-200"
+                    className={
+                      i === 0
+                        ? "overflow-hidden rounded-3xl bg-black bg-[url(/grain.png)] p-6 text-white sm:p-8"
+                        : "border-b border-neutral-200 pb-7"
+                    }
                   >
-                    <div className="flex items-center justify-between bg-neutral-100 px-5 py-3">
+                    <div className="flex items-center justify-between gap-4">
                       <h3 className={label + " flex items-center gap-2"}>
                         {
                           [
@@ -277,48 +282,70 @@ export function Booking({ initial }: { initial: string }) {
                       </h3>
                       <button
                         type="button"
-                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-bold hover:shadow-sm"
+                        className="flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-bold text-black hover:bg-neutral-100"
                         onClick={() => go(i)}
                       >
                         <Pencil size={14} />
                         Edit<span className="sr-only"> {headings[i]}</span>
                       </button>
                     </div>
-                    <dl className="grid gap-5 p-5 sm:grid-cols-2">
+                    {i === 0 && (
+                      <h4 className="my-6 text-3xl font-bold tracking-tight sm:text-4xl">
+                        {serviceById(data.service)?.name}
+                      </h4>
+                    )}
+                    <dl className="mt-5 grid grid-cols-2 gap-5">
                       {fields
-                        .filter((k) => data[k]?.trim())
+                        .filter((k) => k !== "service" && data[k]?.trim())
                         .map((k) => (
                           <div
                             key={k}
-                            className="min-w-0 space-y-1 text-sm sm:text-base"
+                            className={
+                              "min-w-0 space-y-1 text-base sm:text-lg " +
+                              ([
+                                "name",
+                                "notes",
+                                "dress",
+                                "venue",
+                                "email",
+                                "phone",
+                                "hours",
+                              ].includes(k)
+                                ? "col-span-2"
+                                : "")
+                            }
                           >
-                            <dt className="text-xs font-semibold text-neutral-600">
+                            <dt
+                              className={
+                                i === 0
+                                  ? "text-sm text-neutral-300"
+                                  : "text-sm text-neutral-600"
+                              }
+                            >
                               {labels[k].replace(" (optional)", "")}
                             </dt>
                             <dd className="font-semibold wrap-anywhere">
-                              {k === "service"
-                                ? serviceById(data.service)?.name
-                                : k === "date"
+                              {k === "date"
+                                ? new Date(
+                                    data.date + "T12:00",
+                                  ).toLocaleDateString("en-GB", {
+                                    dateStyle: "medium",
+                                  })
+                                : k === "time"
                                   ? new Date(
-                                      data.date + "T12:00",
-                                    ).toLocaleDateString("en-GB", {
-                                      dateStyle: "medium",
+                                      "2000-01-01T" + data.time,
+                                    ).toLocaleTimeString("en-US", {
+                                      hour: "numeric",
+                                      minute: "2-digit",
                                     })
-                                  : k === "time"
-                                    ? new Date(
-                                        "2000-01-01T" + data.time,
-                                      ).toLocaleTimeString("en-US", {
-                                        hour: "numeric",
-                                        minute: "2-digit",
-                                      })
-                                    : data[k]}
+                                  : data[k]}
                             </dd>
                           </div>
                         ))}
                     </dl>
                     {i === 0 && (
-                      <p className="mx-5 mb-5 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
-                        Ends in Lagos on {endTime(data)}
+                      <p className="mt-6 border-t border-white/25 pt-4 text-sm text-neutral-200">
+                        Ends {endTime(data)} WAT
                       </p>
                     )}
                   </section>

@@ -1,9 +1,15 @@
+import { pageMetadata } from "@/utils/metadata";
+export const metadata = pageMetadata(
+  "/about",
+  "About the agency | Auréa Ushers",
+  "Meet the team behind Auréa Ushers and follow a shift from venue briefing to guest departures.",
+);
 import { wrap } from "@/components/layout/brand";
 import { Action, Photo, sectionTitle } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
 import { Crew } from "@/features/about/crew";
 import Link from "next/link";
-export const metadata = { title: "About the agency | Auréa Ushers" };
+
 const process = [
   [
     "Before doors open",

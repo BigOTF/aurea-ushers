@@ -1,3 +1,9 @@
+import { pageMetadata } from "@/utils/metadata";
+export const metadata = pageMetadata(
+  "/services",
+  "Event staffing services | Auréa Ushers",
+  "Compare front desk, ushering and VIP staffing for corporate events, live shows and celebrations in Lagos.",
+);
 import type { Plan } from "@/types/management";
 import { ScrollPhoto } from "@/components/shared/scroll-photo";
 import Image from "next/image";
@@ -9,7 +15,7 @@ import { services } from "@/data/services";
 import { events } from "@/data/events";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-export const metadata = { title: "Event staffing services | Auréa Ushers" };
+
 const briefs: Record<string, string> = {
   conference:
     "Share the registration window, session schedule and how you’ll issue badges.",

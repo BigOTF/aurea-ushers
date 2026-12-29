@@ -56,6 +56,22 @@ export function Workspace({
     const timeout = setTimeout(() => say(""), 3500);
     return () => clearTimeout(timeout);
   }, [notice]);
+  useEffect(() => {
+    if (
+      tab !== "Inbox" ||
+      !data.items.some(
+        (e) =>
+          e.status === "quoted" ||
+          e.delivery === "Queued" ||
+          e.delivery === "Retrying",
+      )
+    )
+      return;
+    const timer = setInterval(() => {
+      if (!document.hidden && !pending) router.refresh();
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [tab, data.items, pending, router]);
   const run: Run = (update) => {
     report("");
     say("");
@@ -81,7 +97,8 @@ export function Workspace({
               add: "Usher added",
               assign: "Usher assigned",
               remove: "Assignment removed",
-              quote: "Quote saved",
+              quote: "Quote saved · email queued",
+              resend: "Quote email queued again",
               hold: "Hold placed",
               review: "Message reviewed",
             }[update.action],
@@ -346,6 +363,7 @@ export function Workspace({
                           "All",
                           "Requested",
                           "Quoted",
+                          "Declined",
                           "Held",
                           "Confirmed",
                           "Expired",
@@ -400,7 +418,11 @@ export function Workspace({
                           {e.payload.name}
                         </strong>
                         <span className="rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs font-bold capitalize">
-                          {status(e)}
+                          {e.reply === "countered" && e.status === "requested"
+                            ? "Counteroffer"
+                            : e.reply === "accepted" && status(e) === "held"
+                              ? "Accepted · held"
+                              : status(e)}
                         </span>
                       </span>
                       <span className="mt-2 flex flex-wrap items-center gap-1 text-sm text-neutral-600">
@@ -429,7 +451,9 @@ export function Workspace({
                       Back to {tab.toLowerCase()}
                     </button>
                     <motion.div
-                      key={selected.reference}
+                      key={
+                        selected.reference + selected.status + selected.revision
+                      }
                       initial={{ opacity: 0, y: 7 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45 }}

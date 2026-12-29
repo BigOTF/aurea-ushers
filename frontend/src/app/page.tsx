@@ -1,3 +1,9 @@
+import { pageMetadata } from "@/utils/metadata";
+export const metadata = pageMetadata(
+  "/",
+  "Auréa Ushers | Event staffing in Lagos",
+  "Book Lagos ushers for guest registration, VIP arrivals, seating and floor support at conferences, shows and private events.",
+);
 import { Reviews } from "@/features/home/reviews";
 import Link from "next/link";
 import { Photo } from "@/components/shared/editorial";

@@ -8,7 +8,8 @@ import Link from "next/link";
 import Image from "next/image";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Staff access | Auréa Ushers",
+  title: "Staff sign-in | Auréa Ushers",
+  description: "Sign in to the Auréa Ushers team portal.",
   robots: { index: false, follow: false },
 };
 const titles = {

@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Staff access | Auréa Ushers",
+  title: "Staff workspace | Auréa Ushers",
+  description: "Manage event bookings, staffing and client requests.",
   robots: { index: false, follow: false },
 };
 export default async function Staff({

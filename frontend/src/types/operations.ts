@@ -13,6 +13,11 @@ export type Enquiry = {
   deadline: string | null;
   kobo: string | null;
   note: string | null;
+  reply?: string;
+  counter?: string;
+  clientNote?: string;
+  repliedAt?: string;
+  delivery?: string;
   assigned: string[];
 };
 export type Overview = {
@@ -29,6 +34,7 @@ export type Update =
     ))
   | { action: "add"; name: string }
   | { action: "assign" | "remove"; reference: string; usher: string }
+  | { action: "resend"; reference: string }
   | { action: "quote"; reference: string; kobo: number; note: string }
   | { action: "hold"; reference: string; kobo: number; accepted: true }
   | { action: "review"; reference: string };

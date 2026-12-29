@@ -127,7 +127,7 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await page.getByLabel("Phone").fill("08000000000");
   await page.getByText("Review details").click();
   await page.screenshot({ path: ".next/review.jpg", fullPage: true });
-  await expect(page.getByText(/Ends in Lagos on 13 .*03:00/)).toBeVisible();
+  await expect(page.getByText(/Ends 13 .*03:00 WAT/)).toBeVisible();
   await expect(page.getByText("Dress code (optional)")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit Staffing" }).click();
   await expect(page.getByLabel("Number of ushers")).toHaveValue("20");
