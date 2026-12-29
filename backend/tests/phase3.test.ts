@@ -121,6 +121,14 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
     { id: video, mime: "video/mp4", alt: "Stage" },
     { id: image, mime: "image/png", alt: "Check in" },
   ];
+  await db.execute(sql`INSERT INTO portfolio_media(id,uploader,mime,total,bytes)
+SELECT gen_random_uuid(),uploader,mime,total,bytes FROM portfolio_media CROSS JOIN generate_series(1,80) WHERE id=${image}`);
+  const extra = await db.execute<{ id: string }>(
+    sql`SELECT id FROM portfolio_media WHERE id<>${image} AND mime='image/png'`,
+  );
+  for (const row of extra.rows)
+    media.push({ id: row.id, mime: "image/png", alt: "A".repeat(220) });
+  assert.equal(media.length, 82);
   const entry = {
     ...plans[0].content,
     id: "test-plan",

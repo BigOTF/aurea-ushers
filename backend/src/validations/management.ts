@@ -50,7 +50,7 @@ export const article = z.strictObject({
     "nigeria/group",
     "nigeria/anambra",
   ]),
-  media: z.array(mediaItem).max(8).optional(),
+  media: z.array(mediaItem).optional(),
   stations: z.array(text.max(100)).length(3),
   plan: z.array(text.max(1000)).length(3),
 });

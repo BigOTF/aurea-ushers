@@ -36,7 +36,13 @@ export function limits(limit: number): express.RequestHandler[] {
         return next(new ApiError(415, "json_required"));
       next();
     },
-    express.json({ limit: "16kb", inflate: false }),
+    express.json({
+      limit: "16kb",
+      inflate: false,
+      type: (req) =>
+        !/^\/staff\/portfolio\/?(?:\?|$)/i.test(req.url ?? "") &&
+        !!(req as express.Request).is("application/json"),
+    }),
   ];
 }
 export const handleError: ErrorRequestHandler = (err, _req, res, _next) => {

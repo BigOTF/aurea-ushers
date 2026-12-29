@@ -1,6 +1,6 @@
 import { uploads, readMedia } from "./media.js";
 import { recentActivity } from "../services/audit.js";
-import { Router } from "express";
+import { Router, json } from "express";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
 import { requirePermission } from "../middleware/staff.js";
@@ -67,6 +67,7 @@ export function management(db: DB) {
   router.post(
     "/portfolio",
     requirePermission("portfolio"),
+    json({ limit: "1mb", inflate: false }),
     async (req, res) => {
       const remove = deletion.safeParse(req.body);
       if (remove.success) {
@@ -98,11 +99,14 @@ export function management(db: DB) {
         const ids = media.map((m) => m.id);
         if (new Set(ids).size !== ids.length)
           throw new ApiError(422, "duplicate_media");
-        for (const m of media) {
-          const linked = await tx.execute(
-            sql`UPDATE portfolio_media SET plan_id=${entry.id} WHERE id=${m.id} AND mime=${m.mime} AND octet_length(bytes)=total AND (plan_id=${entry.id} OR (plan_id IS NULL AND uploader=${res.locals.staff.subject}))`,
-          );
-          if (!linked.rowCount) throw new ApiError(422, "missing_media");
+        if (media.length) {
+          const linked =
+            await tx.execute(sql`UPDATE portfolio_media AS m SET plan_id=${entry.id}
+FROM jsonb_to_recordset(${JSON.stringify(media)}::jsonb) AS upload(id uuid,mime text)
+WHERE m.id=upload.id AND m.mime=upload.mime AND octet_length(m.bytes)=m.total
+AND (m.plan_id=${entry.id} OR (m.plan_id IS NULL AND m.uploader=${res.locals.staff.subject}))`);
+          if (linked.rowCount !== media.length)
+            throw new ApiError(422, "missing_media");
         }
         await tx.execute(
           sql`DELETE FROM portfolio_media WHERE plan_id=${entry.id} AND NOT (id=ANY(${"{" + ids.join(",") + "}"}::uuid[]))`,
