@@ -9,10 +9,10 @@ export function pageMetadata(
     process.env.SITE_URL || "https://aurea-ushers.vercel.app",
   );
   const image = {
-    url: new URL("/aurea-live.jpg", url).href,
+    url: new URL("/aurea-ushers-social.jpg", url).href,
     width: 1200,
     height: 630,
-    alt: "An audience silhouetted against the lights of a live show",
+    alt: "Auréa Ushers — Event staffing in Lagos. Grace in Every Detail.",
   };
   return {
     title,
