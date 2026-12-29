@@ -9,11 +9,13 @@ export function Modal({
   title,
   children,
   wide = false,
+  compact = false,
 }: {
   trigger: React.ReactElement;
   title: string;
   children: React.ReactNode;
   wide?: boolean;
+  compact?: boolean;
 }) {
   const [open, set] = useState(false);
   return (
@@ -38,14 +40,23 @@ export function Modal({
                 className={cn(
                   "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[90%] max-w-md overflow-auto bg-white p-6",
                   wide && "max-w-5xl",
+                  compact && "max-w-[19rem] rounded-2xl p-4",
                 )}
               >
-                <div className="mb-5 flex items-center justify-between">
-                  <Dialog.Title className="font-bold text-3xl">
+                <div
+                  className={
+                    compact
+                      ? "absolute right-3 top-2"
+                      : "mb-5 flex items-center justify-between"
+                  }
+                >
+                  <Dialog.Title
+                    className={compact ? "sr-only" : "font-bold text-3xl"}
+                  >
                     {title}
                   </Dialog.Title>
                   <Dialog.Close aria-label="Close" className="p-2">
-                    <X />
+                    <X size={compact ? 18 : 24} />
                   </Dialog.Close>
                 </div>
                 {children}

@@ -44,7 +44,7 @@ const headings = ["Event details", "Staffing", "Your details", "Review"];
 const labels: Record<keyof Data, string> = {
   service: "Service",
   date: "Event date",
-  time: "Start time (Lagos)",
+  time: "Start time",
   hours: "Duration in hours",
   venue: "Venue address",
   guests: "Guest count",

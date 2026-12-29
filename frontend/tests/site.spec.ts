@@ -84,6 +84,9 @@ test("booking validation, overnight review and edit", async ({ page }) => {
     .click();
   const start = page.getByRole("button", { name: /Start time/ });
   await start.click();
+  const clock = page.getByRole("dialog", { name: "Start time" });
+  await expect(clock).toHaveCSS("max-width", "304px");
+  await expect(clock.getByText("Start time in Lagos")).toHaveCount(0);
   await page
     .getByRole("radiogroup", { name: "Minute" })
     .getByRole("radio", { name: "14" })

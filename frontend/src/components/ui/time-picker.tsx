@@ -23,24 +23,21 @@ function Clock({
   const [parts, set] = useState(() => split(value || "12:00"));
   return (
     <>
-      <div className="mb-6 text-center text-4xl font-bold tabular-nums">
+      <div className="mb-3 text-center text-lg font-bold tabular-nums">
         {parts[0]}:{parts[1]} {parts[2]}
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {[hours, minutes, ["AM", "PM"]].map((items, i) => {
           const name = ["Hour", "Minute", "Period"][i];
           return (
             <div key={name}>
-              <p className="mb-2 text-center text-sm font-semibold text-neutral-600">
-                {name}
-              </p>
               <RadioGroup.Root
                 aria-label={name}
                 value={parts[i]}
                 onValueChange={(v) =>
                   set(parts.map((p, j) => (i === j ? v : p)))
                 }
-                className="grid max-h-[min(30dvh,15rem)] gap-1 overflow-y-auto overscroll-contain rounded-xl bg-neutral-100 p-1"
+                className="grid max-h-[min(35dvh,8.5rem)] gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain rounded-xl bg-neutral-100 p-1"
               >
                 {items.map((item) => (
                   <RadioGroup.Item key={item} value={item} asChild>
@@ -58,7 +55,7 @@ function Clock({
                       }}
                       transition={{ duration: 0.4 }}
                       whileTap={{ scale: 0.96 }}
-                      className="h-11 cursor-pointer rounded-lg font-semibold tabular-nums hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                      className="h-10 cursor-pointer rounded-lg text-sm font-semibold tabular-nums hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2"
                     >
                       {item}
                     </motion.button>
@@ -72,7 +69,7 @@ function Clock({
       <Dialog.Close asChild>
         <Button
           type="button"
-          className="mt-6 w-full"
+          className="mt-3 h-10 w-full py-2"
           onClick={() =>
             onChange(
               two((Number(parts[0]) % 12) + (parts[2] === "PM" ? 12 : 0)) +
@@ -100,10 +97,11 @@ export function TimePicker({
   return (
     <div>
       <span id="start-label" className="text-sm font-bold">
-        Start time (Lagos)
+        Start time
       </span>
       <Modal
-        title="Start time in Lagos"
+        compact
+        title="Start time"
         trigger={
           <button
             type="button"
