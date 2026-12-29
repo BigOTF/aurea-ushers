@@ -1,3 +1,4 @@
+import type { Plan } from "@/types/management";
 import { ScrollPhoto } from "@/components/shared/scroll-photo";
 import Image from "next/image";
 import { publishedPlans } from "@/services/portfolio";
@@ -19,7 +20,8 @@ const briefs: Record<string, string> = {
     "Include both families’ seating preferences, the running order and transport arrangements.",
 };
 export default async function Services() {
-  const live = await publishedPlans();
+  // Keep the service directory available during API cold starts.
+  const live = await publishedPlans().catch((): Plan[] => []);
   const directory = ["conference", "live", "vip", "dinner", "wedding"].map(
     (id) => ({
       service: services.find((s) => s.id === id)!,
