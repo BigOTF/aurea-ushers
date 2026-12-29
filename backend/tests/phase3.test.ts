@@ -89,9 +89,42 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
     }
   }
   const { body: plans } = await read("portfolio");
+  const video = randomUUID(),
+    image = randomUUID();
+  const put = (
+    id: string,
+    data: Buffer,
+    offset = 0,
+    total = data.length,
+    auth = admin,
+  ) =>
+    api
+      .put(base + "media/" + id)
+      .set("Authorization", auth)
+      .set("Content-Type", "application/octet-stream")
+      .set("x-offset", String(offset))
+      .set("x-file-size", String(total))
+      .send(data);
+  const mp4 = Buffer.from(
+    "000000186674797069736f6d0000020069736f6d69736f32",
+    "hex",
+  );
+  await put(video, mp4, 0, mp4.length, recruiter).expect(403);
+  await put(video, Buffer.from("not a media file")).expect(422);
+  await put(video, mp4.subarray(0, 12), 0, mp4.length).expect(200);
+  await put(video, mp4.subarray(12), 12, mp4.length).expect(200);
+  await put(
+    image,
+    Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"),
+  ).expect(200);
+  const media = [
+    { id: video, mime: "video/mp4", alt: "Stage" },
+    { id: image, mime: "image/png", alt: "Check in" },
+  ];
   const entry = {
     ...plans[0].content,
     id: "test-plan",
+    media,
     name: "Draft test",
     published: false,
     version: 0,
@@ -102,10 +135,24 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   const live = async () =>
     JSON.stringify((await api.get("/api/v1/portfolio")).body);
   assert.ok(!(await live()).includes("Draft test"));
+  await api.get("/api/v1/media/" + video).expect(404);
+  await read("media/" + video).expect(200);
   await write("portfolio", { ...entry, version: 1, published: true }).expect(
     200,
   );
   assert.ok((await live()).includes("Draft test"));
+  await api
+    .get("/api/v1/media/" + video)
+    .set("Range", "bytes=2-9")
+    .expect(206)
+    .expect("Content-Range", "bytes 2-9/24");
+  const remove = { id: entry.id, version: 2, action: "delete" };
+  await write("portfolio", remove, recruiter).expect(403);
+  await write("portfolio", { ...remove, version: 1 }).expect(409);
+  await write("portfolio", remove).expect(200);
+  assert.ok(!(await live()).includes("Draft test"));
+  await read("media/" + video).expect(404);
+  await api.get("/api/v1/media/" + image).expect(404);
   const submit = async (kind: string) => {
     const example =
       spec.paths["/api/v1/" + kind].post.requestBody.content["application/json"]
@@ -208,7 +255,7 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   assert.equal(
     log.filter((e: any) => e.kind === "portfolio" && e.actor === "admin")
       .length,
-    2,
+    3,
   );
   assert.ok(!JSON.stringify(log).includes("@"));
 });

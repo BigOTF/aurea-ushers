@@ -14,6 +14,22 @@ const decision = z.enum([
 export const review = z
   .strictObject({ reference: z.uuid(), from: decision, to: decision })
   .refine((v) => v.from !== v.to);
+export const deletion = z.strictObject({
+  action: z.literal("delete"),
+  id: text.max(80),
+  version: z.number().int().positive(),
+});
+export const mediaItem = z.strictObject({
+  id: z.uuid(),
+  mime: z.enum([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "video/mp4",
+    "video/webm",
+  ]),
+  alt: text.max(240),
+});
 export const article = z.strictObject({
   id: z
     .string()
@@ -34,6 +50,7 @@ export const article = z.strictObject({
     "nigeria/group",
     "nigeria/anambra",
   ]),
+  media: z.array(mediaItem).max(8).optional(),
   stations: z.array(text.max(100)).length(3),
   plan: z.array(text.max(1000)).length(3),
 });

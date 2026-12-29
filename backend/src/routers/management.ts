@@ -1,12 +1,14 @@
+import { uploads, readMedia } from "./media.js";
 import { recentActivity } from "../services/audit.js";
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
 import { requirePermission } from "../middleware/staff.js";
-import { article, review } from "../validations/management.js";
+import { article, deletion, review } from "../validations/management.js";
 import { ApiError } from "../utils/api-error.js";
 export function publicPortfolio(db: DB) {
   const router = Router();
+  router.get("/media/:id", readMedia(db));
   router.get("/portfolio", async (_, res) => {
     const result = await db.execute(
       sql`SELECT content FROM portfolio WHERE published ORDER BY position`,
@@ -17,6 +19,7 @@ export function publicPortfolio(db: DB) {
 }
 export function management(db: DB) {
   const router = Router();
+  router.use(uploads(db));
   router.get("/activity", requirePermission("access"), async (_, res) => {
     res.json(await recentActivity(db));
   });
@@ -65,6 +68,21 @@ export function management(db: DB) {
     "/portfolio",
     requirePermission("portfolio"),
     async (req, res) => {
+      const remove = deletion.safeParse(req.body);
+      if (remove.success) {
+        const { id, version } = remove.data;
+        await db.transaction(async (tx) => {
+          const deleted = await tx.execute(
+            sql`DELETE FROM portfolio WHERE id=${id} AND version=${version}`,
+          );
+          if (!deleted.rowCount) throw new ApiError(409, "stale");
+          await tx.execute(
+            sql`INSERT INTO editorial_history(entry,actor,action) VALUES(${id},${res.locals.staff.subject},'deleted')`,
+          );
+        });
+        res.json({ ok: true });
+        return;
+      }
       const input = article.safeParse(req.body);
       if (!input.success) throw new ApiError(422, "invalid_article");
       const { version, published, ...entry } = input.data;
@@ -76,6 +94,19 @@ export function management(db: DB) {
             : sql`UPDATE portfolio SET content=${body}::jsonb,published=${published},version=version+1 WHERE id=${entry.id} AND version=${version}`,
         );
         if (!result.rowCount) throw new ApiError(409, "stale");
+        const media = entry.media ?? [];
+        const ids = media.map((m) => m.id);
+        if (new Set(ids).size !== ids.length)
+          throw new ApiError(422, "duplicate_media");
+        for (const m of media) {
+          const linked = await tx.execute(
+            sql`UPDATE portfolio_media SET plan_id=${entry.id} WHERE id=${m.id} AND mime=${m.mime} AND octet_length(bytes)=total AND (plan_id=${entry.id} OR (plan_id IS NULL AND uploader=${res.locals.staff.subject}))`,
+          );
+          if (!linked.rowCount) throw new ApiError(422, "missing_media");
+        }
+        await tx.execute(
+          sql`DELETE FROM portfolio_media WHERE plan_id=${entry.id} AND NOT (id=ANY(${"{" + ids.join(",") + "}"}::uuid[]))`,
+        );
         await tx.execute(
           sql`INSERT INTO editorial_history(entry,actor,action) VALUES(${entry.id},${res.locals.staff.subject},${published ? "published" : "draft"})`,
         );
