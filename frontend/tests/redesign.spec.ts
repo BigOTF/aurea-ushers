@@ -2,6 +2,11 @@ import { test, expect } from "@playwright/test";
 test("home stories and questions", async ({ page }) => {
   await page.goto("/");
 
+  const questions = page.locator("main button[aria-controls^=answer]");
+  await expect(questions.first()).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.locator("main button[aria-controls^=answer][aria-expanded=true]"),
+  ).toHaveCount(0);
   await expect(page.getByRole("blockquote")).toHaveCount(6);
   await expect(page.locator("[aria-hidden=false] figcaption img")).toHaveCount(
     6,
@@ -88,3 +93,22 @@ for (const width of [375, 1440])
       }
     }
   });
+
+test("wordmark hover and tall service panel", async ({ page }) => {
+  await page.setViewportSize({ width: 1332, height: 680 });
+  await page.goto("/");
+  const card = page.locator("#staff-conference");
+  await card.evaluate((el) =>
+    window.scrollBy(0, el.getBoundingClientRect().top - 164),
+  );
+  await expect
+    .poll(async () => (await card.boundingBox())!.height)
+    .toBeGreaterThanOrEqual(590);
+  await page.screenshot({ path: ".next/panel.jpg" });
+  const label = page
+    .locator("footer span")
+    .filter({ hasText: /^Ushers$/ })
+    .last();
+  await label.hover();
+  await expect(label).toHaveCSS("color", "rgb(250, 250, 250)");
+});

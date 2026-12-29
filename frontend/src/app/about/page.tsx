@@ -1,4 +1,4 @@
-import { wrap, title } from "@/components/layout/brand";
+import { wrap } from "@/components/layout/brand";
 import { Action, Photo, sectionTitle } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
 import { Crew } from "@/features/about/crew";
@@ -21,28 +21,39 @@ const process = [
 export default function About() {
   return (
     <>
-      <div className={wrap + " pt-12 lg:pt-16"}>
-        <div className="mb-10 grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
-          <h1 className={title + " lg:text-[clamp(3.25rem,5.45vw,5.35rem)]!"}>
-            The people who
-            <br className="hidden sm:block" /> welcome yours.
-          </h1>
-          <p className="max-w-xl text-lg leading-8 text-neutral-700">
-            Auréa is a Lagos event staffing agency. We work with producers,
-            brand teams and independent planners to run registration, manage
-            seating and look after guests on site.
-          </p>
+      <section className="grid bg-black bg-[url(/grain.png)] text-white lg:grid-cols-2">
+        <div className="flex flex-col items-start justify-center px-[6vw] py-16 lg:pr-8 lg:py-24">
+          <Arrival>
+            <h1 className="text-[clamp(3.3rem,7.1vw,8.5rem)] leading-[.95] font-extrabold tracking-[-.065em]">
+              The people
+              <br />
+              at the door<span className="text-neutral-400">.</span>
+            </h1>
+            <p className="mt-8 max-w-lg text-lg leading-8 text-neutral-300 md:text-xl">
+              Auréa Ushers is an event staffing agency in Lagos. We’re the
+              people checking names at the gate, walking speakers backstage and
+              finding a seat for the last guest through the door.
+            </p>
+            <Link
+              href="#crew"
+              className="mt-9 inline-flex items-center gap-6 rounded-full bg-white px-6 py-4 font-bold text-black hover:bg-neutral-200"
+            >
+              Meet the team <span aria-hidden>↓</span>
+            </Link>
+          </Arrival>
         </div>
         <Photo
           priority
-          id="staff/crowd"
-          alt="A group of attendees at a Nigerian tech gathering"
-          className="aspect-[4/3] rounded-3xl md:aspect-[2.4]"
+          id="staff/reception"
+          alt="A smiling guest at a reception"
+          className="min-h-[25rem] lg:min-h-[75svh] [&_img]:object-[25%_center]"
         />
+      </section>
+      <div className={wrap}>
         <Arrival>
           <section className="grid items-start gap-7 py-16 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-24">
             <h2 className={sectionTitle + " lg:sticky lg:top-32"}>
-              First impressions start at the door.
+              When a name is missing.
             </h2>
             <div className="space-y-5 leading-8 text-neutral-700">
               <p>
@@ -70,24 +81,38 @@ export default function About() {
       <section className="bg-black bg-[url(/grain.png)] py-20 text-white">
         <div className={wrap}>
           <h2 className={sectionTitle}>A shift with Auréa</h2>
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
+          <div className="mt-14 space-y-14">
             {process.map(([h, p], i) => (
               <Arrival key={h}>
-                <article className="border-t border-white/40 pt-6">
-                  <span className="text-5xl font-extrabold tracking-tight text-neutral-400">
-                    0{i + 1}
-                  </span>
-                  <h3 className="mt-6 mb-4 text-2xl font-bold tracking-tight">
-                    {h}
-                  </h3>
-                  <p className="leading-7 text-neutral-300">{p}</p>
+                <article className="grid items-center gap-7 border-t border-white/25 pt-10 md:grid-cols-2 md:gap-16">
+                  <Photo
+                    id={["staff/briefing", "staff/desk", "staff/live"][i]}
+                    className={
+                      "aspect-[1.6] rounded-2xl " +
+                      (i === 1 ? "md:order-last" : "")
+                    }
+                  />
+                  <div>
+                    <span
+                      aria-hidden
+                      className="text-6xl font-extrabold tracking-tighter text-neutral-500"
+                    >
+                      0{i + 1}
+                    </span>
+                    <h3 className="my-5 text-3xl font-bold tracking-tight lg:text-5xl">
+                      {h}
+                    </h3>
+                    <p className="max-w-lg text-lg leading-8 text-neutral-300">
+                      {p}
+                    </p>
+                  </div>
                 </article>
               </Arrival>
             ))}
           </div>
         </div>
       </section>
-      <section className={wrap + " py-20 lg:py-28"}>
+      <section id="crew" className={wrap + " scroll-mt-20 py-20 lg:py-28"}>
         <h2 className={sectionTitle}>Who does what on site?</h2>
         <Crew />
       </section>

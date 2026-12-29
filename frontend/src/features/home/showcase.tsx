@@ -234,7 +234,7 @@ function ServiceCard({ index, active }: { index: number; active: number }) {
               : "bg-neutral-100 text-black")
           }
         >
-          <div className="relative h-[clamp(145px,24svh,260px)] md:h-auto md:min-h-[clamp(355px,66svh,660px)]">
+          <div className="relative h-[clamp(200px,30svh,320px)] md:h-auto md:min-h-[clamp(590px,78svh,850px)]">
             <Image
               src={"/nigeria/" + image + ".webp"}
               fill
@@ -243,18 +243,18 @@ function ServiceCard({ index, active }: { index: number; active: number }) {
               sizes="(min-width:768px) 45vw,100vw"
             />
           </div>
-          <div className="relative isolate flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 [@media(max-height:700px)]:p-5">
+          <div className="relative isolate flex flex-col items-start justify-center p-6 md:p-8 lg:px-[4vw] lg:py-12">
             <Stripes className="-z-10 opacity-[.07]" />
-            <h3 className="text-3xl font-extrabold tracking-tight lg:text-[clamp(2.2rem,4vw,4rem)]">
+            <h3 className="text-[clamp(2.6rem,5.6vw,6.25rem)] leading-[.95] font-extrabold tracking-[-.06em] text-balance">
               {service.name}
             </h3>
-            <p className="my-5 max-w-md text-sm leading-6 opacity-90 lg:text-base lg:leading-7">
+            <p className="my-6 max-w-lg text-base leading-7 opacity-90 lg:text-xl lg:leading-8">
               {service.copy}
             </p>
-            <ul className="mb-7 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold lg:flex-col lg:gap-3 lg:text-sm [@media(max-height:740px)]:flex-row">
+            <ul className="mb-8 grid gap-3 text-sm font-bold lg:text-base">
               {tasks.map((t) => (
-                <li className="inline-flex items-center gap-1" key={t}>
-                  <Check size={14} />
+                <li className="inline-flex items-center gap-3" key={t}>
+                  <Check size={19} />
                   {t}
                 </li>
               ))}
@@ -263,7 +263,7 @@ function ServiceCard({ index, active }: { index: number; active: number }) {
               href={"/book?service=" + service.id}
               aria-label={"Book " + service.name}
               className={
-                "inline-flex items-center gap-5 rounded-full px-5 py-3 text-sm font-bold hover:opacity-80 " +
+                "inline-flex items-center gap-5 rounded-full px-7 py-4 text-base font-bold hover:opacity-80 " +
                 (dark ? "bg-white text-black" : "bg-black text-white")
               }
             >
@@ -324,14 +324,14 @@ export function Occasions() {
         ref={nav}
         role="group"
         aria-label="Event types"
-        className="sticky top-[88px] z-10 mb-3 grid grid-cols-2 gap-x-2 bg-white py-2 md:flex md:justify-center md:gap-7 md:py-3"
+        className="sticky top-[88px] z-10 mb-3 grid grid-cols-2 gap-x-2 bg-white py-2 md:flex md:justify-center md:gap-5 lg:gap-10 md:py-3"
       >
         {offers.map(({ service }, i) => (
           <button
             key={service.id}
             aria-pressed={active === i}
             aria-controls={"staff-" + service.id}
-            className="flex min-h-11 items-center gap-2 text-left text-xs font-semibold text-neutral-600 aria-pressed:font-extrabold aria-pressed:text-black sm:text-sm"
+            className="flex min-h-11 items-center gap-2 text-left text-[.82rem] font-bold text-neutral-600 hover:text-black aria-pressed:font-extrabold aria-pressed:text-black sm:text-base lg:text-lg xl:text-xl"
             onClick={() =>
               document
                 .getElementById("jump-" + service.id)
@@ -343,7 +343,7 @@ export function Occasions() {
                 backgroundColor: i === active ? "#111" : "#fff",
                 scale: i === active ? 1 : 0.85,
               }}
-              className="size-3 shrink-0 rounded-full border border-neutral-500"
+              className="size-3 shrink-0 rounded-full border border-neutral-500 lg:size-4"
             />
             {service.name}
           </button>

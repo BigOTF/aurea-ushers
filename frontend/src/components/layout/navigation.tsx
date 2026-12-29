@@ -1,5 +1,10 @@
 "use client";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useMotionValueEvent,
+} from "framer-motion";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -190,6 +195,7 @@ const columns: [string, string[][]][] = [
   ],
 ];
 export function Footer() {
+  const reduced = useReducedMotion();
   const path = usePathname();
   if (path === "/staff" || path.startsWith("/staff/")) return null;
   return (
@@ -266,9 +272,25 @@ export function Footer() {
       </div>
       <div
         aria-hidden
-        className="mt-5 -mb-[.12em] text-center text-[15.25vw] leading-[.94] font-extrabold tracking-[-.07em] whitespace-nowrap text-white/[.085]"
+        className="mt-5 -mb-[.12em] flex justify-center gap-[.18em] text-[15.25vw] leading-[.94] font-extrabold tracking-[-.07em] whitespace-nowrap text-white/[.085]"
       >
-        Auréa Ushers
+        {["Auréa", "Ushers"].map((word) => (
+          <motion.span
+            key={word}
+            className="inline-block origin-bottom select-none"
+            whileHover={
+              reduced
+                ? { color: "#fff" }
+                : { color: "#fafafa", y: "-5%", skewX: -7 }
+            }
+            transition={{
+              duration: reduced ? 0 : 0.55,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            {word}
+          </motion.span>
+        ))}
       </div>
     </footer>
   );

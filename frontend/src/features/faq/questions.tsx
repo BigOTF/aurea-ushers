@@ -51,7 +51,7 @@ const topics = [
   "Booking",
 ];
 export function Questions({ landing = false }: { landing?: boolean }) {
-  const [active, set] = useState<number | null>(0);
+  const [active, set] = useState<number | null>(landing ? null : 0);
   const [term, search] = useState("");
   const [topic, choose] = useState("All");
   const rows = questions
