@@ -82,15 +82,31 @@ test("booking validation, overnight review and edit", async ({ page }) => {
     .filter({ hasText: /^12$/ })
     .getByRole("button")
     .click();
-  await page.getByLabel("Start time").fill("23:00");
-  await page.getByLabel("Venue and city").fill("Island, Lagos");
+  const start = page.getByRole("button", { name: /Start time/ });
+  await start.click();
+  await page
+    .getByRole("radiogroup", { name: "Minute" })
+    .getByRole("radio", { name: "14" })
+    .click();
+  await page.getByRole("radio", { name: "AM", exact: true }).click();
+  await expect(page.getByText("12:14 AM", { exact: true })).toBeVisible();
+  await page.mouse.click(8, 150);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await start.click();
+  await page
+    .getByRole("radiogroup", { name: "Hour" })
+    .getByRole("radio", { name: "11" })
+    .click();
+  await page.getByRole("button", { name: "Set time", exact: true }).click();
+  await expect(start).toContainText("11:00 PM");
+  await page.getByLabel("Venue address").fill("Island, Lagos");
   await next.dblclick();
-  await page.getByLabel("Guest count").fill("90");
-  await page.getByLabel("Number of ushers").fill("6");
+  await page.getByLabel("Guest count").fill("200");
+  await page.getByLabel("Number of ushers").fill("20");
   await page.getByText("Back", { exact: true }).click();
-  await expect(page.getByLabel("Venue and city")).toHaveValue("Island, Lagos");
+  await expect(page.getByLabel("Venue address")).toHaveValue("Island, Lagos");
   await next.click();
-  await expect(page.getByLabel("Guest count")).toHaveValue("90");
+  await expect(page.getByLabel("Guest count")).toHaveValue("200");
   await page.getByLabel("Number of ushers").fill("21");
   const availability = page.waitForRequest("**/api/v1/availability");
   await next.click();
@@ -101,8 +117,11 @@ test("booking validation, overnight review and edit", async ({ page }) => {
     "ushers",
   ]);
   await expect(page.getByText(/team size is unavailable/)).toBeVisible();
-  await page.getByLabel("Number of ushers").fill("6");
+  await page.getByLabel("Number of ushers").fill("20");
+  await page.route("**/api/v1/availability", (r) => r.abort(), { times: 1 });
   await next.click();
+  await expect(page.getByText(/temporarily offline/)).toBeVisible();
+  await page.getByRole("button", { name: "Retry" }).click();
   await page.getByLabel("Full name").fill("Example Guest");
   await page.getByLabel("Email").fill("guest@example.com");
   await page.getByLabel("Phone").fill("08000000000");
@@ -111,7 +130,7 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await expect(page.getByText(/Ends in Lagos on 13 .*03:00/)).toBeVisible();
   await expect(page.getByText("Dress code (optional)")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit Staffing" }).click();
-  await expect(page.getByLabel("Number of ushers")).toHaveValue("6");
+  await expect(page.getByLabel("Number of ushers")).toHaveValue("20");
   if (process.env.LIVE_INTAKE) {
     await next.click();
     await page.getByText("Review details").click();

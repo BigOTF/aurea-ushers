@@ -11,9 +11,9 @@ export const schema = z.object({
   date: z.iso
     .date("Choose a date")
     .refine((d) => d >= lagosToday(), "Choose today or later"),
-  time: z.iso.time({ precision: -1, error: "Enter a start time" }),
+  time: z.iso.time({ precision: -1, error: "Choose a start time" }),
   hours: count.refine((v) => Number(v) <= 24, "Use 1 to 24 hours"),
-  venue: z.string().max(200).trim().min(2, "Enter the venue"),
+  venue: z.string().max(200).trim().min(2, "Enter the venue address"),
   guests: count,
   ushers: count,
   dress: z.string().max(200),

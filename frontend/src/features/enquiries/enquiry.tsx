@@ -8,7 +8,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { wrap } from "@/components/layout/brand";
-import { fieldStyle, errorStyle } from "@/styles/forms";
+import { FormError } from "@/components/shared/form-error";
+import { fieldStyle } from "@/styles/forms";
 import { enquirySchema } from "@/validations/enquiry";
 import { Photo } from "@/components/shared/editorial";
 import Link from "next/link";
@@ -114,11 +115,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                     ? "Send application"
                     : "Send message"}
               </Button>
-              {error && (
-                <p role="alert" className={errorStyle}>
-                  {error}
-                </p>
-              )}
+              <FormError message={error} />
             </>
           ) : (
             <>
@@ -136,6 +133,8 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                         rows={5}
                         className={fieldStyle}
                         {...register(k)}
+                        aria-invalid={!!errors[k]}
+                        aria-describedby={errors[k] ? "error-" + k : undefined}
                       />
                     ) : (
                       <input
@@ -148,14 +147,12 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                         }
                         className={fieldStyle}
                         {...register(k)}
+                        aria-invalid={!!errors[k]}
+                        aria-describedby={errors[k] ? "error-" + k : undefined}
                       />
                     )}
                   </label>
-                  {errors[k] && (
-                    <span role="alert" className={errorStyle}>
-                      {errors[k]?.message}
-                    </span>
-                  )}
+                  <FormError field={k} message={errors[k]?.message} />
                 </div>
               ))}
               <Button className="sm:col-start-2">

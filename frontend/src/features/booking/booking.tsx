@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { endTime } from "@/utils/dates";
+import { TimePicker } from "@/components/ui/time-picker";
 import { Calendar } from "@/components/ui/calendar";
 import { serviceById } from "@/data/services";
 import { label } from "@/components/layout/brand";
@@ -30,7 +31,8 @@ const options = [
   ["dinner", PartyPopper],
   ["wedding", Heart],
 ] as const;
-import { fieldStyle, errorStyle } from "@/styles/forms";
+import { FormError } from "@/components/shared/form-error";
+import { fieldStyle } from "@/styles/forms";
 import { schema } from "@/validations/booking";
 type Data = z.infer<typeof schema>;
 const groups: (keyof Data)[][] = [
@@ -44,7 +46,7 @@ const labels: Record<keyof Data, string> = {
   date: "Event date",
   time: "Start time (Lagos)",
   hours: "Duration in hours",
-  venue: "Venue and city",
+  venue: "Venue address",
   guests: "Guest count",
   ushers: "Number of ushers",
   dress: "Dress code (optional)",
@@ -56,6 +58,7 @@ const labels: Record<keyof Data, string> = {
 export function Booking({ initial }: { initial: string }) {
   const [step, set] = useState(0);
   const { submit, pending, error, setError: report, receipt } = useSubmission();
+  const [offline, setOffline] = useState(false);
   const [checking, check] = useState(false);
   const busy = useRef(false);
   const heading = useRef<HTMLOListElement>(null);
@@ -71,6 +74,7 @@ export function Booking({ initial }: { initial: string }) {
     resolver: zodResolver(schema),
     defaultValues: {
       service: initial,
+      time: "",
       date: "",
       hours: "4",
       dress: "",
@@ -79,14 +83,16 @@ export function Booking({ initial }: { initial: string }) {
   });
   const service = useWatch({ control, name: "service" });
   const date = useWatch({ control, name: "date" });
+  const time = useWatch({ control, name: "time" });
   const data = getValues();
   function go(n: number) {
     report("");
+    setOffline(false);
     set(n);
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "nearest" });
   }
-  async function next() {
+  async function next(draft = false) {
     if (busy.current || step >= 3) return;
     busy.current = true;
     try {
@@ -100,7 +106,8 @@ export function Booking({ initial }: { initial: string }) {
         go(0);
         return;
       }
-      if (step === 1) {
+      if (step === 1 && !draft) {
+        setOffline(false);
         report("");
         check(true);
         try {
@@ -113,16 +120,19 @@ export function Booking({ initial }: { initial: string }) {
               ushers: Number(ushers),
             }))
           ) {
-            report(
-              "That team size is unavailable. Change the time or number of ushers.",
-            );
+            setError("ushers", {
+              type: "capacity",
+              message:
+                "That team size is unavailable. Try fewer ushers or another time.",
+            });
             return;
           }
         } catch (e) {
+          setOffline(!(e instanceof RequestProblem));
           report(
             e instanceof RequestProblem
               ? e.message
-              : "Couldn’t check availability. Please try again.",
+              : "Availability is temporarily offline. Retry or finish your details. We’ll check again when you request a quote.",
           );
           return;
         } finally {
@@ -352,11 +362,24 @@ export function Booking({ initial }: { initial: string }) {
                         }
                       />
                     </fieldset>
+                  ) : k === "time" ? (
+                    <TimePicker
+                      invalid={!!errors.time}
+                      value={time}
+                      onChange={(v) =>
+                        setValue("time", v, { shouldValidate: true })
+                      }
+                    />
                   ) : (
                     <label className="block text-sm font-bold">
                       {labels[k]}
                       <input
-                        {...register(k)}
+                        {...register(k, {
+                          onChange: () => {
+                            if (errors[k]) void trigger(k);
+                          },
+                        })}
+                        spellCheck={k === "venue" ? false : undefined}
                         aria-invalid={!!errors[k]}
                         aria-describedby={errors[k] ? "error-" + k : undefined}
                         autoComplete={
@@ -368,33 +391,33 @@ export function Booking({ initial }: { initial: string }) {
                         }
                         className={fieldStyle}
                         type={
-                          k === "time"
-                            ? "time"
-                            : k === "email"
-                              ? "email"
-                              : k === "phone"
-                                ? "tel"
-                                : ["hours", "guests", "ushers"].includes(k)
-                                  ? "number"
-                                  : "text"
+                          k === "email"
+                            ? "email"
+                            : k === "phone"
+                              ? "tel"
+                              : ["hours", "guests", "ushers"].includes(k)
+                                ? "number"
+                                : "text"
                         }
                       />
                     </label>
                   )}
-                  {errors[k] && (
-                    <span id={"error-" + k} role="alert" className={errorStyle}>
-                      {errors[k]?.message}
-                    </span>
-                  )}
+                  <FormError field={k} message={errors[k]?.message} />
                 </div>
               ))
             )}
           </motion.div>
-          {error && (
-            <p role="alert" className={errorStyle}>
-              {error}
-            </p>
-          )}
+          <FormError message={error}>
+            {offline && (
+              <button
+                type="button"
+                className="mt-2 block cursor-pointer font-bold underline underline-offset-4"
+                onClick={() => void next(true)}
+              >
+                Finish details
+              </button>
+            )}
+          </FormError>
           <div className="mt-8 flex items-center justify-between border-t border-neutral-200 pt-6">
             {step > 0 && (
               <button
@@ -419,7 +442,9 @@ export function Booking({ initial }: { initial: string }) {
                   ? "Checking…"
                   : step === 2
                     ? "Review details"
-                    : "Continue"}
+                    : offline
+                      ? "Retry"
+                      : "Continue"}
                 <ArrowRight aria-hidden size={17} />
               </Button>
             )}

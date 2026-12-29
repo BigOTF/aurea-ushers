@@ -18,7 +18,7 @@ Run commands from frontend with Node 24 and npm. Use npm ci for a clean install 
 
 ## Connected forms
 
-Start the API using [the backend guide](../backend/README.md) in a second terminal. Next.js forwards /api/v1 to the API on port 4018. Set API_ORIGIN before building to change this destination. Form inputs stay in memory until submission, except for the scheduling fields used to check availability. Use fictional contact details for local testing. For database-backed tests, build with API_ORIGIN=http://127.0.0.1:4019 then run npm run e2e from backend. Rebuild with the normal origin for regular use.
+For a single development terminal, install dependencies in both folders and run npm run dev:all from frontend with both servers stopped. Alternatively run npm run dev from frontend and start the API using [the backend guide](../backend/README.md) in a second terminal. Next.js forwards /api/v1 to the API on port 4018. Set API_ORIGIN before building to change this destination. Form inputs stay in memory until submission, except for the scheduling fields used to check availability. Use fictional contact details for local testing. For database-backed tests, build with API_ORIGIN=http://127.0.0.1:4019 then run npm run e2e from backend. Rebuild with the normal origin for regular use.
 
 ## Design and interaction rules
 

@@ -25,10 +25,18 @@ const timer = config.RESEND_API_KEY
       }
     }, 2000)
   : undefined;
-for (const signal of ["SIGINT", "SIGTERM"] as const)
-  process.once(signal, () => {
-    clearInterval(timer);
-    server.close(() => {
-      void close();
-    });
+let stopping = false;
+function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  clearInterval(timer);
+  server.close(() => {
+    void close();
   });
+}
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.once(signal, shutdown);
+if (process.send) {
+  process.once("disconnect", shutdown);
+  if (!process.connected) shutdown();
+}
