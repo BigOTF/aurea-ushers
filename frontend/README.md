@@ -106,3 +106,7 @@ Next.js routes live in src/app. Page-specific components live in features, reusa
 ### 2.5 verification
 
 Both builds, frontend lint and type checks, four backend test groups and all 19 browser tests passed. Isolated PostgreSQL recorded exactly one submission per form after a simulated lost response and retry. Availability requests contain scheduling fields only. Hosted Neon and live email verification remain pending configuration.
+
+### Public UI review
+
+Simplified navigation, headings, booking progress, calendar and quote review. All 19 browser tests passed, including accessibility checks on 14 routes. The production build and both focused booking tests passed again after the final review edits. Existing animation timings remain unchanged.

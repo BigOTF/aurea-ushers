@@ -107,8 +107,10 @@ test("booking validation, overnight review and edit", async ({ page }) => {
   await page.getByLabel("Email").fill("guest@example.com");
   await page.getByLabel("Phone").fill("08000000000");
   await page.getByText("Review details").click();
+  await page.screenshot({ path: ".next/review.jpg", fullPage: true });
   await expect(page.getByText(/Ends in Lagos on 13 .*03:00/)).toBeVisible();
-  await page.getByText("Edit Staffing").click();
+  await expect(page.getByText("Dress code (optional)")).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit Staffing" }).click();
   await expect(page.getByLabel("Number of ushers")).toHaveValue("6");
   if (process.env.LIVE_INTAKE) {
     await next.click();
@@ -141,7 +143,9 @@ for (const path of ["contact", "join"])
     }
     await page.locator("textarea").fill("Sample enquiry");
     await preview.click();
-    await expect(page.getByText(/Nothing was submitted/)).toBeVisible();
+    await expect(
+      page.getByText(/Review your details before sending/),
+    ).toBeVisible();
     await page.getByText("Edit details").click();
     await expect(page.locator("textarea")).toHaveValue("Sample enquiry");
     if (process.env.LIVE_INTAKE) {

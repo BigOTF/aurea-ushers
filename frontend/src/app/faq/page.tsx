@@ -4,7 +4,7 @@ import { wrap } from "@/components/layout/brand";
 export default function FAQ() {
   return (
     <>
-      <Intro eyebrow="FAQ" heading="Before your event" />
+      <Intro image="staff/desk" heading="Frequently asked questions" />
       <div className={wrap + " mb-24"}>
         <Questions />
       </div>

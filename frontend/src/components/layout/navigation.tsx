@@ -50,6 +50,7 @@ function Links({ mobile = false }) {
   );
 }
 export function Header() {
+  const booking = usePathname() === "/book";
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white text-black">
       <a
@@ -64,9 +65,14 @@ export function Header() {
         </Link>
         <Links />
         <div className="flex items-center gap-2">
-          <Button asChild className="rounded-md px-4 py-3 hover:bg-neutral-700">
-            <Link href="/book">Book staff</Link>
-          </Button>
+          {!booking && (
+            <Button
+              asChild
+              className="rounded-md px-4 py-3 hover:bg-neutral-700"
+            >
+              <Link href="/book">Book staff</Link>
+            </Button>
+          )}
           <Modal
             title="Explore"
             trigger={
@@ -83,6 +89,7 @@ export function Header() {
   );
 }
 export function Footer() {
+  const booking = usePathname() === "/book";
   return (
     <footer className="bg-black bg-[url(/grain.png)] text-white">
       <div className={wrap + " py-12 md:py-16"}>
@@ -95,10 +102,10 @@ export function Footer() {
             Auréa Ushers
           </Link>
           <Link
-            href="/book"
+            href={booking ? "/contact" : "/book"}
             className="inline-flex items-center gap-6 rounded-md bg-white px-6 py-4 text-sm font-bold text-black hover:bg-neutral-200"
           >
-            Book our team <span aria-hidden>↗</span>
+            {booking ? "Contact us" : "Book staff"} <span aria-hidden>↗</span>
           </Link>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-8 border-t border-white/25 pt-7">

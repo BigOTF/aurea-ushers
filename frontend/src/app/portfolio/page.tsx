@@ -1,5 +1,5 @@
 "use client";
-import { wrap, label, title } from "@/components/layout/brand";
+import { wrap, title } from "@/components/layout/brand";
 import { Photo } from "@/components/shared/editorial";
 import { events } from "@/data/events";
 import { serviceById } from "@/data/services";
@@ -16,17 +16,15 @@ export default function Portfolio() {
   );
   return (
     <div className={wrap + " py-14 md:py-20"}>
-      <p className={label}>Portfolio</p>
-      <div className="mt-5 grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
         <h1 className={title}>
           Inside the
           <br />
           event plan.
         </h1>
         <p className="max-w-lg leading-7 text-neutral-700">
-          Explore six sample briefs for Nigerian events, from a Lagos recording
-          to an Abuja festival. Each plan shows how we’d staff the venue. The
-          photographs are illustrative.
+          Six sample staffing plans for Nigerian events, from a Lagos recording
+          to an Abuja festival. Photos are illustrative.
         </p>
       </div>
       <div

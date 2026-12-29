@@ -63,18 +63,14 @@ export function Hero() {
           animate={{ y: 0 }}
           transition={{ duration: 0.8, ease }}
         >
-          <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[.16em] text-neutral-300">
-            <span className="block h-px w-9 bg-white" />
-            Event staffing agency
-          </p>
           <h1 className="text-[clamp(3rem,12vw,6rem)] font-extrabold leading-[1.02] tracking-[-.065em] lg:text-[clamp(4rem,6.7vw,6rem)]">
             Event ushers
             <br />
             in Lagos.
           </h1>
           <p className="mt-7 max-w-md text-base leading-7 text-pretty text-neutral-200 sm:text-lg">
-            From check-in to the last guest’s departure, our team handles
-            registration, seating and VIP access for your event.
+            Our team handles check-in, seating and VIP access for conferences,
+            shows and private events.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
@@ -199,9 +195,6 @@ function ServiceCard({ index }: { index: number }) {
             />
           </div>
           <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 [@media(max-height:700px)]:p-5">
-            <span className="mb-3 text-xs font-bold tracking-widest opacity-70">
-              0{index + 1} / 04
-            </span>
             <h3 className="text-3xl font-extrabold tracking-tight lg:text-[clamp(2rem,5svh,3rem)]">
               {service.name}
             </h3>

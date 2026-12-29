@@ -1,4 +1,4 @@
-import { wrap, label, title } from "@/components/layout/brand";
+import { wrap, title } from "@/components/layout/brand";
 import { Action, Photo, sectionTitle } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
 import { Crew } from "@/features/about/crew";
@@ -22,8 +22,7 @@ export default function About() {
   return (
     <>
       <div className={wrap + " pt-14 lg:pt-20"}>
-        <p className={label}>About Auréa Ushers</p>
-        <div className="mt-6 mb-12 grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
+        <div className="mb-12 grid items-end gap-7 lg:grid-cols-[1.35fr_1fr]">
           <h1 className={title}>
             The team behind
             <br />
@@ -69,8 +68,7 @@ export default function About() {
       </div>
       <section className="bg-black bg-[url(/grain.png)] py-20 text-white">
         <div className={wrap}>
-          <p className={label}>Our approach</p>
-          <h2 className={sectionTitle + " mt-5"}>A shift with Auréa</h2>
+          <h2 className={sectionTitle}>A shift with Auréa</h2>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {process.map(([h, p], i) => (
               <Arrival key={h}>

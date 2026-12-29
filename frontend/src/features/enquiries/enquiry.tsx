@@ -61,16 +61,12 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
           </p>
         ) : (
           <Link className="underline underline-offset-4" href="/book">
-            Explore the booking form
+            Request a staffing quote
           </Link>
         )}
-        <p className="mt-6 text-sm leading-6">
-          Review before sending. We save your details when you submit so our
-          team can follow up.
-        </p>
       </aside>
       <form
-        className="border border-black/15 bg-white/60 p-5 md:p-10"
+        className="min-w-0"
         noValidate
         onSubmit={handleSubmit(() => set(true))}
       >
@@ -78,14 +74,14 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
           key={String(preview)}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
+          className="grid gap-6 sm:grid-cols-2"
         >
           {preview ? (
             <>
-              <p role="status" className="font-semibold">
-                Preview ready. Nothing was submitted.
+              <p role="status" className="font-semibold sm:col-span-2">
+                Review your details before sending.
               </p>
-              <dl>
+              <dl className="sm:col-span-2">
                 {keys.map((k) => (
                   <div key={k} className="mb-4">
                     <dt className="font-semibold">{fields[k]}</dt>
@@ -97,6 +93,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
               </dl>
               <Button
                 type="button"
+                className="border border-black bg-white text-black hover:bg-neutral-100"
                 disabled={pending}
                 onClick={() => {
                   setError("");
@@ -106,7 +103,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                 Edit details
               </Button>
               <Button
-                className="ml-2"
+                className="w-full"
                 type="button"
                 disabled={pending}
                 onClick={send}
@@ -126,7 +123,12 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
           ) : (
             <>
               {keys.map((k) => (
-                <div key={k}>
+                <div
+                  key={k}
+                  className={
+                    k === "message" || k === "name" ? "sm:col-span-2" : ""
+                  }
+                >
                   <label className="block font-semibold">
                     {fields[k]}
                     {k === "message" ? (
@@ -156,7 +158,9 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                   )}
                 </div>
               ))}
-              <Button>Preview {hiring ? "application" : "message"}</Button>
+              <Button className="sm:col-start-2">
+                Preview {hiring ? "application" : "message"}
+              </Button>
             </>
           )}
         </motion.div>

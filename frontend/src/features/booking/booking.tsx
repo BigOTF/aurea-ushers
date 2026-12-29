@@ -10,8 +10,26 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { endTime } from "@/utils/dates";
 import { Calendar } from "@/components/ui/calendar";
-import { services, serviceById } from "@/data/services";
-import { wrap, label } from "@/components/layout/brand";
+import { serviceById } from "@/data/services";
+import { label } from "@/components/layout/brand";
+import Image from "next/image";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  Building2,
+  Mic2,
+  PartyPopper,
+  Heart,
+  Star,
+} from "lucide-react";
+const options = [
+  ["conference", Building2],
+  ["live", Mic2],
+  ["vip", Star],
+  ["dinner", PartyPopper],
+  ["wedding", Heart],
+] as const;
 import { fieldStyle, errorStyle } from "@/styles/forms";
 import { schema } from "@/validations/booking";
 type Data = z.infer<typeof schema>;
@@ -40,7 +58,7 @@ export function Booking({ initial }: { initial: string }) {
   const { submit, pending, error, setError: report, receipt } = useSubmission();
   const [checking, check] = useState(false);
   const busy = useRef(false);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLOListElement>(null);
   const {
     register,
     control,
@@ -65,7 +83,8 @@ export function Booking({ initial }: { initial: string }) {
   function go(n: number) {
     report("");
     set(n);
-    heading.current?.focus();
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "nearest" });
   }
   async function next() {
     if (busy.current || step >= 3) return;
@@ -136,47 +155,92 @@ export function Booking({ initial }: { initial: string }) {
         },
       });
   }
-  if (receipt) return <Receipt receipt={receipt} />;
+  if (receipt)
+    return (
+      <div className="pt-16">
+        <h1 className="sr-only">Plan your event</h1>
+        <Receipt receipt={receipt} />
+      </div>
+    );
   return (
-    <div className={wrap + " mb-24 grid gap-8 lg:grid-cols-[1fr_2fr]"}>
-      <ol className="flex flex-wrap gap-4 self-start bg-black p-6 lg:flex-col lg:gap-8 lg:p-9">
-        {headings.map((h, i) => (
-          <li
-            key={h}
-            aria-current={i === step ? "step" : undefined}
-            className="text-sm text-white/75 aria-[current=step]:font-bold aria-[current=step]:text-white"
-          >
-            0{i + 1} / {h}
-          </li>
-        ))}
-      </ol>
+    <div className="mx-auto grid max-w-[1680px] lg:grid-cols-[31%_minmax(0,1fr)]">
+      <aside className="relative isolate flex min-h-36 items-end overflow-hidden bg-black text-white lg:min-h-[calc(100svh-5.5rem)]">
+        <Image
+          src="/staff/crowd.webp"
+          fill
+          preload
+          sizes="(min-width:1024px) 33vw,100vw"
+          alt=""
+          className="-z-20 object-cover grayscale"
+        />
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/55 to-black/10" />
+        <div className="w-full px-6 py-7 sm:px-10 lg:sticky lg:bottom-0 lg:px-[3vw] lg:py-14">
+          <h1 className="text-[clamp(2rem,4.4vw,4.8rem)] font-extrabold leading-[1.03] tracking-[-.045em] text-balance">
+            Plan your event
+          </h1>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-neutral-200 lg:mt-6 lg:text-base">
+            We’ll review your staffing needs and send a quote.
+          </p>
+        </div>
+      </aside>
       <form
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void next();
         }}
-        className="min-w-0 border-t border-black/30 pt-6"
+        className="mx-auto w-full max-w-[960px] min-w-0 px-5 py-8 sm:px-10 lg:px-[4vw] lg:py-12"
       >
-        <h2
+        <ol
           ref={heading}
           tabIndex={-1}
-          className="mb-6 font-bold text-4xl focus:outline-none"
+          aria-label="Quote progress"
+          className="mb-8 grid scroll-mt-28 grid-cols-4 gap-2 focus:outline-none sm:mb-10 sm:gap-4"
         >
-          {headings[step]}
-        </h2>
+          {headings.map((h, i) => (
+            <li
+              key={h}
+              aria-current={step === i ? "step" : undefined}
+              className="text-neutral-600 aria-[current=step]:text-black"
+            >
+              <div className="mb-3 h-1 overflow-hidden rounded-full bg-neutral-200">
+                <motion.div
+                  initial={false}
+                  animate={{ scaleX: i <= step ? 1 : 0 }}
+                  transition={{ duration: 0.55 }}
+                  className="h-full origin-left bg-black"
+                />
+              </div>
+              <button
+                type="button"
+                disabled={i >= step || pending || checking}
+                onClick={() => go(i)}
+                className="flex items-center gap-1 text-xs font-bold enabled:cursor-pointer enabled:hover:underline sm:text-sm"
+              >
+                {i < step && (
+                  <Check size={14} aria-hidden className="hidden sm:block" />
+                )}
+                {["Event", "Staffing", "Contact", "Review"][i]}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <h2 className="sr-only">{headings[step]}</h2>
         <fieldset disabled={pending || checking}>
           <motion.div
             key={step}
             initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
-            className="space-y-6"
+            className={
+              step === 3
+                ? "space-y-6"
+                : "grid min-w-0 grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-7"
+            }
           >
             {step === 3 ? (
               <>
                 <p role="status">
-                  Sending saves your details for review. This request does not
-                  reserve your date.
+                  Requesting a quote doesn’t reserve your date.
                 </p>
                 {groups.map((fields, i) => (
                   <section key={i} className="border-t border-black/20 pt-5">
@@ -184,61 +248,103 @@ export function Booking({ initial }: { initial: string }) {
                       <h3 className={label}>{headings[i]}</h3>
                       <button
                         type="button"
-                        className="underline"
+                        className="text-sm font-bold underline underline-offset-4"
                         onClick={() => go(i)}
                       >
-                        Edit {headings[i]}
+                        Edit<span className="sr-only"> {headings[i]}</span>
                       </button>
                     </div>
                     <dl>
-                      {fields.map((k) => (
-                        <div key={k} className="grid grid-cols-2 gap-3 py-2">
-                          <dt>{labels[k]}</dt>
-                          <dd className="wrap-anywhere">
-                            {k === "service"
-                              ? serviceById(data.service)?.name
-                              : data[k] || "—"}
-                          </dd>
-                        </div>
-                      ))}
+                      {fields
+                        .filter((k) => data[k]?.trim())
+                        .map((k) => (
+                          <div
+                            key={k}
+                            className="grid grid-cols-[2fr_3fr] gap-3 py-1.5 text-sm sm:text-base"
+                          >
+                            <dt className="text-neutral-600">
+                              {labels[k].replace(" (optional)", "")}
+                            </dt>
+                            <dd className="font-semibold wrap-anywhere">
+                              {k === "service"
+                                ? serviceById(data.service)?.name
+                                : k === "date"
+                                  ? new Date(
+                                      data.date + "T12:00",
+                                    ).toLocaleDateString("en-GB", {
+                                      dateStyle: "medium",
+                                    })
+                                  : data[k]}
+                            </dd>
+                          </div>
+                        ))}
                     </dl>
-                    {i === 0 && <p>Ends in Lagos on {endTime(data)}</p>}
+                    {i === 0 && (
+                      <p className="mt-3 text-sm text-neutral-600">
+                        Ends in Lagos on {endTime(data)}
+                      </p>
+                    )}
                   </section>
                 ))}
               </>
             ) : (
               groups[step].map((k) => (
-                <div key={k}>
+                <div
+                  key={k}
+                  className={
+                    ["date", "service"].includes(k)
+                      ? "col-span-2 min-w-0 md:col-span-1"
+                      : ["time", "hours", "guests", "ushers"].includes(k)
+                        ? "min-w-0"
+                        : "col-span-2 min-w-0"
+                  }
+                >
                   {k === "service" ? (
                     <fieldset>
-                      <legend className="mb-3 font-semibold">Service</legend>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {services.map((s) => (
-                          <motion.button
-                            type="button"
-                            key={s.id}
-                            aria-pressed={service === s.id}
-                            onClick={() =>
-                              setValue("service", s.id, {
-                                shouldValidate: true,
-                              })
-                            }
-                            whileTap={{ scale: 0.97 }}
-                            animate={{
-                              backgroundColor:
-                                service === s.id ? "#111111" : "#ffffff",
-                              color: service === s.id ? "#ffffff" : "#111111",
-                            }}
-                            className="border border-black/20 p-3 text-sm"
-                          >
-                            {s.name}
-                          </motion.button>
-                        ))}
+                      <legend className="mb-4 text-xl font-extrabold tracking-tight">
+                        Service
+                      </legend>
+                      <div className="grid gap-2">
+                        {options.map(([id, Icon]) => {
+                          const s = serviceById(id)!;
+                          return (
+                            <motion.button
+                              type="button"
+                              key={s.id}
+                              aria-pressed={service === s.id}
+                              onClick={() =>
+                                setValue("service", s.id, {
+                                  shouldValidate: true,
+                                })
+                              }
+                              whileTap={{ scale: 0.97 }}
+                              animate={{
+                                backgroundColor:
+                                  service === s.id ? "#111111" : "#ffffff",
+                                color: service === s.id ? "#ffffff" : "#111111",
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-neutral-300 px-3 py-3.5 text-left text-sm font-semibold hover:border-black aria-pressed:border-black"
+                            >
+                              <Icon size={18} aria-hidden />
+                              {s.name}
+                              <span
+                                aria-hidden
+                                className="ml-auto grid size-4 shrink-0 place-items-center rounded-full border border-current"
+                              >
+                                {service === s.id && (
+                                  <span className="size-2 rounded-full bg-white" />
+                                )}
+                              </span>
+                            </motion.button>
+                          );
+                        })}
                       </div>
                     </fieldset>
                   ) : k === "date" ? (
                     <fieldset>
-                      <legend className="mb-2 font-semibold">Event date</legend>
+                      <legend className="mb-4 text-xl font-extrabold tracking-tight">
+                        Event date
+                      </legend>
                       <Calendar
                         value={date}
                         onChange={(v) =>
@@ -247,10 +353,19 @@ export function Booking({ initial }: { initial: string }) {
                       />
                     </fieldset>
                   ) : (
-                    <label className="block font-semibold">
+                    <label className="block text-sm font-bold">
                       {labels[k]}
                       <input
                         {...register(k)}
+                        aria-invalid={!!errors[k]}
+                        aria-describedby={errors[k] ? "error-" + k : undefined}
+                        autoComplete={
+                          k === "phone"
+                            ? "tel"
+                            : k === "email" || k === "name"
+                              ? k
+                              : undefined
+                        }
                         className={fieldStyle}
                         type={
                           k === "time"
@@ -267,7 +382,7 @@ export function Booking({ initial }: { initial: string }) {
                     </label>
                   )}
                   {errors[k] && (
-                    <span role="alert" className={errorStyle}>
+                    <span id={"error-" + k} role="alert" className={errorStyle}>
                       {errors[k]?.message}
                     </span>
                   )}
@@ -280,14 +395,17 @@ export function Booking({ initial }: { initial: string }) {
               {error}
             </p>
           )}
-          <div className="mt-8 flex items-center justify-between">
+          <div className="mt-8 flex items-center justify-between border-t border-neutral-200 pt-6">
             {step > 0 && (
               <button
                 type="button"
-                className="underline"
+                className="cursor-pointer text-sm font-bold"
                 onClick={() => go(step - 1)}
               >
-                Back
+                <span className="inline-flex items-center gap-2">
+                  <ArrowLeft size={16} aria-hidden />
+                  Back
+                </span>
               </button>
             )}
             {step === 3 && (
@@ -302,6 +420,7 @@ export function Booking({ initial }: { initial: string }) {
                   : step === 2
                     ? "Review details"
                     : "Continue"}
+                <ArrowRight aria-hidden size={17} />
               </Button>
             )}
           </div>

@@ -1,4 +1,4 @@
-import { wrap, title, label } from "@/components/layout/brand";
+import { wrap, title } from "@/components/layout/brand";
 import { Photo, sectionTitle } from "@/components/shared/editorial";
 import { Arrival } from "@/features/home/showcase";
 import { services } from "@/data/services";
@@ -31,25 +31,23 @@ export default function Services() {
           }
         >
           <div>
-            <p className={label}>Agency services</p>
-            <h1 className={title + " mt-6"}>
+            <h1 className={title}>
               Event staffing
               <br />
               in Lagos
             </h1>
             <p className="mt-7 max-w-lg text-lg leading-8 text-neutral-300">
-              Choose the closest match to your programme. Each brief shows where
-              we put staff, what to prepare and how the team works on the day.
+              From the registration desk to the front row, we guide guests
+              through your venue.
             </p>
           </div>
           <nav aria-label="Service directory">
-            {directory.map(({ service: s }, i) => (
+            {directory.map(({ service: s }) => (
               <Link
                 key={s.id}
                 href={"#" + s.id}
                 className="group flex items-center gap-5 border-b border-white/30 py-4 text-lg font-bold"
               >
-                <span className="text-xs text-neutral-400">0{i + 1}</span>
                 {s.name}
                 <ArrowUpRight
                   className="ml-auto motion-safe:transition-transform group-hover:rotate-90"
@@ -77,10 +75,9 @@ export default function Services() {
               </Arrival>
             </div>
             <div>
-              <p className={label + " text-neutral-600"}>Service 0{i + 1}</p>
               <h2
                 className={
-                  sectionTitle + " mt-4 lg:text-[clamp(2.5rem,3.8vw,3.6rem)]"
+                  sectionTitle + " lg:text-[clamp(2.5rem,3.8vw,3.6rem)]"
                 }
               >
                 {s.name}
@@ -95,7 +92,6 @@ export default function Services() {
                 ))}
               </ul>
               <p className="my-7 border-l-2 border-black pl-4 leading-7">
-                <strong className="block">For your brief</strong>
                 {briefs[s.id]}
               </p>
               <div className="flex flex-wrap items-center gap-6">
