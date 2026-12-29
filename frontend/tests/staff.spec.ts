@@ -5,8 +5,9 @@ test("private staff entry is separate from public booking", async ({
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Staff sign-in" }).click();
-  await page.waitForURL("**/staff");
+  await expect(page.locator('a[href^="/staff"]')).toHaveCount(0);
+  await page.goto("/staff?view=portfolio");
+  await page.waitForURL("**/staff/sign-in");
   await expect(
     page.getByRole("heading", { name: "Staff sign-in" }),
   ).toBeVisible();
@@ -37,4 +38,10 @@ test("private staff entry is separate from public booking", async ({
     .withTags(["wcag2a", "wcag2aa"])
     .analyze();
   expect(report.violations.map((v) => v.id)).toEqual([]);
+  if (await button.isEnabled()) {
+    await page.getByText("Set or reset password").click();
+    await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+    await page.getByText("Back to sign-in").click();
+    await expect(button).toBeVisible();
+  }
 });

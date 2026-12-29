@@ -122,7 +122,7 @@ The time picker supports minute-level entry and closes without saving on outside
 
 ### Staff sign-in
 
-The footer links to /staff. Set NEON_AUTH_BASE_URL and a separate high-entropy NEON_AUTH_COOKIE_SECRET of at least 32 characters in frontend/.env.local. Keep these server-side. Generate a fresh secret for each deployment. Configure the same branch in [the API](../backend/README.md#first-administrator), restart both servers and sign in using the staff account. No sign-up page is provided. Use localhost for local development and HTTPS for deployments.
+Open /staff directly. The protected workspace redirects signed-out visitors to /staff/sign-in and has no public navigation link. Set NEON_AUTH_BASE_URL and a separate high-entropy NEON_AUTH_COOKIE_SECRET of at least 32 characters in frontend/.env.local. Keep these server-side. Generate a fresh secret for each deployment. Configure the same branch in [the API](../backend/README.md#first-administrator), restart both servers and sign in using the staff account. For first access or recovery, choose Set or reset password and use the code sent to the existing account’s work email. Enable email OTP and email delivery in Neon Auth. Only an active staff role grants workspace access. Use localhost for local development and HTTPS for deployments.
 
 Verify the role and permissions list, sign out, then confirm an unassigned account sees restricted access. Admins and coordinators see operations. Recruiters see their permissions until the recruitment workspace is implemented.
 

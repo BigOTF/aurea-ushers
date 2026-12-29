@@ -120,7 +120,6 @@ export function Footer() {
             {[
               ...links.slice(1),
               ["/join", "Join our team"],
-              ["/staff", "Staff sign-in"],
             ].map(([href, name]) => (
               <Link
                 className="underline-offset-4 hover:underline"
