@@ -10,7 +10,7 @@
 
 **Agency pages** — [About](previews/about1440.jpg), [Services](previews/services1440.jpg) and [Portfolio](previews/portfolio1440.jpg) now include an interactive team guide, five service briefs and six sample event plans. All 18 browser tests passed. The site hides the document scrollbar and keeps native scrolling available.
 
-**Next up 3.1 Hosted Neon verification**
+**Next up 3.1 First administrator and authenticated sign-in verification**
 
 Steps 1.2 through 1.8 passed lint, type checking, production build and Playwright checks. Run npx playwright test after building with Edge installed. Set BROWSER_CHANNEL=chrome for Chrome.
 
@@ -54,7 +54,7 @@ Finish one numbered step at a time. Run relevant checks, record the outcome, che
 - [x] 2.1 Review Phase 1 and agree on pricing, capacity, holds, cancellation rules and API examples.
 - [x] 2.2 Set up Express, configuration validation, error handling, request limits, logging and integration tests.
 - [x] 2.3 Implement Neon support, migrations and local synthetic seed. Test constraints and concurrent reservations.
-  - [ ] Verify migrations against a hosted Neon branch once DATABASE_URL is configured.
+  - [x] Verify both migrations on the configured Neon development branch.
 - [x] 2.4 Implement booking, contact and application endpoints with validation, duplicate protection and notification retries.
 - [x] 2.5 Connect forms and verify successful requests, timeouts, retries and privacy.
 
@@ -123,3 +123,7 @@ The time picker supports minute-level entry and closes without saving on outside
 The footer links to /staff. Set NEON_AUTH_BASE_URL and a separate high-entropy NEON_AUTH_COOKIE_SECRET of at least 32 characters in frontend/.env.local. Keep these server-side. Generate a fresh secret for each deployment. Configure the same branch in [the API](../backend/README.md#first-administrator), restart both servers and sign in using the staff account. No sign-up page is provided. Use localhost for local development and HTTPS for deployments.
 
 Verify the role and permissions list, sign out, then confirm an unassigned account sees restricted access. The staff screen displays permissions only. Operational inboxes belong to step 3.2.
+
+### Neon connection verification
+
+Both migrations replayed successfully on Neon. Verified all five application tables, the public signing keys, the configured staff login form and a 20-usher availability check through Next.js. A signed-out staff session correctly returns HTTP 401. Authenticated verification awaits an approved user.

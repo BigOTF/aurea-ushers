@@ -61,6 +61,21 @@ test("staff endpoints verify identity, permissions and revocation", async (t) =>
   const get = (token: string) =>
     api.get("/api/v1/check").set("Authorization", "Bearer " + token);
   const token = await sign();
+  const neon = settings({
+    NEON_AUTH_ISSUER: "",
+    NEON_AUTH_AUDIENCE: "",
+    NEON_AUTH_JWKS_URL: issuer + "/neondb/auth/.well-known/jwks.json",
+  });
+  const branch = Router();
+  branch.use(staffGuard(db, neon, keys));
+  branch.get("/check", (_, res) => res.sendStatus(204));
+  const branchGet = (value: string) =>
+    request(createApp(branch, () => {}))
+      .get("/api/v1/check")
+      .set("Authorization", "Bearer " + value);
+  await branchGet(token).expect(401);
+  await branchGet(await sign(issuer, "10m", "https://other.test")).expect(401);
+  await branchGet(await sign(issuer)).expect(403);
   for (const bad of [
     "invalid",
     await sign("other"),
@@ -75,6 +90,7 @@ test("staff endpoints verify identity, permissions and revocation", async (t) =>
   await get(token).expect(403);
   await db.execute(sql`UPDATE staff_access SET role='coordinator'`);
   await get(token).expect(204);
+  await branchGet(await sign(issuer)).expect(204);
   await db.execute(sql`UPDATE staff_access SET active=false`);
   await get(token).expect(403);
   assert.ok(logs.every((line) => !line.includes(token)));

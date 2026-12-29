@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { settings } from "../config/env.js";
 import { connect } from "./connection.js";
 import { firstAdmin } from "../services/staff.js";
@@ -9,6 +10,11 @@ if (!config.DATABASE_URL || !config.NEON_AUTH_ISSUER || !id || id.includes("@"))
   );
 const { db, close } = await connect(config);
 try {
+  const match = await db.execute(
+    sql`SELECT 1 FROM neon_auth."user" WHERE id::text=${id}`,
+  );
+  if (match.rowCount !== 1)
+    throw Error("No matching Neon Auth user on this branch.");
   await firstAdmin(db, config.NEON_AUTH_ISSUER, id);
   console.log(
     "First staff administrator registered. Remove FIRST_ADMIN_USER_ID from the environment.",
