@@ -35,7 +35,7 @@ export function Calendar({
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full min-w-0"
+      className="w-full min-w-0 rounded-2xl border border-neutral-200 px-3 py-2"
     >
       <DayPicker
         mode="single"
@@ -63,10 +63,11 @@ export function Calendar({
           month_grid: "w-full table-fixed text-sm",
           day: "text-center",
           nav: "absolute right-0 top-0 flex",
-          button_next: "p-2",
-          button_previous: "p-2 disabled:opacity-30",
+          button_next: "rounded-full hover:bg-neutral-100 p-2",
+          button_previous:
+            "rounded-full hover:bg-neutral-100 p-2 disabled:opacity-30",
           month_caption: "flex h-11 items-center font-semibold",
-          weekday: "py-2 text-xs",
+          weekday: "py-2 text-xs text-neutral-600",
           day_button:
             "mx-auto grid h-10 w-full max-w-10 place-items-center rounded-full disabled:opacity-30 enabled:cursor-pointer enabled:hover:bg-neutral-100",
           selected:

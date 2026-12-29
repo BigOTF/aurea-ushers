@@ -38,7 +38,7 @@ export function Action({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-5 rounded-md bg-black px-5 py-4 text-sm font-bold text-white hover:bg-neutral-700"
+      className="inline-flex items-center gap-5 rounded-full bg-black px-5 py-4 text-sm font-bold text-white hover:bg-neutral-700"
     >
       {children}
       <ArrowUpRight size={17} />

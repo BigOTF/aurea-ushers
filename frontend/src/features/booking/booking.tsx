@@ -178,7 +178,7 @@ export function Booking({ initial }: { initial: string }) {
     );
   return (
     <div className="mx-auto grid max-w-[1600px] items-start gap-5 px-4 py-5 sm:px-8 lg:grid-cols-[32%_minmax(0,1fr)] lg:gap-10 lg:py-8">
-      <aside className="relative isolate flex min-h-36 items-end overflow-hidden rounded-2xl bg-black text-white lg:sticky lg:top-28 lg:min-h-[calc(100svh-9rem)]">
+      <aside className="relative isolate flex min-h-36 items-end overflow-hidden rounded-3xl bg-black text-white lg:sticky lg:top-28 lg:min-h-[calc(100svh-9rem)]">
         <Image
           src="/staff/crowd.webp"
           fill
@@ -209,7 +209,7 @@ export function Booking({ initial }: { initial: string }) {
           ref={heading}
           tabIndex={-1}
           aria-label="Quote progress"
-          className="mb-8 grid scroll-mt-28 rounded-xl bg-neutral-100 p-4 sm:p-6 grid-cols-4 gap-2 focus:outline-none sm:mb-10 sm:gap-4"
+          className="mb-8 grid scroll-mt-28 rounded-2xl bg-neutral-100 p-4 sm:p-6 grid-cols-4 gap-2 focus:outline-none sm:mb-10 sm:gap-4"
         >
           {headings.map((h, i) => (
             <li
@@ -360,7 +360,7 @@ export function Booking({ initial }: { initial: string }) {
                                   service === s.id ? "#111111" : "#ffffff",
                                 color: service === s.id ? "#ffffff" : "#111111",
                               }}
-                              className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-neutral-300 px-3 py-3.5 text-left text-sm font-semibold hover:border-black aria-pressed:border-black"
+                              className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-neutral-200 px-4 py-3.5 text-left text-sm font-semibold hover:border-black aria-pressed:border-black"
                             >
                               <Icon size={18} aria-hidden />
                               {s.name}

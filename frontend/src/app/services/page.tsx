@@ -63,7 +63,7 @@ export default async function Services() {
           </div>
           <nav
             aria-label="Service directory"
-            className="rounded-2xl border border-white/20 bg-black/50 px-6 py-3 backdrop-blur-md"
+            className="rounded-3xl border border-white/20 bg-black/50 px-6 py-3 backdrop-blur-md"
           >
             {directory.map(({ service: s }) => (
               <Link
@@ -73,7 +73,7 @@ export default async function Services() {
               >
                 {s.name}
                 <ArrowUpRight
-                  className="ml-auto motion-safe:transition-transform group-hover:rotate-90"
+                  className="ml-auto motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-90"
                   size={19}
                 />
               </Link>
@@ -117,13 +117,13 @@ export default async function Services() {
                   </li>
                 ))}
               </ul>
-              <p className="my-7 border-l-2 border-black pl-4 leading-7">
+              <p className="my-7 rounded-xl bg-neutral-100 px-5 py-4 text-sm leading-6">
                 {briefs[s.id]}
               </p>
               <div className="flex flex-wrap items-center gap-6">
                 <Link
                   aria-label={"Book " + s.name}
-                  className="inline-flex items-center gap-4 rounded-md bg-black px-5 py-4 text-sm font-bold text-white hover:bg-neutral-700"
+                  className="inline-flex items-center gap-4 rounded-full bg-black px-5 py-4 text-sm font-bold text-white hover:bg-neutral-700"
                   href={"/book?service=" + s.id}
                 >
                   Book {s.name} <ArrowUpRight size={17} />

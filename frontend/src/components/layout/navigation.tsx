@@ -1,5 +1,7 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -34,14 +36,14 @@ function Links({ mobile = false }) {
             aria-current={
               path === href || path.startsWith(href + "/") ? "page" : undefined
             }
-            className="relative py-3 text-sm font-semibold hover:text-neutral-600 max-lg:border-b max-lg:border-neutral-200 max-lg:py-5 max-lg:text-2xl"
+            className="relative py-3 text-sm font-semibold hover:opacity-75 max-lg:border-b max-lg:border-neutral-200 max-lg:py-5 max-lg:text-2xl"
           >
             {text}
             {!mobile && (path === href || path.startsWith(href + "/")) && (
               <motion.span
                 layoutId="public-current"
                 transition={{ duration: 0.55, ease: "easeOut" }}
-                className="absolute inset-x-0 bottom-1 h-0.5 bg-black"
+                className="absolute inset-x-0 bottom-1 h-0.5 bg-current"
               />
             )}
           </Link>
@@ -58,11 +60,23 @@ function Links({ mobile = false }) {
   );
 }
 export function Header() {
+  const { scrollY } = useScroll();
+  const [raised, raise] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => raise(y > 32));
   const path = usePathname();
   if (path === "/staff" || path.startsWith("/staff/")) return null;
   const booking = path === "/book";
+  const transparent = path === "/" && !raised;
   return (
-    <header className="sticky top-0 z-30 border-b border-black/10 bg-white/95 text-black backdrop-blur-xl">
+    <header
+      className={
+        "sticky top-0 z-30 border-b motion-safe:transition-colors motion-safe:duration-500 " +
+        (transparent
+          ? "border-white/20 bg-linear-to-b from-black/70 to-black/10 text-white"
+          : "border-black/10 bg-white/95 text-black backdrop-blur-xl") +
+        (path === "/" ? " -mb-[89px]" : "")
+      }
+    >
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-black focus:p-4 focus:text-white"
@@ -78,15 +92,26 @@ export function Header() {
           {!booking && (
             <Button
               asChild
-              className="rounded-full px-5 py-3 hover:bg-neutral-700"
+              className={
+                "group gap-2 rounded-full px-4 py-3 sm:px-5 " +
+                (transparent
+                  ? "bg-white text-black hover:bg-neutral-200"
+                  : "hover:bg-neutral-700")
+              }
             >
-              <Link href="/book">Book staff</Link>
+              <Link href="/book">
+                Book staff{" "}
+                <ArrowUpRight
+                  size={16}
+                  className="hidden motion-safe:transition-transform motion-safe:duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:block"
+                />
+              </Link>
             </Button>
           )}
           <Modal
             title="Explore"
             trigger={
-              <button aria-label="Menu" className="p-2 lg:hidden">
+              <button aria-label="Menu" className="rounded-full p-2 lg:hidden">
                 <Menu />
               </button>
             }
@@ -115,12 +140,12 @@ export function Footer() {
           </Link>
           <Link
             href={booking ? "/contact" : "/book"}
-            className="inline-flex items-center gap-6 rounded-md bg-white px-6 py-4 text-sm font-bold text-black hover:bg-neutral-200"
+            className="inline-flex items-center gap-6 rounded-full bg-white px-6 py-4 text-sm font-bold text-black hover:bg-neutral-200"
           >
             {booking ? "Contact us" : "Book staff"} <span aria-hidden>↗</span>
           </Link>
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-8 border-t border-white/25 pt-7">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-8 border-t border-white/25 pt-7">
           <nav
             aria-label="Footer"
             className="flex flex-wrap gap-x-7 gap-y-4 text-sm"
@@ -138,7 +163,7 @@ export function Footer() {
             )}
           </nav>
           <small className="text-white/80">
-            © Auréa Ushers · Lagos, Nigeria
+            © {new Date().getFullYear()} Auréa Ushers · Lagos, Nigeria
           </small>
         </div>
       </div>

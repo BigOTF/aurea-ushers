@@ -1,12 +1,13 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Quote } from "lucide-react";
 import Image from "next/image";
 import { wrap } from "@/components/layout/brand";
 const stories = [
@@ -53,21 +54,36 @@ export function Reviews() {
   const [paused, pause] = useState(false);
   const [hover, setHover] = useState(false);
   const lane = useRef<HTMLDivElement>(null);
+  const visible = useInView(lane, { margin: "100px" });
   const x = useMotionValue(0);
+  const length = useRef(0);
+  const dragging = useRef(false);
+  useEffect(() => {
+    const node = lane.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      length.current = entry.contentRect.width / 2;
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  function shift(delta: number) {
+    const width = length.current;
+    if (width) x.set(((((x.get() + delta) % width) + width) % width) - width);
+  }
   useAnimationFrame((_, delta) => {
-    if (reduced || hover || paused || !lane.current) return;
-    const width = lane.current.offsetWidth / 2;
-    if (width) x.set((x.get() - Math.min(delta, 64) * 0.036) % width);
+    if (!visible || reduced || hover || paused || dragging.current) return;
+    shift(-Math.min(delta, 64) * 0.036);
   });
   return (
-    <section className="overflow-hidden bg-neutral-100 py-16 lg:py-24">
-      <div className={wrap + " mb-10 flex items-center justify-between gap-4"}>
-        <h2 className="text-4xl font-extrabold tracking-tight md:text-6xl">
+    <section className="overflow-hidden bg-[#f4f4f2] py-16 lg:py-24">
+      <div className={wrap + " mb-7 flex items-center justify-between gap-4"}>
+        <h2 className="text-[clamp(1.65rem,8vw,3.75rem)] font-extrabold tracking-tight">
           What clients say
         </h2>
         {!reduced && (
           <button
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-neutral-300 hover:bg-white"
+            className="grid size-12 shrink-0 place-items-center rounded-full border border-neutral-300 transition-colors hover:bg-black hover:text-white"
             aria-label={paused ? "Play reviews" : "Pause reviews"}
             onClick={() => pause(!paused)}
           >
@@ -77,13 +93,24 @@ export function Reviews() {
       </div>
       <motion.div
         ref={lane}
+        onPanStart={
+          reduced
+            ? undefined
+            : () => {
+                dragging.current = true;
+              }
+        }
+        onPanEnd={() => {
+          dragging.current = false;
+        }}
+        onPan={reduced ? undefined : (_, info) => shift(info.delta.x)}
         style={{ x: reduced ? 0 : x }}
         onHoverStart={() => setHover(true)}
         onHoverEnd={() => setHover(false)}
         className={
           reduced
             ? wrap + " grid gap-5 md:grid-cols-2 lg:grid-cols-3"
-            : "mx-auto flex w-max"
+            : "flex w-max touch-pan-y py-6 select-none"
         }
       >
         {(reduced ? [0] : [0, 1]).map((copy) => (
@@ -93,25 +120,25 @@ export function Reviews() {
             className={
               reduced
                 ? "contents"
-                : "flex min-w-[100vw] justify-around gap-5 pr-5"
+                : "flex min-w-[100vw] items-start justify-around gap-6 pl-6 sm:gap-7 sm:pl-7"
             }
           >
-            {stories.map(([portrait, name, role, quote]) => (
-              <figure
+            {stories.map(([portrait, name, role, quote], index) => (
+              <motion.figure
                 key={name}
+                whileHover={reduced ? undefined : { y: -8 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className={
-                  "flex flex-col rounded-2xl bg-white p-7 sm:p-8 " +
-                  (reduced ? "" : "w-[min(84vw,26rem)]")
+                  "flex flex-col rounded-[1.5rem] p-6 shadow-[0_9px_25px_-16px_rgba(0,0,0,.24)] sm:p-8 " +
+                  (index % 3 === 1
+                    ? "bg-neutral-950 bg-[url(/grain.png)] text-white "
+                    : "bg-white text-black ") +
+                  (reduced
+                    ? ""
+                    : "w-[min(82vw,25rem)] even:mt-10 sm:even:mt-16")
                 }
               >
-                <span
-                  aria-hidden
-                  className="h-10 text-6xl font-extrabold leading-none"
-                >
-                  “
-                </span>
-                <blockquote className="mb-7 grow leading-7">{quote}</blockquote>
-                <figcaption className="flex items-center gap-3 border-t border-neutral-200 pt-5">
+                <figcaption className="flex items-center gap-3">
                   {portrait ? (
                     <Image
                       width={48}
@@ -123,24 +150,32 @@ export function Reviews() {
                   ) : (
                     <span
                       aria-hidden
-                      className="grid size-12 place-items-center rounded-full bg-black font-bold text-white"
+                      className="grid size-12 place-items-center rounded-full bg-neutral-200 font-bold text-neutral-900"
                     >
                       {name[0] + name.split(" ")[1][0]}
                     </span>
                   )}
                   <span>
                     <strong>{name}</strong>
-                    <span className="block text-sm text-neutral-600">
+                    <span className="mt-0.5 block text-sm opacity-75">
                       {role}
                     </span>
                   </span>
+                  <Quote
+                    aria-hidden
+                    className="ml-auto size-8 shrink-0 rotate-180 fill-current"
+                    strokeWidth={0}
+                  />
                 </figcaption>
-              </figure>
+                <blockquote className="mt-6 border-t border-current/15 pt-5 text-[1.015rem] leading-[1.75] text-pretty">
+                  {quote}
+                </blockquote>
+              </motion.figure>
             ))}
           </div>
         ))}
       </motion.div>
-      <details className={wrap + " mt-6 text-xs text-neutral-600"}>
+      <details className={wrap + " mt-3 text-xs text-neutral-600"}>
         <summary className="w-fit cursor-pointer">About these reviews</summary>
         <p className="mt-2">
           These reviews and portraits illustrate the portfolio demo.

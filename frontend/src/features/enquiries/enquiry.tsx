@@ -58,7 +58,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
     >
       {!hiring ? (
         <aside>
-          <h1 className="text-5xl font-extrabold leading-none tracking-tight md:text-7xl">
+          <h1 className="text-5xl font-extrabold leading-[1.04] tracking-tight md:text-7xl">
             Contact the team
           </h1>
           <p className="my-6 max-w-md text-lg leading-8 text-neutral-700">
@@ -187,7 +187,7 @@ export function Enquiry({ hiring = false }: { hiring?: boolean }) {
                   <FormError field={k} message={errors[k]?.message} />
                 </div>
               ))}
-              <Button className="sm:col-start-2">
+              <Button className="rounded-full sm:col-start-2">
                 Preview {hiring ? "application" : "message"}
               </Button>
             </>

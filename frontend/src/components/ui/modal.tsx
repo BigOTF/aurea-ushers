@@ -38,7 +38,7 @@ export function Modal({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}
                 className={cn(
-                  "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[90%] max-w-md overflow-auto bg-white p-6",
+                  "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[90%] max-w-md overflow-auto rounded-2xl bg-white p-6",
                   wide && "max-w-5xl",
                   compact && "max-w-[19rem] rounded-2xl p-4",
                 )}
@@ -55,7 +55,10 @@ export function Modal({
                   >
                     {title}
                   </Dialog.Title>
-                  <Dialog.Close aria-label="Close" className="p-2">
+                  <Dialog.Close
+                    aria-label="Close"
+                    className="rounded-full bg-neutral-100 p-2 transition-colors hover:bg-neutral-200"
+                  >
                     <X size={compact ? 18 : 24} />
                   </Dialog.Close>
                 </div>

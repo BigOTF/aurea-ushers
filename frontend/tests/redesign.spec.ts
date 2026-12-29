@@ -6,6 +6,15 @@ test("home stories and questions", async ({ page }) => {
   await expect(page.locator("[aria-hidden=false] figcaption img")).toHaveCount(
     3,
   );
+  const reviews = page
+    .locator("figure")
+    .filter({ has: page.locator("blockquote") });
+  const top = await reviews.first().boundingBox();
+  const lower = await reviews.nth(1).boundingBox();
+  expect(lower!.y - top!.y).toBeGreaterThan(30);
+  await page.getByRole("button", { name: "Pause reviews" }).click();
+  await page.getByRole("button", { name: "Play reviews" }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole("link", { name: "Our services", exact: true }).click();
   for (const [name, id] of [
     ["VIP hospitality", "vip"],

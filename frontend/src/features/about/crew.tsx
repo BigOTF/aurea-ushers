@@ -34,7 +34,7 @@ export function Crew() {
   const reduced = useReducedMotion();
   return (
     <div className="mt-12 grid gap-8 lg:grid-cols-2 lg:gap-16">
-      <div className="relative aspect-[5/3] self-start overflow-hidden lg:aspect-[5/4]">
+      <div className="relative aspect-[5/3] self-start overflow-hidden rounded-2xl lg:aspect-[5/4]">
         <motion.div
           key={active}
           initial={reduced ? false : { clipPath: "inset(0 0 100% 0)" }}

@@ -53,28 +53,57 @@ export function Hero() {
       className="relative isolate overflow-hidden bg-black bg-[url(/grain.png)] text-white"
     >
       <div
-        className={wrap + " flex min-h-[clamp(550px,79svh,880px)] items-end"}
+        className={
+          wrap + " flex min-h-[clamp(630px,89svh,960px)] items-center pt-22"
+        }
       >
         <motion.div
-          className="relative z-10 w-full pt-28 pb-14 sm:pb-20"
+          className="relative z-10 w-full pt-24 pb-14 sm:pt-16 sm:pb-20"
           initial={{ y: 18 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.8, ease }}
         >
-          <div className="mb-6 flex items-center gap-3 text-xs font-bold tracking-[.16em] uppercase">
+          <div className="mb-6 flex items-center gap-3 text-xs font-bold tracking-[.14em] uppercase">
             <span className="h-px w-10 bg-white" />
-            Event staffing agency
+            Guest services &amp; hospitality
           </div>
-          <h1 className="text-[clamp(3rem,12vw,6rem)] font-extrabold leading-[1.02] tracking-[-.065em] lg:text-[clamp(5rem,8.3vw,8rem)]">
-            Event ushers
-            <br />
-            in Lagos.
+          <h1 className="text-[clamp(2.7rem,12.3vw,7rem)] font-extrabold leading-[1.02] tracking-[-.052em] lg:text-[clamp(5rem,7.85vw,8rem)]">
+            <span className="block overflow-hidden pb-[.07em]">
+              <motion.span
+                className="block"
+                initial={reduced ? false : { y: "32%" }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1, ease }}
+              >
+                Event ushers
+              </motion.span>
+            </span>
+            <span className="relative -mt-[.08em] block w-fit">
+              in Lagos.
+              <motion.svg
+                aria-hidden
+                viewBox="0 0 295 21"
+                preserveAspectRatio="none"
+                className="absolute top-[109%] right-[1%] h-[.16em] w-[72%] overflow-visible"
+              >
+                <motion.path
+                  d="M2 17C65 5 199 -2 292 8C232 5 186 9 154 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  initial={{ pathLength: reduced ? 1 : 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 1.25, delay: 0.5, ease }}
+                />
+              </motion.svg>
+            </span>
           </h1>
-          <p className="mt-7 max-w-md text-base leading-7 text-pretty text-neutral-200 sm:text-lg">
-            Our team handles check-in, seating and VIP access for conferences,
-            shows and private events.
+          <p className="mt-10 max-w-[26rem] lg:mt-12 text-base leading-7 text-pretty text-neutral-200 sm:text-lg">
+            From the first guest at check-in to the last encore, our ushers
+            handle arrivals, seating and VIP access.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3 max-[365px]:[&_a]:px-3 max-[365px]:[&_a]:text-xs">
             <Link
               className="inline-flex items-center gap-2 rounded-full bg-white px-4 sm:px-6 py-4 text-sm font-extrabold text-black hover:bg-neutral-200"
               href="/book"
@@ -83,14 +112,14 @@ export function Hero() {
             </Link>
             <Link
               href="#services"
-              className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-black/30 px-4 py-[15px] text-sm font-bold hover:bg-white hover:text-black sm:px-5"
+              className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-black/35 backdrop-blur-sm px-4 py-[15px] text-sm font-bold hover:bg-white hover:text-black sm:px-5"
             >
               Our services <ArrowRight size={16} />
             </Link>
           </div>
         </motion.div>
       </div>
-      <div className="absolute inset-0 -z-10 overflow-hidden after:absolute after:inset-0 after:bg-linear-to-r after:from-black/85 after:via-black/55 after:to-black/15 max-sm:after:bg-linear-to-t">
+      <div className="absolute inset-0 -z-10 overflow-hidden after:absolute after:inset-0 after:bg-linear-to-r after:from-black/90 after:via-black/45 after:to-black/10 max-sm:after:bg-linear-to-t max-sm:after:from-black max-sm:after:via-black/60 max-sm:after:to-black/25">
         <motion.div
           style={{ y: reduced ? 0 : y }}
           className="absolute inset-x-0 -top-[12%] bottom-0"
@@ -101,17 +130,23 @@ export function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: reduced ? 0 : 0.85 }}
+              transition={{ duration: reduced ? 0 : 1.3 }}
               className="absolute inset-0"
             >
-              <Image
-                fill
-                preload
-                sizes="100vw"
-                src={src}
-                alt={alt}
-                className={"object-cover grayscale " + crop}
-              />
+              <motion.div
+                className="absolute inset-0 lg:left-[23%] lg:[mask-image:linear-gradient(to_right,transparent,black_30%)]"
+                animate={reduced ? undefined : { scale: [1, 1.09] }}
+                transition={{ duration: 9, ease: "linear" }}
+              >
+                <Image
+                  fill
+                  preload
+                  sizes="100vw"
+                  src={src}
+                  alt={alt}
+                  className={"object-cover grayscale " + crop}
+                />
+              </motion.div>
             </motion.div>
           </AnimatePresence>
         </motion.div>
@@ -184,7 +219,7 @@ function ServiceCard({ index }: { index: number }) {
         <motion.div
           style={{ scale: reduced ? 1 : scale }}
           className={
-            "grid overflow-hidden rounded-2xl border border-black/10 shadow-[0_-10px_28px_rgba(0,0,0,0.1)] md:grid-cols-2 " +
+            "grid overflow-hidden rounded-[1.5rem] border border-black/10 shadow-[0_-10px_28px_rgba(0,0,0,0.1)] md:grid-cols-2 " +
             (dark
               ? "bg-black bg-[url(/grain.png)] text-white"
               : "bg-neutral-100 text-black")
@@ -218,7 +253,7 @@ function ServiceCard({ index }: { index: number }) {
               href={"/book?service=" + service.id}
               aria-label={"Book " + service.name}
               className={
-                "inline-flex items-center gap-5 rounded-md px-5 py-3 text-sm font-bold hover:opacity-80 " +
+                "inline-flex items-center gap-5 rounded-full px-5 py-3 text-sm font-bold hover:opacity-80 " +
                 (dark ? "bg-white text-black" : "bg-black text-white")
               }
             >
@@ -263,13 +298,13 @@ export function Occasions() {
     };
   }, []);
   return (
-    <section id="services" className={wrap + " pt-14 pb-20 md:pt-20"}>
-      <div className="flex flex-wrap items-center justify-between gap-5">
-        <h2 className="text-4xl font-extrabold tracking-[-.05em] md:text-6xl">
+    <section id="services" className={wrap + " pt-14 pb-20 md:pt-24"}>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-5">
+        <h2 className="text-4xl font-extrabold tracking-[-.04em] md:text-6xl">
           Staffing by event type
         </h2>
         <Link
-          className="inline-flex items-center gap-5 rounded-md bg-black px-5 py-3 text-sm font-bold text-white hover:bg-neutral-700"
+          className="inline-flex items-center gap-5 rounded-full bg-black px-5 py-3 text-sm font-bold text-white hover:bg-neutral-700"
           href="/services"
         >
           All services <ArrowUpRight size={17} />

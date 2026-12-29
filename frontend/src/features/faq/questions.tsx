@@ -67,7 +67,7 @@ export function Questions({ landing = false }: { landing?: boolean }) {
       <div className="min-w-0">
         {!landing && (
           <>
-            <label className="flex items-center gap-3 rounded-xl border border-neutral-300 px-5 focus-within:border-black">
+            <label className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-5 focus-within:border-black">
               <Search size={19} />
               <input
                 aria-label="Search questions"
@@ -75,7 +75,7 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                 placeholder="Search questions"
                 value={term}
                 onChange={(e) => search(e.target.value)}
-                className="h-14 w-full min-w-0 outline-none"
+                className="h-14 w-full min-w-0 outline-none placeholder:text-neutral-500"
               />
             </label>
             <div className="my-6 flex flex-wrap gap-2">
@@ -88,7 +88,7 @@ export function Questions({ landing = false }: { landing?: boolean }) {
                     choose(name);
                     set(null);
                   }}
-                  className="rounded-full border border-neutral-200 px-3 py-2 text-sm font-semibold aria-pressed:bg-black aria-pressed:text-white"
+                  className="rounded-full border border-neutral-200 px-3 hover:border-black transition-colors duration-500 py-2 text-sm font-semibold aria-pressed:bg-black aria-pressed:text-white"
                 >
                   {name}
                 </motion.button>
@@ -117,8 +117,8 @@ export function Questions({ landing = false }: { landing?: boolean }) {
               key={question}
               className={
                 landing
-                  ? "mb-3 rounded-xl border border-black/15 bg-white/60 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
-                  : "mb-3 rounded-xl bg-neutral-100 px-5 sm:px-8 has-[[aria-expanded=true]]:bg-black has-[[aria-expanded=true]]:text-white"
+                  ? "mb-3 rounded-2xl border border-neutral-200 bg-white transition-colors duration-500 hover:border-neutral-400 px-5 has-[[aria-expanded=true]]:bg-neutral-100"
+                  : "mb-3 rounded-2xl border border-neutral-200 bg-white px-5 transition-colors duration-500 hover:border-neutral-400 sm:px-8 has-[[aria-expanded=true]]:bg-black has-[[aria-expanded=true]]:text-white"
               }
             >
               <h2>
