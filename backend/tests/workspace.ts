@@ -129,13 +129,17 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         page.getByText("Example Staff", { exact: true }),
       ).toBeVisible();
       await page.setViewportSize({ width: 375, height: 812 });
+      await button("Toggle navigation").click();
       await button("Calendar").click();
       await expect(page.getByRole("grid")).toBeVisible();
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),
         375,
       );
+      await button("Toggle navigation").click();
       await button("Inbox").click();
+      await expect(page.getByText("Sample Guest").first()).toBeVisible();
+      await page.screenshot({ path: "../frontend/.next/staff-mobile.png" });
       await page.getByText("Sample Guest").first().click();
       await button("Remove Example Staff").click();
       await expect(button("Assign Example Staff")).toBeVisible();
@@ -168,10 +172,12 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         sql`INSERT INTO submissions(kind,request_key,payload) VALUES('applications',gen_random_uuid(),'{"name":"Sample Applicant","email":"sample@example.org","location":"Lagos","phone":"08000000000","availability":"Weekends","message":"Guest registration"}')`,
       );
       await page.reload();
+      await button("Toggle navigation").click();
       await page.getByRole("link", { name: "Recruitment" }).click();
       await page.getByRole("button", { name: /Sample Applicant/ }).click();
       await page.getByRole("button", { name: /^shortlisted$/i }).click();
       await expect(page.getByText("Decision saved")).toBeVisible();
+      await button("Toggle navigation").click();
       await page.getByRole("link", { name: "Portfolio" }).click();
       await page.getByRole("button", { name: /Lagos live sessions/ }).click();
       await page.getByLabel("Title").fill("Edited show");
@@ -192,6 +198,7 @@ INSERT INTO bookings(reference,starts_at,ends_at,ushers) SELECT reference,now()+
         page.getByRole("heading", { name: "Edited show" }),
       ).toBeVisible();
       await page.goto("http://localhost:3229/staff");
+      await button("Toggle navigation").click();
       await page.getByRole("link", { name: "Activity log" }).click();
       await expect(page.getByText("Requested by organiser")).toBeVisible();
       await expect(page.getByText("Email · Queued").first()).toBeVisible();

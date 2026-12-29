@@ -1,12 +1,10 @@
 "use client";
 import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
-import Link from "next/link";
-import { Wordmark, wrap } from "@/components/layout/brand";
+import { StaffShell } from "./shell";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/shared/form-error";
 import { displayTime } from "@/utils/shifts";
-import { signOut } from "./actions";
 import { manage } from "./manage-action";
 import type { Applicant, Article, Change } from "@/types/management";
 import { Editor } from "./editor";
@@ -43,33 +41,16 @@ export function Management({
     });
   }
   return (
-    <div className={wrap + " py-8"}>
-      <header className="flex flex-wrap items-center justify-between gap-6 border-b pb-6">
-        <Wordmark />
-        <nav className="flex flex-wrap gap-5 text-sm font-bold">
-          {admin && (
-            <>
-              <Link href="/staff">Inbox</Link>
-              <Link
-                href={"/staff?view=" + (articles ? "recruitment" : "portfolio")}
-              >
-                {articles ? "Recruitment" : "Portfolio"}
-              </Link>
-            </>
-          )}
-          <form action={signOut}>
-            <button>Sign out</button>
-          </form>
-        </nav>
-      </header>
-      <h1 className="my-10 text-4xl font-extrabold tracking-tight">
-        {articles ? "Portfolio" : "Recruitment"}
-      </h1>
+    <StaffShell
+      current={articles ? "Portfolio" : "Recruitment"}
+      title={articles ? "Portfolio" : "Recruitment"}
+      role={admin ? "admin" : "recruiter"}
+    >
       <fieldset
         disabled={pending}
-        className="grid min-w-0 items-start gap-8 md:grid-cols-[1fr_2fr]"
+        className="grid min-w-0 items-start gap-5 md:grid-cols-[1fr_2fr] [&>div]:rounded-2xl [&>div]:bg-white [&>div]:p-5 [&>div]:shadow-sm"
       >
-        <aside className="max-h-72 overflow-y-auto md:max-h-[70vh]">
+        <aside className="max-h-72 overflow-y-auto rounded-2xl bg-white p-3 shadow-sm md:max-h-[70vh]">
           {articles && (
             <Button
               className="mb-4"
@@ -100,7 +81,7 @@ export function Management({
               key={row.key}
               whileTap={{ scale: 0.98 }}
               aria-pressed={id === row.key}
-              className="block w-full border-t p-4 text-left wrap-anywhere aria-pressed:bg-black aria-pressed:text-white"
+              className="block w-full cursor-pointer rounded-xl p-4 hover:bg-neutral-100 text-left wrap-anywhere aria-pressed:bg-black aria-pressed:text-white"
               onClick={() => {
                 select(row.key);
                 report("");
@@ -183,6 +164,6 @@ export function Management({
           </p>
         </div>
       </fieldset>
-    </div>
+    </StaffShell>
   );
 }

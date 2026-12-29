@@ -1,7 +1,7 @@
 import { Changes } from "./changes";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Plus, Minus } from "lucide-react";
+import { Check, Plus, Minus, CalendarDays, MapPin, Users } from "lucide-react";
 import { serviceById } from "@/data/services";
 import { Button } from "@/components/ui/button";
 import { fieldStyle } from "@/styles/forms";
@@ -58,7 +58,7 @@ export function Details({
   return (
     <div className="space-y-6 wrap-anywhere">
       <header>
-        <h2 className="text-3xl font-extrabold tracking-tight">{p.name}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight">{p.name}</h2>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm underline underline-offset-4">
           <a href={"mailto:" + p.email}>{p.email}</a>
           <a href={"tel:" + p.phone}>{p.phone}</a>
@@ -77,13 +77,18 @@ export function Details({
         </>
       ) : (
         <>
-          <div className="rounded-xl bg-neutral-100 p-5 leading-7">
+          <div className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-sm leading-6 [&>p]:flex [&>p]:gap-2 [&_svg]:mt-1 [&_svg]:shrink-0">
             <h3 className="font-extrabold">{serviceById(p.service)?.name}</h3>
             <p>
+              <CalendarDays size={16} />
               {displayTime(e.start!)} – {displayTime(e.end!)}
             </p>
-            <p>{p.venue}</p>
+            <p>
+              <MapPin size={16} />
+              {p.venue}
+            </p>
             <p className="mt-3 font-semibold">
+              <Users size={16} />
               {p.guests} guests · {p.ushers} ushers
             </p>
             {p.dress && <p>Dress code · {p.dress}</p>}

@@ -60,6 +60,13 @@ export default async function Staff({
     if (data)
       return (
         <Workspace
+          initialTab={
+            view === "calendar"
+              ? "Calendar"
+              : view === "team"
+                ? "Team"
+                : "Inbox"
+          }
           role={access.role}
           data={data}
           today={lagosToday()}
