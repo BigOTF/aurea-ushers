@@ -51,7 +51,7 @@ AND (shift.status='confirmed' OR (shift.status='held' AND shift.hold_until>clock
 AND shift.starts_at<${w.end}::timestamptz+make_interval(mins=>${pad})
 AND shift.ends_at>${w.start}::timestamptz-make_interval(mins=>${pad}) LIMIT 1`);
       if (conflicts.rowCount) throw new ApiError(409, "shift_conflict");
-      await tx.execute(sql`UPDATE bookings SET starts_at=${w.start},ends_at=${w.end},revision=revision+1,
+      await tx.execute(sql`UPDATE bookings SET quote_token=CASE WHEN status='quoted' THEN gen_random_uuid() ELSE NULL END, starts_at=${w.start},ends_at=${w.end},revision=revision+1,
 hold_until=CASE WHEN status='held' THEN least(hold_until,${w.start}::timestamptz) ELSE hold_until END WHERE reference=${ref}`);
       detail.to = w.start;
       action = "rescheduled";

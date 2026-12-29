@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import type { SendMailOptions } from "nodemailer";
 import { displayReference } from "../utils/reference.js";
 import { sql } from "drizzle-orm";
@@ -20,6 +21,7 @@ type Job = {
   };
   start?: Date;
   attempts: number;
+  token?: string;
   kobo?: string;
   note?: string;
   deadline?: Date;
@@ -35,7 +37,7 @@ AND (prior.action='owner')=(j.action='owner') AND prior.delivered_at IS NULL AND
 ORDER BY j.next_attempt,j.id LIMIT 1 FOR UPDATE SKIP LOCKED)
 UPDATE outbox o SET attempts=o.attempts+1,next_attempt=now()+interval '1 minute'
 FROM claim,submissions s LEFT JOIN bookings b ON b.reference=s.reference WHERE o.id=claim.id AND s.reference=o.reference
-RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
+RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.starts_at AS start,s.payload->>'email' AS recipient,b.quote_token AS token,b.quote_kobo AS kobo,b.quote_note AS note,b.hold_until AS deadline`);
   const job = result.rows[0];
   if (!job) return false;
   if (
@@ -84,6 +86,8 @@ function gmailRelay(config: Settings) {
         signal: AbortSignal.timeout(40000),
         redirect: "error",
       });
+      if (response.status !== 204)
+        console.error("Mail relay HTTP", response.status);
       if (response.status === 503 || response.status === 401)
         throw new UnconfiguredRelay();
       if (response.status !== 204) throw Error("Gmail delivery failed");
@@ -97,6 +101,7 @@ export function mailer(
   } = gmailRelay(config),
 ) {
   return async (job: Job) => {
+    const quoted = job.action === "quoted" || job.action.startsWith("quoted:");
     const owner = job.action === "owner";
     const recipient = owner ? config.OWNER_EMAIL : job.recipient;
     if (!recipient) throw Error("Missing mail recipient");
@@ -107,9 +112,11 @@ export function mailer(
         : job.kind === "applications"
           ? "New usher application"
           : "New contact message"
-      : job.action === "quoted"
+      : quoted
         ? "Your staffing quote"
-        : "Request update";
+        : job.action === "requested"
+          ? "Staffing request received"
+          : "Request update";
     const p = job.payload;
     const services: Record<string, string> = {
       conference: "Corporate events",
@@ -119,10 +126,7 @@ export function mailer(
       wedding: "Wedding ushering",
     };
     const details =
-      job.kind === "bookings" &&
-      p &&
-      job.start &&
-      (owner || job.action === "quoted")
+      job.kind === "bookings" && p && job.start && (owner || quoted)
         ? [
             "Service: " + services[p.service!],
             "Start: " +
@@ -158,14 +162,14 @@ export function mailer(
               timeZone: "Africa/Lagos",
             }) +
             " Lagos time."
-          : job.action === "quoted"
+          : quoted
             ? "Staffing total: " +
               new Intl.NumberFormat("en-NG", {
                 style: "currency",
                 currency: "NGN",
               }).format(Number(job.kobo) / 100) +
               (job.note ? "\n\nQuote details\n" + job.note : "") +
-              "\n\nReply to accept or ask a question. Your date is not yet reserved."
+              "\n\nOpen your private quote to accept, decline or propose a different total. Your date is not yet reserved."
             : job.action === "held"
               ? "Your temporary hold ends at " +
                 new Date(job.deadline!).toLocaleString("en-GB", {
@@ -177,13 +181,46 @@ export function mailer(
                 : job.kind === "contacts"
                   ? "We received your message."
                   : "We received your application.";
+    const link =
+      job.token &&
+      config.STAFF_URL &&
+      (quoted || job.action.startsWith("rescheduled:"))
+        ? "Review your quote privately (do not forward):\n" +
+          new URL("/quote#" + job.token, config.STAFF_URL).href
+        : "";
     await transport.sendMail({
       messageId:
         "<aurea." + job.reference + "." + job.id + "@aurea-ushers.vercel.app>",
       to: [recipient],
       replyTo: owner ? job.recipient : config.OWNER_EMAIL || undefined,
       subject: "Auréa Ushers · " + title + " · " + code,
-      text: [text, details, "Reference: " + code].filter(Boolean).join("\n\n"),
+      text: ["Reference: " + code, text, link, details]
+        .filter(Boolean)
+        .join("\n\n"),
     });
   };
+}
+
+export function configuredMailer(config: Settings) {
+  if (config.MAIL_RELAY_SECRET) return mailer(config);
+  const user = config.GMAIL_USER;
+  const pass = config.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  if (config.NODE_ENV !== "development" || !user || !pass || !config.STAFF_URL)
+    return;
+  const transport = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 15000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+  return mailer(config, {
+    sendMail: (message) =>
+      transport.sendMail({
+        ...message,
+        from: { name: "Auréa Ushers", address: user },
+      }),
+  });
 }

@@ -39,7 +39,7 @@ export async function placeHold(
   db: DB,
   settings: Settings,
   reference: string,
-  acceptance?: { actor: string; kobo: number },
+  acceptance?: { actor: string; kobo: number; token?: string },
 ) {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(731081)`);
@@ -48,17 +48,21 @@ export async function placeHold(
       end: string;
       ushers: number;
     }>(
-      sql`SELECT starts_at::text AS start,ends_at::text AS "end",ushers FROM bookings WHERE reference=${reference} AND status='quoted' AND quote_kobo IS NOT DISTINCT FROM ${acceptance?.kobo ?? null}::bigint AND starts_at>clock_timestamp() FOR UPDATE`,
+      sql`SELECT starts_at::text AS start,ends_at::text AS "end",ushers FROM bookings WHERE reference=${reference} AND status='quoted' AND (${acceptance?.token ?? null}::uuid IS NULL OR quote_token=${acceptance?.token ?? null}::uuid) AND quote_kobo IS NOT DISTINCT FROM ${acceptance?.kobo ?? null}::bigint AND starts_at>clock_timestamp() FOR UPDATE`,
     );
     if (!rows[0]) throw new ApiError(409, "quote_required");
     if (!(await available(tx, settings, rows[0])))
       throw new ApiError(409, "capacity_unavailable");
     await tx.execute(
-      sql`UPDATE bookings SET status='held',accepted_at=clock_timestamp(),hold_until=least(starts_at,clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS})) WHERE reference=${reference}`,
+      sql`UPDATE bookings SET status='held',client_reply='accepted',replied_at=now(),accepted_at=clock_timestamp(),hold_until=least(starts_at,clock_timestamp()+make_interval(hours=>${settings.HOLD_HOURS})) WHERE reference=${reference}`,
     );
     await tx.execute(
-      sql`UPDATE outbox SET superseded_at=now() WHERE reference=${reference} AND action IN ('requested','quoted') AND delivered_at IS NULL AND superseded_at IS NULL`,
+      sql`UPDATE outbox SET superseded_at=now() WHERE reference=${reference} AND (action IN ('requested','quoted') OR action LIKE 'quoted:%') AND delivered_at IS NULL AND superseded_at IS NULL`,
     );
+    if (acceptance?.token)
+      await tx.execute(
+        sql`INSERT INTO history(reference,action,actor) VALUES(${reference},'accepted','client')`,
+      );
     await record(tx, reference, "held", acceptance?.actor);
   });
 }

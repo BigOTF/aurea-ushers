@@ -33,6 +33,7 @@ export const operation = z.discriminatedUnion("action", [
     accepted: z.literal(true),
     kobo: z.number().int().positive(),
   }),
+  z.strictObject({ action: z.literal("resend"), reference }),
   z.strictObject({ action: z.literal("review"), reference }),
   z.strictObject({ action: z.literal("add"), name: text.min(2).max(100) }),
   z.strictObject({
