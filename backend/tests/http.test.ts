@@ -8,7 +8,8 @@ test("API defaults and configuration fail closed", () => {
   for (const opts of [
     { PORT: "bad" },
     { NODE_ENV: "production" },
-    { MAIL_FROM: "user@example.org" },
+    { MAIL_RELAY_SECRET: "short" },
+    { MAIL_RELAY_SECRET: "a".repeat(48) },
     { BUFFER_MINUTES: "-1" },
   ])
     assert.throws(() => settings(opts));

@@ -20,7 +20,7 @@ const server = createApp(
   () => console.log("API listening on " + config.PORT),
 );
 let running = false;
-const send = config.SMTP_HOST ? mailer(config) : undefined;
+const send = config.MAIL_RELAY_SECRET ? mailer(config) : undefined;
 const timer = send
   ? setInterval(async () => {
       if (running) return;

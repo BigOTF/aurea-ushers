@@ -23,10 +23,7 @@ test("staff roles, private activity and notification lifecycle", async (t) => {
   const config = settings({
     NODE_ENV: "test",
     NEON_AUTH_JWKS_URL: issuer + "/jwks",
-    SMTP_HOST: "smtp.invalid",
-    SMTP_USER: "fixture",
-    SMTP_PASS: "fixture",
-    MAIL_FROM: "test@example.org",
+    MAIL_RELAY_SECRET: "a".repeat(48),
     OWNER_EMAIL: "owner@example.org",
     STAFF_URL: "https://staff.invalid/staff",
   });

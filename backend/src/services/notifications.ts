@@ -1,4 +1,4 @@
-import nodemailer, { type SendMailOptions } from "nodemailer";
+import type { SendMailOptions } from "nodemailer";
 import { displayReference } from "../utils/reference.js";
 import { sql } from "drizzle-orm";
 import type { DB } from "../database/connection.js";
@@ -50,7 +50,13 @@ RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.sta
   }
   try {
     await send(job);
-  } catch {
+  } catch (error) {
+    if (error instanceof UnconfiguredRelay) {
+      await db.execute(
+        sql`UPDATE outbox SET attempts=attempts-1,next_attempt=now()+interval '5 minutes' WHERE id=${job.id}`,
+      );
+      return true;
+    }
     await db.execute(
       sql`UPDATE outbox SET next_attempt=now()+make_interval(secs=>${30 * 2 ** job.attempts}) WHERE id=${job.id}`,
     );
@@ -61,32 +67,34 @@ RETURNING o.id,o.snapshot,o.reference,o.action,o.attempts,s.kind,s.payload,b.sta
   );
   return true;
 }
-function smtp(config: Settings) {
-  if (
-    !config.SMTP_HOST ||
-    !config.SMTP_USER ||
-    !config.SMTP_PASS ||
-    !config.MAIL_FROM
-  )
-    throw Error("Missing SMTP settings");
-  return nodemailer.createTransport({
-    host: config.SMTP_HOST,
-    port: config.SMTP_PORT,
-    secure: config.SMTP_PORT === 465,
-    requireTLS: true,
-    auth: { user: config.SMTP_USER, pass: config.SMTP_PASS },
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 15000,
-    disableFileAccess: true,
-    disableUrlAccess: true,
-  });
+class UnconfiguredRelay extends Error {}
+function gmailRelay(config: Settings) {
+  if (!config.MAIL_RELAY_SECRET || !config.STAFF_URL)
+    throw Error("Missing Gmail relay settings");
+  const endpoint = new URL("/api/internal/mail", config.STAFF_URL);
+  return {
+    async sendMail(message: SendMailOptions) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + config.MAIL_RELAY_SECRET,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(message),
+        signal: AbortSignal.timeout(40000),
+        redirect: "error",
+      });
+      if (response.status === 503 || response.status === 401)
+        throw new UnconfiguredRelay();
+      if (response.status !== 204) throw Error("Gmail delivery failed");
+    },
+  };
 }
 export function mailer(
   config: Settings,
   transport: {
     sendMail: (message: SendMailOptions) => Promise<unknown>;
-  } = smtp(config),
+  } = gmailRelay(config),
 ) {
   return async (job: Job) => {
     const owner = job.action === "owner";
@@ -171,16 +179,9 @@ export function mailer(
                   : "We received your application.";
     await transport.sendMail({
       messageId:
-        "<aurea." +
-        job.reference +
-        "." +
-        job.id +
-        "@" +
-        config.MAIL_FROM!.split("@")[1] +
-        ">",
-      from: { name: "Auréa Ushers", address: config.MAIL_FROM! },
+        "<aurea." + job.reference + "." + job.id + "@aurea-ushers.vercel.app>",
       to: [recipient],
-      replyTo: owner ? job.recipient : config.OWNER_EMAIL || config.MAIL_FROM,
+      replyTo: owner ? job.recipient : config.OWNER_EMAIL || undefined,
       subject: "Auréa Ushers · " + title + " · " + code,
       text: [text, details, "Reference: " + code].filter(Boolean).join("\n\n"),
     });

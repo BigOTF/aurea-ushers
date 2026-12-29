@@ -19,22 +19,12 @@ const config = z
       .regex(/^postgres(ql)?:\/\//)
       .or(z.literal(""))
       .optional(),
-    SMTP_HOST: z.string().trim().optional(),
-    SMTP_PORT: positive.max(65535).default(2525),
-    SMTP_USER: z.string().trim().optional(),
-    SMTP_PASS: z.string().optional(),
+    MAIL_RELAY_SECRET: z.string().min(48).or(z.literal("")).optional(),
     OWNER_EMAIL: z.email().or(z.literal("")).optional(),
     STAFF_URL: z
       .url({ protocol: /^https$/ })
       .or(z.literal(""))
       .optional(),
-    MAIL_FROM: z.preprocess(
-      (value) =>
-        typeof value === "string" && value.endsWith("@resend.dev")
-          ? undefined
-          : value,
-      z.email().or(z.literal("")).optional(),
-    ),
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
@@ -43,11 +33,7 @@ const config = z
     (v) =>
       !!v.NEON_AUTH_JWKS_URL || (!v.NEON_AUTH_ISSUER && !v.NEON_AUTH_AUDIENCE),
   )
-  .refine(
-    (v) =>
-      [v.SMTP_HOST, v.SMTP_USER, v.SMTP_PASS, v.MAIL_FROM].every(Boolean) ||
-      ![v.SMTP_HOST, v.SMTP_USER, v.SMTP_PASS, v.MAIL_FROM].some(Boolean),
-  )
+  .refine((v) => !v.MAIL_RELAY_SECRET || !!v.STAFF_URL)
   .refine((v) => v.NODE_ENV !== "production" || !!v.DATABASE_URL);
 export function settings(env: NodeJS.ProcessEnv = process.env) {
   const r = config.safeParse(env);
