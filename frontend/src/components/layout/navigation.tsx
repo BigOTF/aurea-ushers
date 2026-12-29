@@ -144,7 +144,23 @@ const social = [
       <path d="M2 8h4v14H2zm7 0h4v2q1-2.4 4.3-2.4 5 0 5 6V22H18v-8q0-3-2.3-3Q13 11 13 14v8H9z" />
     </svg>,
   ],
-  ["X", "https://x.com/Olamide957", "𝕏"],
+  [
+    "X",
+    "https://x.com/Olamide957",
+    <svg
+      key="x"
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path
+        d="M2 2h6l5.3 7L20 2h2l-7.8 8.3L23 22h-6L11 14l-7.5 8h-2l8.6-9.3zM5 3.5l12.8 17H20L7.2 3.5z"
+        fillRule="evenodd"
+      />
+    </svg>,
+  ],
   ["Portfolio", "https://olamide-portfolio-eight.vercel.app/", ""],
 ] as const;
 const columns: [string, string[][]][] = [
